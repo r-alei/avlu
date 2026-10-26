@@ -1,5 +1,7 @@
 # Avlu — proje durumu ve sonraki adımlar
 
+> Güncel yön ve öncelikler [Obsidian proje beyninde](<doc/00 - Proje Beyni.md>) tutulur. Kullanıcı hazır site teslimi yerine kendi ürününü geliştirmek istiyor. Bu dosyanın aşağıdaki bölümleri prototip geçmişidir; sonraki ilk adım [ürün sahipliği ve geçiş kararıdır](<doc/11 - Urun Sahipligi ve Gecis.md>).
+
 ## Amaç
 
 Kafede yaşadığı olumsuzluğu yüz yüze söylemekten çekinen müşterinin, QR üzerinden isim vermeden ekibe ulaşmasını sağlamak. İşletmenin müşteri ayrılmadan sorunu çözmesine yardımcı olmak.

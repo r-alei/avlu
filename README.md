@@ -1,5 +1,7 @@
 # Avlu — müşterinin sesi
 
+> Güncel proje yönü: kullanıcıya ait bağımsız bir ürün geliştirmek. Aşağıdaki teknik bilgiler mevcut Sites prototipini anlatır; nihai altyapı kararı değildir. Bağlantılı proje beyni [doc/00 - Proje Beyni.md](<doc/00 - Proje Beyni.md>), yeni sohbet devir metni [doc/12 - Devir Metni.md](<doc/12 - Devir Metni.md>) içindedir. Obsidian'da `doc` klasörünü kasa olarak açın.
+
 Çok işletmeli anonim kafe geri bildirim uygulaması. Ortak altyapıda işletmeler, şubeler, marka ayarları, masa QR'ları, yetkili ekipler ve süreli davetler yönetilir. Müşteri ekranı sade tutulur; işletme girişi bu ekranda gösterilmez.
 
 ## Ekranlar

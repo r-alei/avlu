@@ -1,0 +1,41 @@
+---
+type: decision
+status: open
+updated: 2026-10-26
+tags: [avlu, sahiplik, karar]
+---
+# Ürün sahipliği ve geçiş
+
+Üst: [[00 - Proje Beyni]]
+
+## Kullanıcının düzeltmesi
+
+> “Senin bana bir site yapmanı istemiyorum; ben kendi projemi yapmak ve siteleştirmek istiyorum.”
+
+Bu yön, önceki “Sites prototipini geliştirmeye devam et” varsayımının önüne geçer. Var olan kod değerlidir; yayın platformu nihai ürün kararı değildir.
+
+## Kendi ürünü olması neyi gerektirir?
+
+| Başlık | Hedef | Şimdiki bilgi |
+| --- | --- | --- |
+| Kaynak kod | Kullanıcının kontrol ettiği depo ve geçmiş | Yerel Git projesi var; bağımsız kullanıcı deposu doğrulanmadı |
+| Alan adı | Kullanıcının yönettiği ürün adresi | Seçilmedi |
+| Barındırma | Kullanıcı hesabında izlenebilir kurulum | Mevcut prototip Sites üzerinde |
+| Veritabanı/dosyalar | Sahibi, yedeği ve dışa aktarma yolu belli veri | Prototip D1/R2 kullanıyor |
+| Kimlik/giriş | İşletmelere uygun bağımsız hesap akışı | Prototip Sites/ChatGPT kimliğine bağlı |
+| İşletme verileri | Üyelikle ayrılmış erişim | Uygulamada mevcut; hedef ortamda yeniden test edilmeli |
+| Ödeme | Kullanıcıya ait ticari hesap ve akış | Uygulanmadı |
+
+## Teknik karar kapıları
+
+1. Kullanıcının mevcut hesap ve tercihlerini öğren; bilinmeyen hesapları var sayma.
+2. Mevcut Workers/D1/R2 yapısının kullanıcı hesabında tutulması ile başka altyapıya taşınmasını karşılaştır. Karar alınmadan yeniden yazma.
+3. ChatGPT/Sites kimlik bağımlılığını hedef işletme girişiyle eşle. Kullanıcı kimliklerini sessizce değiştirip üyelikleri koparma.
+4. Kaynak deponun Sites iş akışıyla ilişkisini incele. Yeni remote ekleme, taşıma veya push işleminden önce hedef deponun kullanıcıya ait olduğunu netleştir.
+5. Eski veri, QR ve takip bağlantılarının ne kadar korunacağını kararlaştır. Üretim verisini silme veya yayını kapatma işi bu nottan otomatik yetki almaz.
+
+## Bu aşamada yapılmayacaklar
+
+Yeni Sites projesi açmak, mevcut özel yayını kendiliğinden herkese açmak, ücretli hizmet seçmek veya çalışan prototipi sebepsiz yeniden yazmak.
+
+Sonraki sohbetin ilk çıktısı, bu kararları görünür kılan kısa bir ürün/altyapı kararı olmalı. Ardından [[10 - Yol Haritasi]] B aşamasına geçilir.

@@ -1,0 +1,267 @@
+{
+  "nodes": [
+    {
+      "id": "brain",
+      "type": "file",
+      "file": "00 - Proje Beyni.md",
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 210,
+      "color": "6"
+    },
+    {
+      "id": "purpose",
+      "type": "file",
+      "file": "01 - Amac ve Problem.md",
+      "x": -550,
+      "y": -450,
+      "width": 350,
+      "height": 210,
+      "color": "3"
+    },
+    {
+      "id": "roles",
+      "type": "file",
+      "file": "02 - Roller ve Kullanim Akislari.md",
+      "x": -550,
+      "y": -180,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "status",
+      "type": "file",
+      "file": "03 - Mevcut Durum.md",
+      "x": -550,
+      "y": 100,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "decisions",
+      "type": "file",
+      "file": "04 - Kararlar ve Tasarim Ilkeleri.md",
+      "x": -550,
+      "y": 380,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "ownership",
+      "type": "file",
+      "file": "11 - Urun Sahipligi ve Gecis.md",
+      "x": 550,
+      "y": -450,
+      "width": 350,
+      "height": 210,
+      "color": "1"
+    },
+    {
+      "id": "roadmap",
+      "type": "file",
+      "file": "10 - Yol Haritasi.md",
+      "x": 550,
+      "y": -170,
+      "width": 350,
+      "height": 210,
+      "color": "4"
+    },
+    {
+      "id": "pages",
+      "type": "file",
+      "file": "07 - Sayfa Haritasi.md",
+      "x": 550,
+      "y": 110,
+      "width": 350,
+      "height": 210,
+      "color": "2"
+    },
+    {
+      "id": "architecture",
+      "type": "file",
+      "file": "05 - Mimari.md",
+      "x": 0,
+      "y": 620,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "data",
+      "type": "file",
+      "file": "06 - Veri Modeli ve Erisim.md",
+      "x": -550,
+      "y": 900,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "api",
+      "type": "file",
+      "file": "08 - API Haritasi.md",
+      "x": 0,
+      "y": 900,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "tests",
+      "type": "file",
+      "file": "09 - Gelistirme ve Dogrulama.md",
+      "x": 550,
+      "y": 900,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "questions",
+      "type": "file",
+      "file": "13 - Acik Sorular ve Riskler.md",
+      "x": 1050,
+      "y": -450,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "handoff",
+      "type": "file",
+      "file": "12 - Devir Metni.md",
+      "x": 1050,
+      "y": 110,
+      "width": 350,
+      "height": 210,
+      "color": "6"
+    },
+    {
+      "id": "log",
+      "type": "file",
+      "file": "14 - Calisma Gunlugu.md",
+      "x": 1050,
+      "y": 650,
+      "width": 350,
+      "height": 210
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-0",
+      "fromNode": "brain",
+      "toNode": "purpose",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "Neden?"
+    },
+    {
+      "id": "edge-1",
+      "fromNode": "purpose",
+      "toNode": "roles",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Kimler?"
+    },
+    {
+      "id": "edge-2",
+      "fromNode": "brain",
+      "toNode": "status",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "Neredeyiz?"
+    },
+    {
+      "id": "edge-3",
+      "fromNode": "brain",
+      "toNode": "decisions",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "Tercihler"
+    },
+    {
+      "id": "edge-4",
+      "fromNode": "brain",
+      "toNode": "ownership",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Güncel yön"
+    },
+    {
+      "id": "edge-5",
+      "fromNode": "ownership",
+      "toNode": "questions",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Açık kararlar"
+    },
+    {
+      "id": "edge-6",
+      "fromNode": "ownership",
+      "toNode": "roadmap",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Sonraki adımlar"
+    },
+    {
+      "id": "edge-7",
+      "fromNode": "brain",
+      "toNode": "pages",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Ekranlar"
+    },
+    {
+      "id": "edge-8",
+      "fromNode": "brain",
+      "toNode": "architecture",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Sistem"
+    },
+    {
+      "id": "edge-9",
+      "fromNode": "architecture",
+      "toNode": "data",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "Veriler"
+    },
+    {
+      "id": "edge-10",
+      "fromNode": "architecture",
+      "toNode": "api",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Arayüzler"
+    },
+    {
+      "id": "edge-11",
+      "fromNode": "architecture",
+      "toNode": "tests",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Doğrulama"
+    },
+    {
+      "id": "edge-12",
+      "fromNode": "pages",
+      "toNode": "handoff",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Devam"
+    },
+    {
+      "id": "edge-13",
+      "fromNode": "roadmap",
+      "toNode": "handoff",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Devir"
+    },
+    {
+      "id": "edge-14",
+      "fromNode": "handoff",
+      "toNode": "log",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Geçmiş"
+    }
+  ]
+}

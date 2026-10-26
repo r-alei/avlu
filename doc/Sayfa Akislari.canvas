@@ -1,0 +1,180 @@
+{
+  "nodes": [
+    {
+      "id": "customer",
+      "type": "file",
+      "file": "Sayfalar/S01 - Musteri Bildirimi.md",
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 210,
+      "color": "3"
+    },
+    {
+      "id": "tracking",
+      "type": "file",
+      "file": "Sayfalar/S02 - Bildirim Takibi.md",
+      "x": 550,
+      "y": 0,
+      "width": 350,
+      "height": 210,
+      "color": "3"
+    },
+    {
+      "id": "login",
+      "type": "file",
+      "file": "Sayfalar/S09 - Giris ve Erisim.md",
+      "x": -550,
+      "y": 350,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "inbox",
+      "type": "file",
+      "file": "Sayfalar/S03 - Isletme Bildirimleri.md",
+      "x": 0,
+      "y": 350,
+      "width": 350,
+      "height": 210,
+      "color": "4"
+    },
+    {
+      "id": "qr",
+      "type": "file",
+      "file": "Sayfalar/S04 - Masa QR Kodlari.md",
+      "x": 550,
+      "y": 350,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "team",
+      "type": "file",
+      "file": "Sayfalar/S05 - Ekip ve Ayarlar.md",
+      "x": 550,
+      "y": 650,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "platform",
+      "type": "file",
+      "file": "Sayfalar/S06 - Platform Yonetimi.md",
+      "x": -550,
+      "y": 1000,
+      "width": 350,
+      "height": 210,
+      "color": "6"
+    },
+    {
+      "id": "create",
+      "type": "file",
+      "file": "Sayfalar/S07 - Yeni Kafe Kurulumu.md",
+      "x": 0,
+      "y": 1000,
+      "width": 350,
+      "height": 210
+    },
+    {
+      "id": "invite",
+      "type": "file",
+      "file": "Sayfalar/S08 - Davet Kabul.md",
+      "x": 550,
+      "y": 1000,
+      "width": 350,
+      "height": 210,
+      "color": "2"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-0",
+      "fromNode": "customer",
+      "toNode": "tracking",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Gönderim"
+    },
+    {
+      "id": "edge-1",
+      "fromNode": "login",
+      "toNode": "inbox",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Yetkili giriş"
+    },
+    {
+      "id": "edge-2",
+      "fromNode": "inbox",
+      "toNode": "tracking",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Durum / yanıt"
+    },
+    {
+      "id": "edge-3",
+      "fromNode": "inbox",
+      "toNode": "qr",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Sahip / yönetici"
+    },
+    {
+      "id": "edge-4",
+      "fromNode": "qr",
+      "toNode": "customer",
+      "fromSide": "left",
+      "toSide": "right",
+      "label": "Masa QR"
+    },
+    {
+      "id": "edge-5",
+      "fromNode": "inbox",
+      "toNode": "team",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Ekip yönetimi"
+    },
+    {
+      "id": "edge-6",
+      "fromNode": "login",
+      "toNode": "platform",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Platform yetkisi"
+    },
+    {
+      "id": "edge-7",
+      "fromNode": "platform",
+      "toNode": "create",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Yeni kafe"
+    },
+    {
+      "id": "edge-8",
+      "fromNode": "create",
+      "toNode": "invite",
+      "fromSide": "right",
+      "toSide": "left",
+      "label": "Sahip daveti"
+    },
+    {
+      "id": "edge-9",
+      "fromNode": "team",
+      "toNode": "invite",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "label": "Ekip daveti"
+    },
+    {
+      "id": "edge-10",
+      "fromNode": "invite",
+      "toNode": "inbox",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "label": "Üyelik"
+    }
+  ]
+}
