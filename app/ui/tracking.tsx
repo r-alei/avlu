@@ -1,0 +1,14 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Check, Copy, MessageCircle, ArrowRight, CheckCheck } from "lucide-react";
+import { type Feedback, STATUS } from "../lib/domain";
+import { api, CustomerShell, time } from "./shared";
+export default function Tracking(){
+ const [item,setItem]=useState<Feedback|null>(null),[error,setError]=useState(""),[copied,setCopied]=useState(false);
+ useEffect(()=>{let alive=true;let timer:ReturnType<typeof setTimeout>;const token=location.hash.slice(1)||sessionStorage.getItem("avlu.last-token")||"";
+  async function load(){try{if(!/^[a-f0-9]{64}$/.test(token))throw new Error("Bildiriminize özel takip bağlantısını açın.");const data=await api<{item:Feedback}>("/api/feedback",{headers:{"x-feedback-token":token}});if(alive){setItem(data.item);setError("");}}catch(e){if(alive)setError(e instanceof Error?e.message:"Durum alınamadı.");}finally{if(alive)timer=setTimeout(()=>{if(document.visibilityState==="visible")void load();else timer=setTimeout(load,5000);},5000);}}
+  void load();return()=>{alive=false;clearTimeout(timer);};
+ },[]);
+ async function copy(){try{const token=location.hash.slice(1)||sessionStorage.getItem("avlu.last-token");await navigator.clipboard.writeText(location.origin+"/takip#"+token);setCopied(true);}catch{setError("Bağlantıyı tarayıcınızın adres çubuğundan kopyalayabilirsiniz.");}}
+ return <CustomerShell><section className="customer-card tracker"><div className="card-kicker"><CheckCheck size={19}/> BİLDİRİM TAKİBİ</div><h2>{item?["Sesiniz ekibe ulaştı.","Ekibimiz ilgileniyor.","İşletme çözüm bildirdi."][item.status]:"Bildiriminiz yükleniyor."}</h2><p className="subtext">{item?.status===2?"Geri bildiriminiz için teşekkür ederiz.":"Durum değiştiğinde bu ekran güncellenecek."}</p>{item&&<><div className="feedback-summary"><div><span className="tag">{item.category}</span><span className="muted small">{item.tableNumber?`Masa ${item.tableNumber}`:"Masa paylaşılmadı"}</span></div><p>{item.message}</p><span className="muted small">{time(item.createdAt)}</span></div><ol className="timeline">{STATUS.map((label,i)=><li className={i<=item.status?"done":""} key={label}><span className="step-circle">{i<=item.status?<Check size={13}/>:i+1}</span><div>{label}<p>{["Bildiriminiz ekibin listesinde.","Bir ekip üyesi konuyla ilgileniyor.","İşletme sorunun giderildiğini bildirdi."][i]}</p></div></li>)}</ol>{item.reply&&<div className="team-reply"><MessageCircle size={18}/><div><span>Avlu ekibinden</span><p>{item.reply}</p></div></div>}<button className="secondary full" onClick={copy}>{copied?<Check size={16}/>:<Copy size={16}/>} {copied?"Bağlantı kopyalandı":"Takip bağlantısını kopyala"}</button><p className="small muted">Bu bağlantıya sahip olanlar bildiriminizi görebilir. Size özel saklayın.</p><a className="text-link" href="/">Yeni bir bildirim paylaş <ArrowRight size={15}/></a></>}{error&&<p role="alert" className="error">{error}</p>}</section></CustomerShell>;
+}
