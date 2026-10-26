@@ -1,8 +1,13 @@
-export const CAFE = { id: "avlu-moda", name: "Avlu", branch: "Moda şubesi" };
 export const CATEGORIES = ["Genel", "Hizmet", "Sipariş", "Temizlik", "Ortam"] as const;
 export const STATUS = ["Yeni", "İlgileniliyor", "Çözüldü"];
 export type Feedback = { id: string; category: string; message: string; tableNumber: number | null; status: number; reply: string; createdAt: number; updatedAt: number };
 export type QRLink = {code:string; tableNumber:number};
+export type Role = "owner"|"manager"|"staff";
+export type CafeContext = {id:string;organizationId:string;name:string;branch:string;organizationSlug:string;branchSlug:string;tableCount:number;primaryColor:string;backgroundColor:string;logoUrl:string|null;customerPath:string};
+export type BranchAccess = CafeContext & {role:Role};
+export type OrganizationRecord={id:string;name:string;slug:string;primaryColor:string;backgroundColor:string;logoUrl:string|null};
+export type BranchRecord={id:string;organizationId:string;name:string;slug:string;tableCount:number};
+export const DEFAULT_THEME={primaryColor:"#a52d51",backgroundColor:"#3f1d31"};
 export class AppError extends Error { constructor(message: string, public status = 400) {super(message);} }
 
 export function validateSubmission(input: Record<string, unknown>) {
@@ -21,3 +26,14 @@ export function validateTransition(current:number, target:unknown, reply:unknown
   if(typeof reply !== "string" || reply.trim().length>300 || !reply.trim()) throw new AppError("Müşteriye 1–300 karakterlik bir durum mesajı yazın.");
   return {status:target,reply:reply.trim()};
 }
+
+export function textValue(value:unknown,label:string,max=80){if(typeof value!=="string"||!value.trim()||value.trim().length>max)throw new AppError(`${label}: 1–${max} karakter girin.`);return value.trim();}
+export function slugValue(value:unknown){const slug=textValue(value,"Adres",60).toLowerCase();if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw new AppError("Adres yalnızca küçük İngilizce harf, rakam ve kısa çizgi içerebilir.");return slug;}
+export function emailValue(value:unknown){const email=textValue(value,"E-posta",254).toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new AppError("Geçerli bir e-posta girin.");return email;}
+export function tableCountValue(value:unknown){if(typeof value!=="number"||!Number.isInteger(value)||value<1||value>200)throw new AppError("Masa sayısı 1–200 arasında olmalı.");return value;}
+function luminance(hex:string){const values=hex.slice(1).match(/../g)!.map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return values[0]*.2126+values[1]*.7152+values[2]*.0722;}
+export function contrast(a:string,b:string){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+export function colorValue(value:unknown){if(typeof value!=="string"||!/^#[a-f0-9]{6}$/i.test(value))throw new AppError("Geçerli bir renk seçin.");return value.toLowerCase();}
+export function validateTheme(primary:unknown,background:unknown){const primaryColor=colorValue(primary),backgroundColor=colorValue(background);if(contrast(primaryColor,"#ffffff")<4.5)throw new AppError("Buton rengi daha koyu olmalı; beyaz yazı yeterince okunmuyor.");return {primaryColor,backgroundColor};}
+export function headerColors(background:string){const foreground=contrast(background,"#fff0df")>=4.5?"#fff0df":"#301721";const heading=contrast(background,"#edbd93")>=4.5?"#edbd93":foreground;return {foreground,heading};}
+export function allowsRole(role:Role,manage=false){return !manage||role==="owner"||role==="manager";}

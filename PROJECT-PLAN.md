@@ -1,59 +1,46 @@
-# Her kafe için müşteri geri bildirim platformu
+# Avlu — proje durumu ve sonraki adımlar
 
-Bu belge bir sonraki geliştirme aşamasını tanımlar. Mevcut sürüm tek kafeli pilottur; aşağıdaki çok işletmeli özellikler henüz uygulanmadı.
+## Amaç
 
-## Ürün sınırı
+Kafede yaşadığı olumsuzluğu yüz yüze söylemekten çekinen müşterinin, QR üzerinden isim vermeden ekibe ulaşmasını sağlamak. İşletmenin müşteri ayrılmadan sorunu çözmesine yardımcı olmak.
 
-Müşteri QR okutur, isim vermeden bildirir, kendi bağlantısından durumu izler. İşletme sorunla ilgilenir ve yanıt verir. Müşteri ekranında işletme girişi bulunmaz. İşletmeler ayrı giriş adresinden panele ulaşır.
+Akış: QR → kısa mesaj → işletmenin müdahalesi → müşterinin durum takibi.
 
-Her kafe için ayrı kod tabanı veya ayrı uygulama kurmayacağız. Ortak uygulamada bağımsız işletme alanları olacak. İlk hedef küçük bir pilot grubu; herkese açık işletme kaydı, ödeme entegrasyonu ve zincir kafe raporları daha sonraki aşama.
+## Uygulanan kapsam
 
-## İşletmenin kurulumu
+- Aynı uygulamada birden fazla işletme ve şube; ayrı marka, masa QR'ları ve ekip üyelikleri.
+- `/yonetim` platform panelinden yeni kafe, ilk şube, masa sayısı, tema renkleri ve sahip daveti oluşturma.
+- PNG/JPEG/WebP logo yükleme; 256 KB / 2048×2048 sınırı, R2 depolama ve güvenli görüntü sunumu.
+- İşletme sahipleri için ek şube, marka ayarları, ekip davetleri ve erişim yönetimi.
+- İşletme sahibi, şube yöneticisi ve personel rolleri; kullanıcı başına farklı kafelerde farklı yetkiler.
+- Yedi günlük, tek kullanımlık, doğrulanmış e-postaya bağlı davetler; otomatik e-posta gönderilmez, bağlantı kopyalanır.
+- Platform yöneticisi kafe ve erişim yönetir. Müşteri mesajı erişimi ayrıca işletme/şube üyeliği gerektirir.
+- `/k/{isletme}/{sube}` müşteri adresleri, `/q/{rastgeleKod}` masa adresleri ve eski bağlantılarla uyumluluk.
+- Mesajlarda masa paylaşımı isteğe bağlı; takip anahtarlarının yalnızca özeti kaydedilir.
+- İlk pilotun Avlu / Moda kayıtları için ayrı, tekrar çalıştırılabilir veri geçişi; eski mesajlar, QR'lar ve takip bağlantıları değiştirilmez.
 
-Platform yöneticisi kafe adını, logosunu, şubesini, masa sayısını ve yetkili kişisini ekler. İşletme yöneticisi davetle hesabını bağlar. İşletmenin doğrulanmış e-posta ile ilk kurulum mekanizması davet/membership akışına dönüştürülür; her yeni kafe için ortam değişkeni eklenmez.
+## Korunacak ürün tercihleri
 
-Her işletmeye müşteri sayfası `/k/{slug}` ve her masaya rastgele kodlu `/q/{code}` adresi verilir. Logo ve seçilmiş renkler işletmeye göre yüklenir. Renk alanları doğrulanmış değerlerle sınırlandırılır; rastgele HTML veya CSS kabul edilmez. QR ekranında yazdırılabilir masa kartları üretilir.
+Arayüz sade ve az metinli kalır. Müşteri ekranında işletme girişi bulunmaz. Varsayılan tasarım koyu mürdüm zemin, sıcak krem kart ve vişne butonlardır; işletme temasına göre uyarlanır. Gizlilik ayrıntıları isteğe bağlı açılır. “Avlu” şimdilik ürün/pilot adıdır; kalıcı marka seçimi ayrı bir karardır.
 
-## Veri modeli
+İşletmenin çözüldü işareti müşteri memnuniyet teyidi anlamına gelmez. Bildirim sayısı ziyaret sayısı bilinmeden şikâyet oranı olarak sunulmaz.
 
-| Kayıt | İçerik |
-| --- | --- |
-| organizations | Kafe işletmesi, paket, hesap durumu |
-| branches | İşletmeye ait şubeler |
-| branding | Logo ve doğrulanmış tema renkleri |
-| memberships | Kullanıcı kimliği, işletme, rol, şube kapsamı |
-| invitations | Davet, hedef işletme, rol, süre, kullanıldı bilgisi |
-| qr_links | Rastgele kod, şube, masa, aktiflik |
-| feedback | İşletme/şube, mesaj, kategori, seçilirse masa, durum, takip özeti |
-| feedback_events | Durum geçmişi, yetkili kullanıcı, yanıt, zaman |
+## Test ve erişim durumu
 
-Mevcut `admin_members.user_id` tek başına birincil anahtardır; bir kullanıcının birden çok işletmeye üyeliği için birleşik anahtarlı üyelik modeline geçilecek. Sabit `CAFE.id` yerine sunucuda çözümlenen şube bağlamı kullanılacak. Takip anahtarlarının tahmin edilemezliği ve yalnızca özetlerinin tutulması korunacak.
+Yerel uçtan uca testler birden fazla kafe/şube oluşturmayı, 200 masa QR'ını, veri yalıtımını, farklı rolleri, davet e-posta/süre/iptal/eşzamanlı kabulünü, R2 logo yüklemesini ve eski akışı doğrular. Alan kuralları, tema kontrastı ve eski veri geçişi için ek testler vardır. Komutlar README.md içindedir.
 
-## Erişim ve yalıtım
+Yayın özel tutulur. Uygulamada davet üretmek Sites erişim listesini değiştirmez; özel pilotta davetlilerin ayrıca Site erişimi olmalıdır. Gerçek müşterilerin girişsiz kullanımı için herkese açık yayın ayrıca değerlendirilir. Bu geliştirmede erişim kitlesi değiştirilmemiştir.
 
-İşletme sahibi kendi işletmesini ve tüm şubelerini yönetebilir. Şube yöneticisi kendi şubesindeki bildirimleri yönetir. Personel yalnızca yetkilendirildiği şubelerde bildirimlere müdahale eder. Platform yöneticisinin işletme oluşturma ve erişim yönetimi yetkileri müşteri mesajlarına sınırsız erişim anlamına gelmez; destek erişimi ayrıca tanımlanır ve kaydedilir.
+Gerçek tarayıcıdaki mobil görünüm ve klavye etkileşimi, bu oturumda tarayıcı/masaüstü kontrol altyapısı kullanılamadığı için ayrıca doğrulanmalıdır.
 
-Her yönetim API'si oturumu ve üyeliği sunucuda doğrular. İstemciden gelen işletme/şube kimliğine tek başına güvenilmez. Sorgular ve güncellemeler doğrulanmış işletme ve şube kapsamına bağlanır. QR kodundan çözülen işletme ile bildirimin işletmesi eşleşir. A işletmesinin kullanıcısının B işletmesinin mesajlarını okuması ve güncellemesi otomatik testlerle engellenir.
+## Sonraki aşamalar
 
-Müşteri sayfaları girişsiz, yönetim ekranları girişli olacak. Sites erişimi herkese açık yapılmadan önce yönetim API'lerinin uygulama düzeyindeki üyelik kontrolleri test edilecek. Kafe müşterisinin kimliği bildirim kaydına eklenmeyecek. Masa konumu ve mesaj ayrıntılarının kimliği belli edebileceği kısa açıklama korunacak.
+1. Gerçek tarayıcı ve mobil cihazda kurulum, davet, QR ve müşteri takip kabul kontrolü.
+2. Özel pilot davetlilerine gerekli Site erişimi; ardından ayrıca ele alınacak herkese açık müşteri yayını.
+3. Örneğin üç kafede küçük pilot. Her şubede bildirim takibinden sorumlu kişi ve çalışma akışı belirlenir.
+4. İlk yanıt süresi, açık kayıtlar, konu dağılımı ve işletmenin çözüm bildirme süresi ölçülür.
+5. Pilot öncesinde işletmeye uygun kısa aydınlatma metni, saklama süresi, otomatik silme ve yedekten geri yükleme süreçleri netleştirilir.
+6. Kapalı panel için push bildirimleri ayrı geliştirilir. Mevcut ekran yenilemesi kapalı paneli uyaramaz.
+7. Ticari varsayım şube başına aylık aboneliktir. Fiyat, ödeme entegrasyonu ve gelişmiş raporlar pilot sonrasında ele alınır.
 
-## Operasyon
-
-Her şubede bildirimleri takip eden bir sorumlu ve çalışma saatleri tanımlanır. Panelde yeni kayıt görünür ve isteğe bağlı sesli uyarı verir. Açık panel dışında uyarı için web push veya başka bir kanal ayrıca kurulur; açık olmayan bir panelin takip edildiği varsayılmaz. Mesai dışında bildirim alınıyorsa müşteriye müdahale beklentisi doğru anlatılır.
-
-Ölçümler: bildirim adedi, konu dağılımı, ilk durum yanıtına kadar geçen süre, açık kayıtlar ve işletmenin çözüldü işaretleme süresi. İşletmenin çözüldü işareti müşterinin memnuniyetini doğrulamaz; müşteri teyidi daha sonra eklenebilir. Bildirim adedi tek başına şikâyet oranı değildir; oran için ziyaret sayısı gerekir.
-
-Her işletmede kayıt saklama süresi ve yetkili erişimler belirlenir. Saklama süresi dolan mesajlar, takip kayıtları ve olay geçmişi için zamanlanmış silme mekanizması gerekir; mevcut pilotta otomatik silme bulunmuyor. Yedekleme, geri yükleme, kötüye kullanım sınırları ve pilotta gerekli aydınlatma metni gerçek kullanım öncesinde tamamlanır.
-
-## Aşamalar ve kabul koşulları
-
-1. **Çok işletmeli temel:** işletme/şube tabloları, üyelikler, tenant kapsamlı API'ler ve iki işletme arasında erişim yalıtım testleri.
-2. **İşletme açılışı:** platform yöneticisi paneli, davetle katılım, logo/renk ayarı, değişken masa sayısı ve QR paketleri. Yeni işletme kod değişikliği olmadan açılabilmeli.
-3. **Küçük gerçek pilot:** örneğin üç kafede iki hafta kullanım. Her şubede sorumlu atanmalı; bildirimin görülmesi ve çözüme dönüşmesi gözlenmeli. Bu süre öneridir, teslim taahhüdü değildir.
-4. **Ticari sürüm:** pilot bulgularıyla paketler, şube başına abonelik ve ödeme akışı. Mesaj başına ücret, müşteri sesini sınırlayabileceği için ilk tercih olmayacak. Fiyat pilot görüşmeleri ve hizmet maliyetleri görülünce belirlenecek.
-
-## Mevcut verilerin taşınması
-
-Avlu için bir işletme ve şube oluşturulacak; mevcut QR, mesaj ve üyelikler bu kayıtlara taşınacak. Şema migration'ları yalnızca şema değişikliği yapacak; veri eşleme ayrı, tekrar çalıştırılabilir ve doğrulamalı bir taşıma adımı olacak. Uygulanmış migration dosyaları değiştirilmeyecek. Eski QR ve takip bağlantıları geçiş boyunca çalışmaya devam etmeli.
-
-Bir sonraki somut geliştirme: çok işletmeli veri yapısı ve platform yöneticisinin yeni bir kafeyi açabildiği küçük kurulum ekranı.
+Güncel kurulum, veri modeli, API sözleşmeleri ve operasyon sınırları README.md içindedir.

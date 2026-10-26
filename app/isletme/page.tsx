@@ -1,10 +1,11 @@
-import { getChatGPTUser, chatGPTSignInPath } from "../chatgpt-auth";
-import { requireAdmin } from "../lib/server";
+import { getChatGPTUser } from "../chatgpt-auth";
+import { signedUser,accessibleBranches,isPlatformAdmin } from "../lib/tenancy";
 import Admin from "../ui/admin";
+import Account from "../ui/account";
 export const dynamic="force-dynamic";
-export default async function Page(){
- const user=await getChatGPTUser();
- if(!user)return <main className="login-page"><div className="login-card"><span className="eyebrow">AVLU · İŞLETME</span><h1>İşletme girişi</h1><a className="primary full" href={chatGPTSignInPath("/isletme")} target="_top">ChatGPT ile giriş yap</a><a className="text-link" href="/">Müşteri ekranına dön</a></div></main>;
- try{await requireAdmin();}catch{return <main className="login-page"><div className="login-card"><h1>Bu şubeye erişemiyorsunuz.</h1><p>Yetkili işletme hesabıyla giriş yapın.</p><a className="primary full" href="/signout-with-chatgpt?return_to=/isletme" target="_top">Farklı hesapla giriş yap</a></div></main>;}
- return <Admin displayName={user.displayName}/>;
+export default async function Page({searchParams}:{searchParams:Promise<{sube?:string}>}){
+ const {sube}=await searchParams,user=await getChatGPTUser();if(!user)return <Account title="İşletme girişi" returnTo={"/isletme"+(sube?"?sube="+encodeURIComponent(sube):"")}/>;
+ await signedUser();const list=await accessibleBranches(user),platform=await isPlatformAdmin(user.userId);const cafe=sube?list.find(b=>b.id===sube):list[0];
+ if(!cafe)return <main className="login-page"><div className="login-card"><h1>{list.length?"Bu şubeye erişiminiz yok.":"Henüz bir ekibe bağlı değilsiniz."}</h1><p>Davet bağlantınızla katılabilirsiniz.</p>{platform&&<a className="primary full" href="/yonetim">Platform yönetimi</a>}{list.length>0&&<a className="text-link" href="/isletme">Şubelerime dön</a>}<a className="text-link" href="/signout-with-chatgpt?return_to=/isletme" target="_top">Farklı hesap kullan</a></div></main>;
+ return <Admin key={cafe.id} displayName={user.displayName} cafe={cafe} branches={list} platform={platform}/>;
 }

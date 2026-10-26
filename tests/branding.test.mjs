@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {validateTheme,headerColors,contrast,slugValue,tableCountValue,allowsRole} from '../app/lib/domain.ts';
+import {inspectLogo} from '../app/lib/images.ts';
+test('theme rejects CSS injection and unreadable buttons',()=>{assert.throws(()=>validateTheme('red;display:none','#ffffff'));assert.throws(()=>validateTheme('#ffffff','#ffffff'));assert.equal(validateTheme('#a52d51','#3f1d31').primaryColor,'#a52d51');for(const bg of ['#000000','#ffffff','#789abc','#3f1d31']){const colors=headerColors(bg);assert.ok(contrast(bg,colors.foreground)>=4.5);assert.ok(contrast(bg,colors.heading)>=4.5);}});
+test('branch values and roles have strict boundaries',()=>{assert.equal(slugValue('kafe-moda'),'kafe-moda');assert.throws(()=>slugValue('../other'));assert.throws(()=>tableCountValue(201));assert.throws(()=>tableCountValue(1.5));assert.equal(allowsRole('staff',true),false);assert.equal(allowsRole('manager',true),true);});
+test('logo rejects SVG, MIME spoofing, oversized content and oversized dimensions',()=>{assert.throws(()=>inspectLogo(new TextEncoder().encode('<svg><script>alert(1)</script></svg>'),'image/png'));assert.throws(()=>inspectLogo(new Uint8Array(256*1024+1),'image/png'));const png=new Uint8Array(24);png.set([137,80,78,71,13,10,26,10]);png.set(new TextEncoder().encode('IHDR'),12);const view=new DataView(png.buffer);view.setUint32(16,4096);view.setUint32(20,4096);assert.throws(()=>inspectLogo(png,'image/png'));assert.throws(()=>inspectLogo(png,'image/svg+xml'));});

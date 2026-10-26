@@ -1,33 +1,87 @@
 # Avlu — müşterinin sesi
 
-Tek kafe pilotu: anonim bildirim, gizli bağlantıyla takip, yetkili işletme paneli ve 12 masaya özel indirilebilir/yazdırılabilir QR kodları.
+Çok işletmeli anonim kafe geri bildirim uygulaması. Ortak altyapıda işletmeler, şubeler, marka ayarları, masa QR'ları, yetkili ekipler ve süreli davetler yönetilir. Müşteri ekranı sade tutulur; işletme girişi bu ekranda gösterilmez.
+
+## Ekranlar
+
+| Adres | İşlev |
+| --- | --- |
+| `/` ve eski `/?qr=...` | Mevcut Avlu / Moda pilotuyla geriye uyumlu müşteri ekranı |
+| `/k/{isletme}/{sube}` | İşletmeye ve şubeye özel müşteri ekranı |
+| `/q/{rastgeleKod}` | Masaya özel müşteri ekranı |
+| `/takip#anahtar` | Müşterinin özel takip bağlantısı |
+| `/isletme?sube={id}` | Üyeliği olan kullanıcının şube paneli |
+| `/yonetim` | Platform yönetimi: kafe, şube, marka ve erişim yönetimi |
+| `/davet#anahtar` | Yedi günlük, tek kullanımlık davet |
+
+## Yetkiler
+
+- Platform yöneticisi işletmeleri kurar ve erişimleri yönetir. Bu rol müşteri mesajlarına erişim vermez; mesaj API'lerinde ayrı işletme/şube üyeliği gerekir.
+- İşletme sahibi tüm şubelerinin mesajlarını, QR'larını, marka ayarlarını ve ekiplerini yönetir.
+- Şube yöneticisi kendi şubesinin mesaj ve QR'larını yönetir; kendi şubesine personel davet edebilir ve personel yetkisini kaldırabilir.
+- Personel yalnızca atanmış şubesindeki mesajları görür ve durumlarını günceller.
+- Davet, girişte platformun doğruladığı e-postayla eşleşmelidir. Anahtarın yalnızca SHA-256 özeti saklanır. Kabul işlemi atomiktir; eşzamanlı iki kabulden biri başarılı olur.
+- Son işletme sahibi arayüzden veya API'den kaldırılamaz. Bir kullanıcı farklı işletme/şubelerde farklı roller taşıyabilir.
+
+Sites yayını özel tutulmuştur. Davet oluşturmak Sites erişim listesini değiştirmez. Özel yayında davetlilerin ayrıca Site erişimine sahip olması gerekir. Gerçek müşterilerin girişsiz kullanımı için herkese açık yayın ayrı bir adımdır; bu değişiklik mevcut uygulamada yapılmamıştır.
+
+## İlk kurulum ve eski veriler
+
+`ADMIN_EMAIL`, önceki pilot sahibinin doğrulanmış hesabını ilk platform yöneticisi olarak bir kez tanımlar. Bu kullanıcının önceki Avlu sahipliği ayrıca korunur. Sonraki yetkiler Site'ye özel sabit kullanıcı kimliğiyle doğrulanır; yeni kafe başına ortam değişkeni eklenmez.
+
+`0000_happy_butterfly.sql` değiştirilmemiştir. `0001_windy_wallop.sql` yalnızca yeni tabloları oluşturur. `app/lib/legacy-backfill.ts` ayrı ve tekrar çalıştırılabilir veri taşıma adımıdır; ilk bağlam/oturum isteğinde çalışır. `data_migrations` kaydı tamamlandıktan sonra yeniden sahiplik eklemez. `admin_members` geçmiş uyumluluğu için korunur; yeni yetkilendirme bu tabloyu kullanmaz.
+
+Eski `feedback.cafe_id` ve `qr_links.cafe_id` alanları şube anahtarı olarak korunur. Avlu şubesinin ID'si `avlu-moda` olarak kalır. Mesajlar, QR kodları ve takip özetleri değiştirilmez veya yeniden üretilmez. İşletme kaydı `org-avlu` olur. Böylece veri kopyalama ve bağlantı kırılması gerekmez.
 
 ## Yerel geliştirme
 
-Node 22.13+ gereklidir. Sites bağımlılık kurulum yardımcısını kullanın. `.dev.vars` dosyasına yerel deneme için `ADMIN_EMAIL="seedy@sites.test"` ve rastgele `RATE_LIMIT_SALT` ekleyin; dosya ignore edilir. `npm run dev` başlatır. `/` müşteri, `/takip#<token>` takip, `/isletme` yönetim ekranıdır. `/signin-with-chatgpt?return_to=/isletme` sadece yerel geliştirmede test hesabıyla giriş yapar; bu giriş üretim build'ine dahil edilmez.
+Node 22.13+ gerekir; testlerde Node 24 kullanılmıştır. Sites bağımlılık kurulum yardımcısını kullanın. `.dev.vars` dosyasına yerel deneme için `ADMIN_EMAIL="seedy@sites.test"` ve rastgele `RATE_LIMIT_SALT` ekleyin. Dosya ignore edilir. `.openai/hosting.json`, D1 için `DB`, R2 için `BUCKET` bağlarını tanımlar.
 
-Şema değişince `npm run db:generate` kullanılır. İlk build sonrasında SQL dosyalarını sırayla yerel D1'e uygulayın:
+Build sonrasında yalnızca henüz uygulanmamış migration'ları sırayla yerel veritabanına uygulayın:
 
 ```
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_*.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_windy_wallop.sql
 ```
 
-Wildcard yerine gerçek dosya adını kullanın. Uygulanmış migration'ları tekrar çalıştırmayın. Sites yayımlamada hosted migration'ları uygular; yerel veritabanı ayrı kalır.
+Yeni bir yerel veritabanında önce `0000_happy_butterfly.sql` gerekir. Hosted migration'ları Sites yayını uygular; yerel ve hosted veritabanları ayrıdır. Uygulanmış migration dosyalarını değiştirmeyin.
 
-## Erişim ve veriler
+`npm run dev -- --hostname 127.0.0.1` uygulamayı başlatır. `/signin-with-chatgpt?return_to=/yonetim` yerel test kullanıcısıyla giriş sağlar. Yerel giriş taklidi üretim build'inde yoktur.
 
-İlk yayın owner-private Sites erişimi kullanır. Bu nedenle yayındaki müşteri ekranı da platform girişi ister. Gerçek müşterilerin girişsiz QR kullanımı için Site erişiminin açıkça public yapılması gerekir. İşletme API'leri ayrıca sunucuda yetki kontrolü uygular; site public olduğunda da işletme mesajları kamuya açılmaz.
+## API sözleşmeleri
 
-`ADMIN_EMAIL`, platformca doğrulanan e-postası eşleşen ilk yöneticinin Site kullanıcı kimliğini üyelik tablosuna kaydeder. Sonraki erişimler sabit kullanıcı kimliğiyle doğrulanır. D1 sorguları şube kimliğiyle sınırlanır. Bu sürüm tek şubelidir; şube ve personel yönetimi arayüzü içermez.
+- `GET /api/context`: `qr`, `branchId` veya `organization` + `branch` parametreleriyle müşteri bağlamı. Yanıtta marka, müşteri adresi ve varsa masa bilgisi bulunur.
+- `POST /api/feedback`: mevcut mesaj/kategori/takip anahtarına ek olarak `branchId` kabul eder. Masa bilgisi, doğrulanmış QR eşleşmesi ve müşteri seçimiyle kaydedilir. QR ve şube uyuşmazsa reddedilir. Eski istekte bağlam yoksa Avlu kullanılır.
+- `GET /api/feedback`: `x-feedback-token` başlığındaki anahtarla tek bildirimi ve marka bağlamını döndürür. Anahtar URL query'sine eklenmez.
+- `/api/admin/feedback` GET/PATCH ve `/api/admin/qr` GET/POST: `branchId` query parametresini her istekte üyelikle doğrular. Parametre yoksa kullanıcının ilk yetkili şubesi seçilir. Bildirim kimliği tek başına erişim vermez.
+- `/api/platform/organizations`: GET/POST platform yöneticisine aittir; PATCH ayrıca ilgili işletme sahibine açıktır. Yeni kafe ilk şubeyi, markayı, 1–200 masa QR'ını ve sahip davetini tek işlemde oluşturur.
+- `POST /api/platform/branches`: platform yöneticisi veya ilgili işletme sahibi şube ve QR'larını oluşturur.
+- `/api/invitations`: POST yetki kapsamına göre davet üretir; PATCH daveti kabul eder. Otomatik e-posta göndermez.
+- `/api/team`: GET üyeleri ve davet durumlarını getirir. DELETE daveti iptal eder veya üyeliği kaldırır; rol ve şube kapsamını doğrular.
+- `/api/logo/{organizationId}`: GET görüntüyü sunar; POST platform yöneticisi veya işletme sahibinden ham görüntü gövdesi kabul eder. PNG/JPEG/WebP, en fazla 256 KB ve 2048×2048 sınırı; MIME, dosya imzası ve boyutlar kontrol edilir. SVG kabul edilmez. R2 anahtarı müşteriden alınmaz. Eski logo nesneleri eşzamanlı yükleme güvenliği için tutulur; otomatik nesne temizliği bu sürümde yoktur.
 
-Müşterinin ismi/e-postası uygulama veritabanına kaydedilmez. Sites ve barındırma katmanının erişim kayıtları ayrı bir konudur. Takip anahtarı URL fragment'inde taşınır, API'ye header olarak gönderilir ve D1'de yalnızca SHA-256 özeti tutulur. Bağlantıya sahip kişi bildirimi görebilir. Anahtar loglanmamalıdır. Aynı token ile yeniden gönderim ikinci kaydı engeller.
+## Gizlilik ve sınırlar
 
-Bildirimlerde 500 karakter, isteklerde 8 KB sınır vardır. Honeypot, aynı origin kontrolü ve IP'nin kısa ömürlü tuzlanmış özetine dayanan gönderim sınırı uygulanır. IP yoksa ortak sınırlayıcı kullanılır. Masa numarası yalnızca müşteri seçerse kaydedilir; seçilmemiş masa QR kodu bildirime kaydedilmez. Sabit QR kişinin fiziksel olarak kafede bulunduğunu kanıtlamaz.
+Müşterinin ismi/e-postası bildirim kaydına yazılmaz. Site/barındırma erişim kayıtları ayrıdır. Takip ve davet anahtarları fragment'te taşınır, kayıtlar yalnızca özetlerini içerir. Anahtarlar loglanmamalıdır; takip bağlantısına sahip kişi mesajı görebilir.
 
-Panel ve takip ekranı 5 saniyede bir güncellenir. Yönetim paneli son 500 bildirimi gösterir. Durum değişiklikleri atomik karşılaştırmayla korunur; yönetici kimliği ve değişiklik geçmişi ayrı tabloda tutulur. İçerik HTML olarak yorumlanmaz.
+Bildirimler en fazla 500 karakter, JSON istekleri en fazla 8 KB'dır. Honeypot, aynı origin kontrolü, kısa ömürlü tuzlanmış IP özetiyle gönderim sınırı ve idempotent gönderim uygulanır. Masa paylaşımı varsayılan kapalıdır. Sabit QR fiziksel varlığı kanıtlamaz.
 
-Bu pilot CAPTCHA, push/SMS, otomatik silme, personel atama ve çok işletmeli üyelik yönetimi içermez. Gerçek müşteri pilotu öncesinde işletme adı, veri saklama süresi ve kısa aydınlatma metni işletmeyle netleştirilmelidir.
+Panel ve takip yaklaşık beş saniyede bir yenilenir. Panel son 500 mesajı gösterir. Kapalı panel için push, otomatik silme/saklama politikası, ödeme, gelişmiş analiz ve müşteri çözüm teyidi bu sürüme dahil değildir. Platformun “çözüldü” durumu işletmenin bildirimidir; müşteri teyidi değildir.
 
-## Kontroller
+## Doğrulama
 
-`node --experimental-transform-types --test tests/domain.test.mjs` temel alan kurallarını doğrular. TypeScript, production build ve yerel uçtan uca API testi ayrıca çalıştırılır.
+```
+node --experimental-transform-types --test tests/domain.test.mjs tests/branding.test.mjs tests/legacy-backfill.test.mjs
+node node_modules/typescript/bin/tsc --noEmit
+```
+
+Yerel sunucu açıkken PowerShell'de:
+
+```
+$env:TEST_ORIGIN='http://127.0.0.1:5173'
+node tests/api-flow.mjs
+node tests/tenancy-api.mjs
+```
+
+`tenancy-api` yalnızca loopback sunucusunda çalışır; farklı kafeleri, şubeleri, rolleri, davet süresi/e-posta/iptal/eşzamanlı kabulünü, 200 masa üretimini ve R2 logo yüklemesini test eder. Oluşturduğu test kafelerini sonunda temizler. Yerel test hesabının platform rolünü sınamak için geçici değiştirir ve sonunda geri yükler. `api-flow` tarafından eklenen `[API TEST]` mesajları yalnızca yerel veritabanındadır.
+
+Mobil kırılımlar, yerel HTML çıktısı ve kontrast kuralları kontrol edilmiştir. Bu oturumda tarayıcı/masaüstü kontrol bağlantısı olmadığı için gerçek tarayıcıdaki görünüm ve klavye etkileşimi görsel olarak doğrulanamamıştır.

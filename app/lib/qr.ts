@@ -1,0 +1,6 @@
+import { db,randomToken } from "./server";
+export function qrStatements(branchId:string,count:number,now=Date.now()){
+ const rows=Array.from({length:count},(_,i)=>[randomToken(),branchId,i+1,now]);const statements:D1PreparedStatement[]=[];
+ for(let i=0;i<rows.length;i+=20){const chunk=rows.slice(i,i+20);statements.push(db().prepare(`INSERT OR IGNORE INTO qr_links (code,cafe_id,table_number,created_at) VALUES ${chunk.map(()=>"(?,?,?,?)").join(",")}`).bind(...chunk.flat()));}
+ return statements;
+}
