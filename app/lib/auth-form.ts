@@ -7,6 +7,7 @@ export function authErrorMessage(payload: unknown): string {
   switch (code) {
     case "INVALID_EMAIL_OR_PASSWORD": return "E-posta veya parola hatalı.";
     case "EMAIL_NOT_VERIFIED": return "Önce e-posta adresini doğrula.";
+    case "INVALID_TOKEN": return "Sıfırlama bağlantısı geçersiz veya süresi dolmuş.";
     case "PASSWORD_TOO_SHORT": return "Parola en az 12 karakter olmalı.";
     case "PASSWORD_TOO_LONG": return "Parola çok uzun.";
     case "USER_ALREADY_EXISTS":

@@ -20,6 +20,7 @@ export type SessionAuthConfig = {
   baseURL: string;
   cookiePrefix?: string;
   sendVerificationEmail?: (payload: VerificationEmailPayload) => Promise<void>;
+  sendResetPassword?: (payload: VerificationEmailPayload) => Promise<void>;
 };
 
 export interface SessionAuthInstance {
@@ -56,6 +57,7 @@ export function createSessionAuth({
   baseURL,
   cookiePrefix = "avlu",
   sendVerificationEmail,
+  sendResetPassword,
 }: SessionAuthConfig): SessionAuthInstance {
   if (secret.trim().length < 32) throw new AppError("Oturum yapılandırması eksik.", 503);
   const origin = new URL(baseURL).origin;
@@ -68,7 +70,17 @@ export function createSessionAuth({
     session: { modelName: "auth_sessions", expiresIn: 3600, updateAge: 3600, cookieCache: { enabled: false } },
     account: { modelName: "auth_accounts", accountLinking: { enabled: false } },
     verification: { modelName: "auth_verifications" },
-    emailAndPassword: { enabled: true, requireEmailVerification: true, minPasswordLength: 12, autoSignIn: false },
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: true,
+      minPasswordLength: 12,
+      autoSignIn: false,
+      revokeSessionsOnPasswordReset: true,
+      async sendResetPassword({ user, url }: VerificationEmailPayload) {
+        if (!sendResetPassword) throw new AppError("Parola sıfırlama gönderimi henüz yapılandırılmadı.", 503);
+        await sendResetPassword({ user, url });
+      },
+    },
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: false,

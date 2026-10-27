@@ -17,6 +17,7 @@ test('single query values preserve strings and reject arrays or missing values',
 test('auth forms translate expected provider errors without exposing server internals',()=>{
  assert.equal(authErrorMessage({code:'INVALID_EMAIL_OR_PASSWORD'}),'E-posta veya parola hatalı.');
  assert.equal(authErrorMessage({code:'EMAIL_NOT_VERIFIED'}),'Önce e-posta adresini doğrula.');
+ assert.equal(authErrorMessage({code:'INVALID_TOKEN'}),'Sıfırlama bağlantısı geçersiz veya süresi dolmuş.');
  assert.equal(authErrorMessage({message:'SQL failed: private internal detail'}),'İşlem tamamlanamadı. Tekrar dene.');
  assert.equal(authErrorMessage(null),'İşlem tamamlanamadı. Tekrar dene.');
 });

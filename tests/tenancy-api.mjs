@@ -66,7 +66,18 @@ try{
  await expected('/api/invitations',{method:'POST',body:{organizationId:b.organizationId,role:'staff',branchId:b.branchId,email:'other@sites.test'}},403);
  const staffInvite=await invite(b.organizationId,'staff',fakeBranch.id,'other@sites.test');assert.ok(staffInvite.token);
  await expected('/api/team?organizationId='+b.organizationId+'&branchId='+fakeBranch.id,{method:'DELETE',body:{userId:'local_seedy',scope:fakeBranch.id}},409);
+ await accept(staffInvite.token,403);
  await expected('/api/admin/feedback?branchId='+c.branchId); // explicit owner membership still works without a platform role
+ sql("INSERT OR IGNORE INTO platform_admins (user_id,created_at) VALUES ('local_seedy',1)");
+ const keptInvite=await invite(b.organizationId,'staff',fakeBranch.id);sql("UPDATE invitations SET created_by='other-user' WHERE id="+quote(keptInvite.id));
+ await expected('/api/team?organizationId='+b.organizationId+'&branchId='+fakeBranch.id,{method:'DELETE',body:{userId:'local_seedy',scope:fakeBranch.id}});
+ await accept(staffInvite.token,410);
+ const teamB=await expected('/api/team?organizationId='+b.organizationId);
+ assert.ok(teamB.invites.find(i=>i.id===staffInvite.id)?.revokedAt);
+ assert.equal(teamB.invites.find(i=>i.id===keptInvite.id)?.revokedAt,null);
+ assert.equal(teamB.invites.find(i=>i.id===b.invite.id)?.revokedAt,null);
+ assert.equal(teamB.invites.find(i=>i.id===manager.id)?.revokedAt,null);
+ await accept(keptInvite.token);
  console.log('PASS: multi-cafe setup, 200-table QR generation, membership isolation, mixed roles, invite email/expiry/revocation/race, CSRF-safe identity, customer branding and legacy-compatible tracking.');
 }finally{
  if(orgs.length){const ids=orgs.map(quote).join(',');sql(`DELETE FROM feedback_events WHERE feedback_id IN (SELECT id FROM feedback WHERE cafe_id IN (SELECT id FROM branches WHERE organization_id IN (${ids}))); DELETE FROM feedback WHERE cafe_id IN (SELECT id FROM branches WHERE organization_id IN (${ids})); DELETE FROM qr_links WHERE cafe_id IN (SELECT id FROM branches WHERE organization_id IN (${ids})); DELETE FROM invitations WHERE organization_id IN (${ids}); DELETE FROM memberships WHERE organization_id IN (${ids}); DELETE FROM branding WHERE organization_id IN (${ids}); DELETE FROM branches WHERE organization_id IN (${ids}); DELETE FROM organizations WHERE id IN (${ids});`);}

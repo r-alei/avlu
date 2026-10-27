@@ -8,13 +8,14 @@ import {chromium} from 'playwright';
 const base='http://127.0.0.1:5175';
 const suffix=randomBytes(6).toString('hex');
 const email='ui-'+suffix+'@example.test';
-const password=randomBytes(24).toString('hex');
+let password=randomBytes(24).toString('hex');
+const nextPassword=randomBytes(24).toString('hex');
 const token=randomBytes(32).toString('hex');
 const branch='ui-branch-'+suffix,organization='ui-org-'+suffix;
 const output=path.resolve('outputs/auth-ui');
 const errors=[];
-let verificationURL='',browser;
-const redact=value=>String(value).replaceAll(password,'[password]').replaceAll(token,'[invite]').replaceAll(verificationURL||'__unused__','[verification-url]').replace(/[A-Za-z0-9_-]{32,}/g,'[redacted]');
+let verificationURL='',resetURL='',browser;
+const redact=value=>String(value).replaceAll(password,'[password]').replaceAll(nextPassword,'[password]').replaceAll(token,'[invite]').replaceAll(verificationURL||'__unused__','[verification-url]').replaceAll(resetURL||'__unused__','[reset-url]').replace(/[A-Za-z0-9_-]{32,}/g,'[redacted]');
 const quote=value=>"'"+String(value).replaceAll("'","''")+"'";
 function sql(command){
  const result=spawnSync(process.execPath,['--import','./scripts/sites-env.mjs','./node_modules/wrangler/bin/wrangler.js','d1','execute','DB','--local','--config','spikes/002-session-auth/sql-tools.wrangler.json','--persist-to','spikes/002-session-auth/.runtime/state','--json','--command',command],{encoding:'utf8',timeout:30000,windowsHide:true});
@@ -30,7 +31,7 @@ try{
  const page=await context.newPage();
  page.setDefaultTimeout(8000);
  page.on('pageerror',error=>errors.push(redact(error.message)));
- for(const [route,title] of [['giris','Giriş yap'],['kayit','Hesap oluştur'],['eposta-dogrulama','E-postanı doğrula'],['cikis','Çıkış yap']]) {
+ for(const [route,title] of [['giris','Giriş yap'],['kayit','Hesap oluştur'],['eposta-dogrulama','E-postanı doğrula'],['parola-sifirla','Parola sıfırla'],['cikis','Çıkış yap']]) {
   for(const query of ['return_to=/isletme&return_to=/','email=first%40example.test&email=second%40example.test','return_to=/isletme&return_to=/&email=first%40example.test&email=second%40example.test']) {
    const response=await page.goto(base+'/'+route+'?'+query);
    assert.equal(response.status(),200,'Repeated query parameters must render '+route);
@@ -103,6 +104,34 @@ try{
  assert.equal((await context.request.get(base+'/api/admin/feedback?branchId='+branch)).status(),401);
  console.log('PASS: explicit logout and subsequent protected API denial.');
 
+ await page.goto(base+'/parola-sifirla?error=INVALID_TOKEN');
+ await page.getByRole('alert').filter({hasText:'Sıfırlama bağlantısı geçersiz veya süresi dolmuş.'}).waitFor();
+ await page.goto(base+'/giris');
+ await page.getByRole('link',{name:'Parolamı unuttum',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/parola-sifirla');
+ await page.getByRole('heading',{name:'Parola sıfırla',exact:true}).waitFor();
+ await page.getByLabel('E-posta',{exact:true}).fill(email);
+ await page.getByRole('button',{name:'Sıfırlama bağlantısı gönder',exact:true}).click();
+ await page.getByRole('status').filter({hasText:'Sıfırlama bağlantısı için e-postanı kontrol et.'}).waitFor();
+ const resetMail=sql('SELECT url FROM spike_mail WHERE email='+quote(email));
+ assert.equal(resetMail.length,1);
+ resetURL=resetMail[0].url;
+ assert.equal(new URL(resetURL).origin,base);
+ await page.goto(resetURL);
+ await page.waitForURL(url=>url.pathname==='/parola-sifirla'&&Boolean(url.searchParams.get('token')));
+ await page.getByRole('heading',{name:'Yeni parola belirle',exact:true}).waitFor();
+ await page.getByLabel('Parola',{exact:true}).fill(nextPassword);
+ await page.getByRole('button',{name:'Parolayı güncelle',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/giris');
+ await page.getByRole('status').filter({hasText:'Parolan güncellendi. Giriş yapabilirsin.'}).waitFor();
+ await page.getByLabel('E-posta',{exact:true}).fill(email);
+ await page.getByLabel('Parola',{exact:true}).fill(nextPassword);
+ await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/isletme');
+ await page.getByRole('heading',{name:'Bildirimler',exact:true}).waitFor();
+ password=nextPassword;
+ console.log('PASS: password reset request -> callback token -> password update -> login with new password.');
+
  for(const unsafeReturn of ['https://foreign.test','/a/..//example.org']){
   await page.goto(base+'/giris?return_to='+encodeURIComponent(unsafeReturn));
   assert.equal(new URL(await page.getByRole('link',{name:'Hesap oluştur',exact:true}).getAttribute('href'),base).searchParams.get('return_to'),'/');
@@ -117,7 +146,7 @@ try{
   await page.waitForURL(url=>url.origin===base&&url.pathname==='/');
   await page.getByRole('heading',{name:'Sizi dinliyoruz.',exact:true}).waitFor();
  }
- const customerAccessLinks=await page.locator('a[href]').evaluateAll(links=>links.map(link=>new URL(link.href).pathname).filter(path=>/^\/(?:giris|kayit|eposta-dogrulama|cikis|davet|signin-with-chatgpt|signout-with-chatgpt|callback|isletme|yonetim|platform)(?:\/|$)/.test(path)));
+ const customerAccessLinks=await page.locator('a[href]').evaluateAll(links=>links.map(link=>new URL(link.href).pathname).filter(path=>/^\/(?:giris|kayit|eposta-dogrulama|parola-sifirla|cikis|davet|signin-with-chatgpt|signout-with-chatgpt|callback|isletme|yonetim|platform)(?:\/|$)/.test(path)));
  assert.deepEqual(customerAccessLinks,[],'Customer screen must not link to auth, business or platform routes');
  const conflictToken=randomBytes(32).toString('hex');
  const raceToken=randomBytes(32).toString('hex');

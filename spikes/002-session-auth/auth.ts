@@ -14,6 +14,10 @@ export function createSpikeAuth(database: D1Database, secret: string): SessionAu
       await database.prepare("INSERT INTO spike_mail (email,url,created_at) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET url=excluded.url,created_at=excluded.created_at")
         .bind(user.email, url, Date.now()).run();
     },
+    async sendResetPassword({ user, url }) {
+      await database.prepare("INSERT INTO spike_mail (email,url,created_at) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET url=excluded.url,created_at=excluded.created_at")
+        .bind(user.email, url, Date.now()).run();
+    },
   });
 }
 

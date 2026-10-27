@@ -50,12 +50,16 @@ test("0002 auth migration provisions an empty D1 database for Better Auth withou
     const origin = "http://127.0.0.1:5173";
     const secret = randomBytes(32).toString("hex");
     let verificationURL = "";
+    let resetURL = "";
     const auth = createSessionAuth({
       database,
       baseURL: origin,
       secret,
       async sendVerificationEmail({ url }) {
         verificationURL = url;
+      },
+      async sendResetPassword({ url }) {
+        resetURL = url;
       },
     });
     const migration = await getMigrations(auth.options);
@@ -99,13 +103,53 @@ test("0002 auth migration provisions an empty D1 database for Better Auth withou
     assert.equal(mapped.email, email);
     assert.equal(mapped.displayName, "Kafe Sahibi");
 
+    const requestReset = await auth.handler(new Request(`${origin}/api/auth/request-password-reset`, {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, redirectTo: `${origin}/parola-sifirla` }),
+    }));
+    assert.equal(requestReset.status, 200);
+    assert.ok(resetURL.startsWith(`${origin}/api/auth/reset-password/`));
+
+    const resetCallback = await auth.handler(new Request(resetURL, { method: "GET", redirect: "manual" }));
+    assert.equal(resetCallback.status, 302);
+    const resetLocation = new URL(resetCallback.headers.get("location") || "", origin);
+    assert.equal(resetLocation.pathname, "/parola-sifirla");
+    const resetToken = resetLocation.searchParams.get("token");
+    assert.ok(resetToken);
+
+    const newPassword = randomBytes(18).toString("hex");
+    const resetPassword = await auth.handler(new Request(`${origin}/api/auth/reset-password`, {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ token: resetToken, newPassword }),
+    }));
+    assert.equal(resetPassword.status, 200);
+    assert.equal(applicationUser(await auth.api.getSession({ headers: new Headers({ Cookie: cookie }) })), null);
+
+    const oldSignIn = await auth.handler(new Request(`${origin}/api/auth/sign-in/email`, {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    }));
+    assert.equal(oldSignIn.status, 401);
+
+    const newSignIn = await auth.handler(new Request(`${origin}/api/auth/sign-in/email`, {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password: newPassword }),
+    }));
+    assert.equal(newSignIn.status, 200);
+    const newCookie = (newSignIn.headers.get("set-cookie") || "").split(";")[0];
+    assert.equal(applicationUser(await auth.api.getSession({ headers: new Headers({ Cookie: newCookie }) }))?.email, email);
+
     const signOut = await auth.handler(new Request(`${origin}/api/auth/sign-out`, {
       method: "POST",
-      headers: { Origin: origin, Cookie: cookie, "Content-Type": "application/json" },
+      headers: { Origin: origin, Cookie: newCookie, "Content-Type": "application/json" },
       body: "{}",
     }));
     assert.equal(signOut.status, 200);
-    assert.equal(applicationUser(await auth.api.getSession({ headers: new Headers({ Cookie: cookie }) })), null);
+    assert.equal(applicationUser(await auth.api.getSession({ headers: new Headers({ Cookie: newCookie }) })), null);
   } finally {
     await mf.dispose();
   }
