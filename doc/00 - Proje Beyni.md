@@ -1,7 +1,7 @@
 ---
 type: moc
 status: current
-updated: 2026-10-26
+updated: 2026-10-27
 tags: [avlu, merkez]
 ---
 # Avlu — Proje Beyni
@@ -14,6 +14,9 @@ tags: [avlu, merkez]
 **Akış:** QR → mesaj → müdahale → takip.
 
 **Başlangıç:** [[12 - Devir Metni]] · [[03 - Mevcut Durum]] · [[10 - Yol Haritasi]]
+
+> [!note] Duraklama ve devir — 2026-10-27
+> Kullanıcının isteğiyle geliştirme durduruldu. Son ürün commit'i `2c0e077`: giriş/kayıt/doğrulama/çıkış ekranları ve gerçek tarayıcı akışı; 21 test geçti. Tamamlanan sekiz aşama, commit'ler, sınırlar, test komutları ve bir sonraki küçük dilim [[12 - Devir Metni]] içinde. Günlük kanıtlar [[14 - Calisma Gunlugu]] içinde. Yeni oturum önce devir metnini okumalı; devam isteği gelmeden yeni geliştirme/yayın başlatılmamalı.
 
 ## Ürün
 

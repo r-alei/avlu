@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-10-26
+updated: 2026-10-27
 tags: [avlu, gunluk]
 ---
 # Çalışma günlüğü
@@ -66,3 +66,10 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - `npm run check` 21 test, TypeScript ve normal build ile geçti. Ayrı oturum tip kontrolü/build'i, API smoke ve hedefli sıfır uyarılı lint geçti. Tarayıcı raporu/görüntüler Git dışındaki `outputs/auth-ui/` altında; sahte test hesapları ve kafe yalnızca ayrı deney DB'sinde kaldı.
 - Bağımsız inceleme, tekrarlanan URL parametrelerinin dizi olarak gelince giriş ekranını çökertebildiğini yakaladı. Dört sayfada tekil değer normalizasyonu eklendi; önce kırmızı birim testi, ardından dört yolun tekrarlanan dönüş/e-posta parametreleriyle gerçek tarayıcı kontrolü geçti.
 - Gerçek e-posta gönderilmedi; üretim verisine, yayına ve mevcut üyeliklere dokunulmadı. Sonraki küçük adım yeni deneme açmak değil; çalışan oturum profilini ana uygulamaya taşımak, yeni migration ve yapılandırma sınırını netleştirmektir. Parola kurtarma, gerçek mail/kalıcı secret ve HTTPS ardından tamamlanacak.
+
+## 2026-10-27 — Kullanıcı isteğiyle duraklama ve devir
+
+- Giriş ekranları ve düzeltmeleri bağımsız incelemeden sonra `2c0e077` commit'ine alındı. Devir öncesi çalışma ağacı temizdi; yerel `main`, kayıtlı `origin/main` referansından 7 commit ilerideydi. Yeni push veya üretim yayını yapılmadı.
+- Bu tur başlatılan oturum test sunucusu kapatıldı; `127.0.0.1:5175` portunun kapalı olduğu doğrulandı. Deney DB'sindeki yalnızca sahte test kayıtları korundu; gerçek veri silinmedi/taşınmadı.
+- Kullanıcı burada durmayı, aşamaları beyine kaydetmeyi ve devretmeyi istedi. [[12 - Devir Metni]] sekiz aşama/commit, güncel 21 testlik doğrulama, dosya/çalıştırma sınırları, sade mimari kararları ve devam edilecek küçük dilimle güncellendi. Eski “giriş UI'si yok / tarayıcı denenmedi” devir ifadeleri temizlendi.
+- [[00 - Proje Beyni]] üzerine duraklama bağlantısı eklendi. Bu son dilim yalnızca dokümantasyondur; yeni özellik, migration, kurulum veya test verisi yazımı başlatılmadı. Devam için kullanıcının yeni isteği beklenir.
