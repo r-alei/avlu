@@ -15,7 +15,7 @@
     "test:api": "node tests/api-flow.mjs && node tests/tenancy-api.mjs",
     "test:auth-ui": "node tests/auth-ui.mjs",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test && npm run build",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "spike:build": "node spikes/001-independent-runtime/build.mjs",
     "spike:serve": "node --no-warnings --experimental-vm-modules --import ./scripts/sites-env.mjs ./node_modules/wrangler/wrangler-dist/cli.js dev --config spikes/001-independent-runtime/.runtime/dist/server/wrangler.json --local --persist-to spikes/001-independent-runtime/.runtime/state --ip 127.0.0.1 --port 5174 --inspector-port 0 --show-interactive-dev-session=false",
     "spike:smoke": "node spikes/001-independent-runtime/smoke.mjs",
