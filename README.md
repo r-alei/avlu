@@ -39,6 +39,8 @@ Eski `feedback.cafe_id` ve `qr_links.cafe_id` alanları şube anahtarı olarak k
 
 Node 22.13+ gerekir; testlerde Node 24 kullanılmıştır. Sites bağımlılık kurulum yardımcısını kullanın. `.dev.vars` dosyasına yerel deneme için `ADMIN_EMAIL="seedy@sites.test"` ve rastgele `RATE_LIMIT_SALT` ekleyin. Dosya ignore edilir. `.openai/hosting.json`, D1 için `DB`, R2 için `BUCKET` bağlarını tanımlar.
 
+Temiz klonda bağımlılık kurulumu `npm run install:ci`, ardından üretim derlemesi `npm run build` ile yapılır. Mevcut bağımlılıkları her açılışta yeniden kurmayın. Çalışma ortamı ve kalan platform bağımlılıkları [yerel geliştirme notunda](<doc/09 - Gelistirme ve Dogrulama.md>) listelenir.
+
 Build sonrasında yalnızca henüz uygulanmamış migration'ları sırayla yerel veritabanına uygulayın:
 
 ```
@@ -72,16 +74,16 @@ Panel ve takip yaklaşık beş saniyede bir yenilenir. Panel son 500 mesajı gö
 ## Doğrulama
 
 ```
-node --experimental-transform-types --test tests/domain.test.mjs tests/branding.test.mjs tests/legacy-backfill.test.mjs
-node node_modules/typescript/bin/tsc --noEmit
+npm run check
 ```
+
+`check`, sırayla TypeScript kontrolünü, birim testlerini ve üretim derlemesini çalıştırır; ilk hatada durur. Tek tek çalıştırmak için `npm run typecheck`, `npm test` ve `npm run build` kullanılabilir. Yerel veritabanına yazan API testleri bilerek bu komuta dahil değildir.
 
 Yerel sunucu açıkken PowerShell'de:
 
 ```
 $env:TEST_ORIGIN='http://127.0.0.1:5173'
-node tests/api-flow.mjs
-node tests/tenancy-api.mjs
+npm run test:api
 ```
 
 `tenancy-api` yalnızca loopback sunucusunda çalışır; farklı kafeleri, şubeleri, rolleri, davet süresi/e-posta/iptal/eşzamanlı kabulünü, 200 masa üretimini ve R2 logo yüklemesini test eder. Oluşturduğu test kafelerini sonunda temizler. Yerel test hesabının platform rolünü sınamak için geçici değiştirir ve sonunda geri yükler. `api-flow` tarafından eklenen `[API TEST]` mesajları yalnızca yerel veritabanındadır.

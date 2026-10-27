@@ -16,6 +16,8 @@ tags: [avlu, karar]
 | Müşteri ekranında işletme girişi olmasın | Yönetim ayrı adreslerde kalır |
 | Renkler tok ve dolgun olsun | Mürdüm zemin, sıcak krem kart, vişne vurgu korunur |
 | Proje beyni Obsidian'da olsun | `doc` bu projenin bağlantılı bilgi merkezidir |
+| İşler commit'lenerek ilerlesin | Doğrulanmış, anlamlı küçük adımlar ayrı commit'lerde tutulur; gizli dosyalar eklenmez |
+| Hesaplar mimariden sonra sağlanacak | Alan adı ve barındırma edinimi yerel geliştirmeyi bekletmez; sağlayıcı onayı varsayılmaz |
 
 ## Ürün ilkeleri
 

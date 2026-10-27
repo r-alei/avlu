@@ -18,13 +18,15 @@ Bu yön, önceki “Sites prototipini geliştirmeye devam et” varsayımının 
 
 | Başlık | Hedef | Şimdiki bilgi |
 | --- | --- | --- |
-| Kaynak kod | Kullanıcının kontrol ettiği depo ve geçmiş | Yerel Git projesi var; bağımsız kullanıcı deposu doğrulanmadı |
+| Kaynak kod | Kullanıcının kontrol ettiği depo ve geçmiş | `r-alei/avlu` özel deposuna ilk aktarım doğrulandı; kod ve geçmiş korundu |
 | Alan adı | Kullanıcının yönettiği ürün adresi | Seçilmedi |
 | Barındırma | Kullanıcı hesabında izlenebilir kurulum | Mevcut prototip Sites üzerinde |
 | Veritabanı/dosyalar | Sahibi, yedeği ve dışa aktarma yolu belli veri | Prototip D1/R2 kullanıyor |
 | Kimlik/giriş | İşletmelere uygun bağımsız hesap akışı | Prototip Sites/ChatGPT kimliğine bağlı |
 | İşletme verileri | Üyelikle ayrılmış erişim | Uygulamada mevcut; hedef ortamda yeniden test edilmeli |
 | Ödeme | Kullanıcıya ait ticari hesap ve akış | Uygulanmadı |
+
+2026-10-27: Kullanıcı alan adı ve hizmet hesaplarını mimari/proje oturduktan sonra sağlayacak. Şimdiki çalışma yerel temel ve [[15 - Hedef Mimari ve Ilk Surum]] önerisidir. Hesap/alan adı soruları yerel ilerlemeyi tekrar tekrar bloke etmez.
 
 ## Teknik karar kapıları
 

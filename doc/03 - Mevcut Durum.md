@@ -1,6 +1,6 @@
 ---
 type: status
-updated: 2026-10-26
+updated: 2026-10-27
 tags: [avlu, durum]
 ---
 # Mevcut durum
@@ -13,7 +13,7 @@ tags: [avlu, durum]
 
 Dokümantasyon eklenmeden önceki temel commit: `a882b70d6d64e9d31915b3cecf19751f816ecdd6`.
 
-Mevcut depo Sites iş akışıyla ilişkilidir. Kullanıcıya ait bağımsız GitHub deposunun oluşturulduğu veya taşındığı bu oturumda doğrulanmadı.
+Kullanıcıya ait `r-alei/avlu` özel GitHub deposuna kod, geçmiş ve dokümanların ilk aktarımı doğrulandı (`68eb7ee`). Yerel `main`, `origin/main` dalını takip ediyor. Çalıştırma/yayın araçlarında Sites bağımlılıkları halen var; kaynak kod aktarımı canlı veriyi veya barındırmayı taşımadı.
 
 ## Çalışan prototip
 
@@ -32,11 +32,11 @@ Mevcut depo Sites iş akışıyla ilişkilidir. Kullanıcıya ait bağımsız Gi
 
 7 birim testi, TypeScript kontrolü, üretim derlemesi, eski akış ve çok kafeli API testleri geçti. Son prototip yayını başarılı oldu. Gerçek tarayıcıda mobil görünüm ve klavye etkileşimi doğrulanamadı.
 
-Bu dokümantasyon çalışmasında uygulama testleri yeniden çalıştırılmadı; bilgi merkezi bağlantıları ayrıca kontrol edilir.
+2026-10-27 yerel temel kontrolünde üretim build'i, eski akış API testi ve çok kafeli API testi yeniden geçti. Yerel `/`, `/isletme`, `/yonetim`, `/takip` ve `/api/context` istekleri HTTP 200 döndü. Bunlar gerçek tarayıcı veya üretim oturumu doğrulaması değildir. Güncel toplu kontrol `npm run check`, yerel yazma testi `npm run test:api` komutudur.
 
 ## Eksikler ve sınırlamalar
 
-- Kendi hesaplarına/deposuna/alan adına geçiş tamamlanmadı.
+- Kaynak depo geçişi tamamlandı; kullanıcıya ait barındırma/alan adı ve veri geçişi tamamlanmadı. Kullanıcı hesapları mimari netleştikten sonra sağlayacak.
 - Üretim giriş sistemi ve barındırma kararı açık.
 - Sites yayını özel; davet tek başına Site erişimi vermez.
 - Müşterilerin girişsiz gerçek kullanım yayını açılmadı.
