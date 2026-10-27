@@ -37,3 +37,13 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - `npm run check` geçti; yeni kimlik modülleri ve testlerinde hedefli ESLint geçti. İlk birleşik kontrol/lint çağrısı zaman aşımına uğradı; ayrı çağrılarda ikisi de başarıyla tamamlandı.
 - Yerel API testleri sunucu hazır olmadan ilk denemede bağlantı reddi aldı; HTTP hazır olma kontrolünden sonra iki akış da geçti. Korumalı ekranların giriş dönüş adresleri ve yerel test hesabıyla HTTP çıktıları kontrol edildi.
 - Veri veya şema taşıması, gerçek yeni oturum sistemi, üretim yayını ve görsel tarayıcı kabulü bu adımın sonucu değildir.
+
+## 2026-10-27 — Sites olmadan müşteri runtime denemesi
+
+- `spikes/001-independent-runtime/` ayrı yapılandırma, giriş başlığı temizleme sınırı, test QR'ı, build denetimi ve HTTP smoke scriptiyle eklendi. Varsayılan uygulama kodu ve giriş sağlayıcısı değiştirilmedi.
+- Ayrı ve boş yerel spike DB'sine mevcut migration'lar uygulandı. Müşteri mesajları sadece bu deney DB'sine yazıldı; gerçek müşteri verisi kopyalanmadı.
+- İlk build'de client çıktısı normal `dist/client` altında kaldı. Açık environment ayarı eklendi; çıktı yolu kontrolü önce başarısız, sonra başarılı görüldü.
+- Başlık temizleme testi canlı iterator'da öğe atlanmasını yakaladı; kopyalanmış başlık adlarıyla düzeltildi. Yeni iki testle normal test sayısı 15 oldu.
+- Derlenmiş Worker'da sahte kimlik/çerez reddi, müşteri HTML/CSS/JS sunumu, QR, gerçek mesaj kaydı, tekrar gönderim ve takip geçti.
+- Windows arka plan CLI sarmalayıcıları TTY hatasıyla çıkıp çocuk süreçleri bırakabildi; yalnızca bu denemenin süreçleri doğrulanarak temizlendi. Sonraki çalışma `npm run spike:serve` üzerinden doğrulandı.
+- `npm run check`, bağımsız build/çıktı doğrulaması ve sıfır uyarılı hedefli lint geçti. Karar: müşteri runtime sorusu doğrulandı; bağımsız ürün bütünü için sonuç kısmi. Gerçek oturum, davet kabulü ve canlı yayın yok.

@@ -36,6 +36,8 @@ Kullanıcıya ait `r-alei/avlu` özel GitHub deposuna kod, geçmiş ve dokümanl
 
 ## Eksikler ve sınırlamalar
 
+Bağımsız runtime deneyinde müşteri akışı Sites/connector eklentileri olmadan derlenmiş yerel Worker üzerinde geçti. Ayrı D1 ve derleme varlıkları kullanıldı; sahte başlık/çerez yönetim erişimi vermedi. Güncel `npm run check` 15 testle geçti. Ayrıntı ve sınırlar: [[16 - Bagimsiz Calisma Denemesi]]. Deneyde gerçek işletme girişi bilerek yoktur; ana uygulamanın varsayılan giriş/yayın yapılandırması değiştirilmedi.
+
 Kimlik sınırı turunda `npm run check` yeniden geçti: 13 birim testi, TypeScript ve build. Yeni 6 test kimlik başlıklarının çözümü ve güvenli giriş/çıkış dönüş adreslerini kapsıyor. Eski ve çok işletmeli API testleri de yeniden geçti; sahte kimlik başlıklarıyla giriş reddi korunuyor. Yeni kimlik modülleri ve iki yeni test dosyasında hedefli ESLint geçti. Bu adım Sites adaptörünü kaldırmaz; bağımsız oturum sistemi henüz yoktur.
 
 - Kaynak depo geçişi tamamlandı; kullanıcıya ait barındırma/alan adı ve veri geçişi tamamlanmadı. Kullanıcı hesapları mimari netleştikten sonra sağlayacak.
