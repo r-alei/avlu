@@ -1,6 +1,6 @@
 ---
 type: architecture
-updated: 2026-10-26
+updated: 2026-10-27
 tags: [avlu, mimari]
 ---
 # Mimari
@@ -34,6 +34,9 @@ Panel ve takip yaklaşık beş saniyede bir yenilenir; WebSocket veya kapalı pa
 | API uçları | `app/api/` |
 | İş kuralları ve tipler | `app/lib/domain.ts` |
 | Kimlik/şube yetkilendirmesi | `app/lib/tenancy.ts` |
+| Sağlayıcıdan bağımsız kimlik yüzeyi | `app/lib/auth.ts`, `app/lib/auth-user.ts` |
+| Geçici Sites adaptörü | `app/chatgpt-auth.ts`, `app/lib/sites-user.ts` |
+| Ortak giriş/çıkış bağlantıları | `app/lib/auth-links.ts` |
 | Davet kabulü ve oluşturma | `app/lib/invites.ts` |
 | Eski veri eşleme | `app/lib/legacy-backfill.ts` |
 | Veritabanı şeması | `db/schema.ts` |
@@ -41,6 +44,10 @@ Panel ve takip yaklaşık beş saniyede bir yenilenir; WebSocket veya kapalı pa
 | Çalışma ortamı | `worker/`, `vite.config.ts`, `.openai/hosting.json` |
 
 ## Bağımsız ürün için değerlendirilecek sınırlar
+
+2026-10-27 kimlik ayrıştırması: İşletme/platform/davet sayfaları `getCurrentUser`, yetki ve davet işlemleri `AuthenticatedUser` kullanıyor. Sites başlık çözümlemesi adaptörde; giriş/çıkış adresleri ve buton metni tek ortak modülde. İstemci bileşenleri sunucu kimlik kodunu import etmiyor. Eski ChatGPT export'ları uyumluluk için korunuyor.
+
+Bu adım kullanıcı kimliği değerlerini, üyelikleri, migration'ları veya sağlayıcıyı değiştirmez. Genel kullanıcı tipi henüz kalıcı, sağlayıcılar arası hesap eşleme tablosu anlamına gelmez. Adaptör yalnızca güvenilir Sites giriş katmanıyla kullanılabilir; dışarıdan gelen başlıklar bağımsız sunucuda oturum kanıtı değildir. Yeni sağlayıcıda doğrulanmış e-posta, güvenli oturum ve eski kimlik eşleme tasarımı halen gereklidir.
 
 UI ve iş kuralları yeniden kullanılabilir. Kimlik sağlayıcısı, çalışma ortamı bağları, veritabanı erişimi, logo depolama ve yayın iş akışı mevcut platforma bağlıdır. Sadece alan adı değiştirmek bağımsız ürün geçişini tamamlamaz.
 

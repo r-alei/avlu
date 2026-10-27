@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { getChatGPTUser, type ChatGPTUser } from "../chatgpt-auth";
+import { getCurrentUser, type AuthenticatedUser } from "./auth";
 import { AppError, allowsRole, type CafeContext, type BranchAccess } from "./domain";
 import { db } from "./server";
 import { backfillLegacy } from "./legacy-backfill";
@@ -17,7 +17,7 @@ export async function publicContext(input:{qrCode?:string|null;branchId?:string|
  return {cafe:await branchContext(input.branchId||"avlu-moda"),tableNumber:null};
 }
 export async function signedUser(){
- const user=await getChatGPTUser();if(!user)throw new AppError("Hesabınızla giriş yapın.",401);
+ const user=await getCurrentUser();if(!user)throw new AppError("Hesabınızla giriş yapın.",401);
  await backfillLegacy(db());
  // The configured original owner can bootstrap the platform exactly once.
  // An explicit legacy Avlu membership preserves that owner's original pilot access.
@@ -31,10 +31,10 @@ export async function signedUser(){
 }
 export async function isPlatformAdmin(userId:string){return !!await db().prepare("SELECT user_id FROM platform_admins WHERE user_id=?").bind(userId).first();}
 export async function requirePlatformAdmin(){const user=await signedUser();if(!await isPlatformAdmin(user.userId))throw new AppError("Platform yönetimine erişiminiz yok.",403);return user;}
-export async function accessibleBranches(user:ChatGPTUser):Promise<BranchAccess[]>{
+export async function accessibleBranches(user:AuthenticatedUser):Promise<BranchAccess[]>{
  const {results}=await db().prepare(`SELECT ${columns},MAX(CASE m.role WHEN 'owner' THEN 3 WHEN 'manager' THEN 2 WHEN 'staff' THEN 1 ELSE 0 END) AS level FROM ${joined} JOIN memberships m ON m.organization_id=b.organization_id AND (m.scope='*' OR m.scope=b.id) WHERE m.user_id=? GROUP BY b.id ORDER BY o.name,b.name`).bind(user.userId).all<ContextRow & {level:number}>();
  return results.filter(r=>r.level>0).map(r=>({...context(r),role:(["staff","staff","manager","owner"] as const)[r.level]}));
 }
 export async function requireAccess(branchId?:string|null,manage=false){const user=await signedUser();const list=await accessibleBranches(user);const cafe=branchId?list.find(b=>b.id===branchId):list[0];if(!cafe||!allowsRole(cafe.role,manage))throw new AppError("Bu şube için yetkiniz yok.",403);return {user,cafe};}
-export async function canManageOrganization(user:ChatGPTUser,organizationId:string){return await isPlatformAdmin(user.userId)||!!await db().prepare("SELECT user_id FROM memberships WHERE user_id=? AND organization_id=? AND scope='*' AND role='owner'").bind(user.userId,organizationId).first();}
+export async function canManageOrganization(user:AuthenticatedUser,organizationId:string){return await isPlatformAdmin(user.userId)||!!await db().prepare("SELECT user_id FROM memberships WHERE user_id=? AND organization_id=? AND scope='*' AND role='owner'").bind(user.userId,organizationId).first();}
 export async function requireOrganizationManager(organizationId:string){const user=await signedUser();if(!await canManageOrganization(user,organizationId))throw new AppError("Bu işletmeyi yönetme yetkiniz yok.",403);return user;}

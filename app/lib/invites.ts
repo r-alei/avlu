@@ -1,9 +1,9 @@
-import { type ChatGPTUser } from "../chatgpt-auth";
+import { type AuthenticatedUser } from "./auth-user";
 import { AppError,emailValue,textValue,type Role } from "./domain";
 import { db,randomToken,sha256 } from "./server";
 import { canManageOrganization } from "./tenancy";
 export const INVITE_TTL=7*24*60*60*1000;
-export async function makeInvitation(user:ChatGPTUser,body:Record<string,unknown>){
+export async function makeInvitation(user:AuthenticatedUser,body:Record<string,unknown>){
  const organizationId=textValue(body.organizationId,"İşletme",80),email=emailValue(body.email);
  const role=body.role as Role;if(!["owner","manager","staff"].includes(role))throw new AppError("Geçerli bir rol seçin.");
  const scope=role==="owner"?"*":textValue(body.branchId,"Şube",80);
@@ -17,7 +17,7 @@ export async function makeInvitation(user:ChatGPTUser,body:Record<string,unknown
  await db().prepare("INSERT INTO invitations (id,token_hash,organization_id,scope,role,email,created_by,created_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?)").bind(id,await sha256(token),organizationId,scope,role,email,user.userId,now,now+INVITE_TTL).run();
  return {id,token,expiresAt:now+INVITE_TTL};
 }
-export async function acceptInvitation(user:ChatGPTUser,token:unknown){
+export async function acceptInvitation(user:AuthenticatedUser,token:unknown){
  if(typeof token!=="string"||!/^[a-f0-9]{64}$/.test(token))throw new AppError("Davet geçersiz.",404);
  const hash=await sha256(token);const invite=await db().prepare("SELECT organization_id,scope,role,email,expires_at,accepted_at,revoked_at FROM invitations WHERE token_hash=?").bind(hash).first<{organization_id:string;scope:string;role:Role;email:string;expires_at:number;accepted_at:number|null;revoked_at:number|null}>();
  if(!invite)throw new AppError("Davet bulunamadı.",404);

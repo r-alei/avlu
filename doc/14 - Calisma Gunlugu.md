@@ -28,3 +28,12 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - Eski akış ve çok işletmeli API scriptleri geçti. İkinci script kendi test kafelerini temizledi; ilk script yerel `[API TEST]` kayıtları bırakır. Üretim verisine dokunulmadı.
 - Tekrarlanabilir `check`, `typecheck`, `test`, `test:api` komutları eklendi. API testleri veri yazdığı için `check` dışında tutuldu.
 - Temiz bağımlılık kurulumu, hedef üretim kimliği ve gerçek mobil/tarayıcı kabulü bu tur tamamlanmış sayılmaz.
+
+## 2026-10-27 — Kimlik sınırının ilk dilimi
+
+- Sağlayıcıdan bağımsız kullanıcı tipi ve sunucu kimlik yüzeyi eklendi; işletme, platform, yetki ve davet kodları bu yüzeye geçirildi.
+- Sites başlık çözümlemesi saf adaptöre ayrıldı; eski export'lar korundu. Giriş/çıkış bağlantıları bütün ilgili ekranlarda ortak yardımcıya taşındı.
+- Yeni adaptör ve bağlantı testleri önce eksik davranışta başarısız görüldü, ardından uygulandı. Test sayısı 13 oldu; kullanıcı kimlikleri ve mevcut üyelikler değiştirilmedi.
+- `npm run check` geçti; yeni kimlik modülleri ve testlerinde hedefli ESLint geçti. İlk birleşik kontrol/lint çağrısı zaman aşımına uğradı; ayrı çağrılarda ikisi de başarıyla tamamlandı.
+- Yerel API testleri sunucu hazır olmadan ilk denemede bağlantı reddi aldı; HTTP hazır olma kontrolünden sonra iki akış da geçti. Korumalı ekranların giriş dönüş adresleri ve yerel test hesabıyla HTTP çıktıları kontrol edildi.
+- Veri veya şema taşıması, gerçek yeni oturum sistemi, üretim yayını ve görsel tarayıcı kabulü bu adımın sonucu değildir.

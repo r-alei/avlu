@@ -42,7 +42,7 @@ Kodda çalışanlar: anonim mesaj, masa bilgisi tercihi, özel takip, sıralı d
 
 Uygulama geliştirmesinin son temel commit'i: `a882b70d6d64e9d31915b3cecf19751f816ecdd6`. Bu bilgi merkezi daha sonra eklendi; Git'teki güncel durumu yeniden kontrol et. Yerel dokümanları gereksiz yere sıfırlama.
 
-7 birim testi ve TypeScript geçti; 2026-10-27 turunda üretim build'i, eski akış ve çok işletmeli API testleri de yeniden geçti. Güncel başlangıç komutu `npm run check`; yerel sunucu açıkken `npm run test:api` veritabanına test verisi yazar. Gerçek tarayıcı/mobil/klavye doğrulaması tamamlanmadı; temiz bağımlılık kurulumu yeniden denenmedi.
+Kimlik sınırı ayrıştırmasından sonra 13 birim testi ve TypeScript geçti; 2026-10-27 turunda üretim build'i, eski akış ve çok işletmeli API testleri de yeniden geçti. Güncel başlangıç komutu `npm run check`; yerel sunucu açıkken `npm run test:api` veritabanına test verisi yazar. Gerçek tarayıcı/mobil/klavye doğrulaması tamamlanmadı; temiz bağımlılık kurulumu yeniden denenmedi.
 
 Eski prototip adresi: `https://avlu-musteri-sesi.mightyyak11.chatgpt.site/` — özel yayın. Uygulama daveti tek başına Site erişimi vermiyor. Üretimde girişsiz müşteri akışı henüz açılmadı.
 
@@ -52,7 +52,7 @@ Sade ve az metinli arayüz. Müşteri ekranında işletme girişi yok. Koyu mür
 
 ### Sıradaki görev
 
-Kullanıcıya ait `r-alei/avlu` özel deposuna ilk aktarım doğrulandı. Kullanıcı alan adı ve hizmet hesaplarını mimari netleştikten sonra sağlayacak; bu soruları yerel ilerlemenin ön koşulu yapma. Yapılan işleri doğrulanmış küçük commit'lerle kaydet. [[15 - Hedef Mimari ve Ilk Surum]] içindeki P1 yerel başlangıç kanıtlarını ve [[09 - Gelistirme ve Dogrulama]] notunu oku; sonraki adım P2 kimlik sınırı ve bağımsız çalışma denemesidir. Kimlik sağlayıcısı ve hedef çalışma ortamı henüz kesinleşmedi; doğrudan bütün uygulamayı yeniden yazma.
+Kullanıcıya ait `r-alei/avlu` özel deposuna ilk aktarım doğrulandı. Kullanıcı alan adı ve hizmet hesaplarını mimari netleştikten sonra sağlayacak; bu soruları yerel ilerlemenin ön koşulu yapma. Yapılan işleri doğrulanmış küçük commit'lerle kaydet. [[15 - Hedef Mimari ve Ilk Surum]] içindeki P1 yerel başlangıç kanıtlarını ve [[09 - Gelistirme ve Dogrulama]] notunu oku; P2 kimlik sınırının ilk dilimi uygulandı: `app/lib/auth.ts` ve `auth-user.ts` genel yüzey; `chatgpt-auth.ts` ve `sites-user.ts` geçici Sites adaptörü; `auth-links.ts` ortak giriş/çıkış adresleri. Kullanıcı kimlikleri/üyelikler değişmedi. Sonraki adım P2'nin bağımsız çalışma ve gerçek oturum sağlayıcısı denemesidir; hesap eşleme ve e-posta doğrulaması henüz uygulanmadı. Kimlik sağlayıcısı ve hedef çalışma ortamı henüz kesinleşmedi; doğrudan bütün uygulamayı yeniden yazma.
 
 Üretim verisini silme, eski QR/takip anahtarlarını bozma veya uygulanmış migration'ları değiştirme. Hesap/kimlik geçişini açıkça planla. Ödeme, fiyat, push ve gelişmiş analiz bu aşamanın otomatik kapsamı değil.
 
