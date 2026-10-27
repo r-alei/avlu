@@ -40,7 +40,7 @@ Bu şema kavramsal ilişkilerdir; her ok veritabanında fiziksel foreign key old
 
 ## Verinin yeri
 
-Yerel veritabanı `data/avlu.sqlite`, logolar `data/uploads/` altındadır (`AVLU_DB_PATH`, `AVLU_UPLOADS_PATH` ile değiştirilir). `data/` git'e girmez. 2026-10-28 öncesi `.wrangler/state/...` veritabanının birebir kopyası `data/yedek/avlu-2026-10-28-oncesi.sqlite` dosyasındadır. Kayıtları incelemek için `/yonetim` (kafeler) veya bir SQLite görüntüleyici (ör. DB Browser for SQLite) kullanılır.
+Yerel veritabanı `data/avlu.sqlite`, logolar `data/uploads/` altındadır (`AVLU_DB_PATH`, `AVLU_UPLOADS_PATH` ile değiştirilir). `data/` git'e girmez. 2026-10-28 öncesi `.wrangler/state/...` veritabanının birebir kopyası `data/yedek/avlu-2026-10-28-oncesi.sqlite` dosyasındadır. Kayıtları incelemek için platform paneli (kafeler) veya bir SQLite görüntüleyici (ör. DB Browser for SQLite) kullanılır. Canlıda (Render) veri `/var/data` diskindedir; `AVLU_BACKUP_DIR=/var/data/backups` ile her gün tutarlı bir kopya alınır, son 14 kopya tutulur.
 
 ## Kritik kurallar
 

@@ -10,7 +10,7 @@ tags: [avlu, devir]
 
 Aşağıdaki bölümü yeni sohbete yapıştırabilirsin. Dosya yolları bu bilgisayara aittir.
 
-**Güncel durum:** 2026-10-28 itibarıyla uygulama standart Next.js 16 + `node:sqlite` (`app/lib/runtime.ts`) mimarisindedir. Veri `data/avlu.sqlite` ve `data/uploads/` altında; yerel ortam dosyası `.env.local`. `/` sade tanıtım sayfasıdır (yalnızca "İşletme girişi" bağlantısı); `/yonetim` hiçbir yerden bağlantı verilmeyen, platform yöneticisi dışındaki herkese 404 dönen gizli paneldir. Push/yayın yapılmadı.
+**Güncel durum:** 2026-10-28 itibarıyla uygulama standart Next.js 16 + `node:sqlite` (`app/lib/runtime.ts`) mimarisindedir. Veri `data/avlu.sqlite` ve `data/uploads/` altında; yerel ortam dosyası `.env.local`. `/` sade tanıtım sayfasıdır (yalnızca "İşletme girişi" bağlantısı). Platform paneli rastgele `PLATFORM_PATH` adresindedir (`app/lib/platform-path.ts`) ve yönetici dışındaki herkese 404 döner. Yayın hedefi Render'dır (`render.yaml`: Frankfurt, ücretli web servisi + 1 GB disk, günlük SQLite yedeği). Push/yayın yapılmadı; canlıya çıkmadan önce e-posta gönderimi (SMTP) bağlanmalı.
 
 ---
 
@@ -73,6 +73,7 @@ Sade ve az metinli arayüz. Müşteri ekranında işletme girişi yok. Koyu mür
 | 14 | Kendi e-posta/parola oturum sistemimizin varsayılan yapılması, standart Next.js 16 (`app/lib/runtime.ts`) geçişi, `/k/{isletme}/{sube}` kapatılıp 32-haneli `/q/{kod}` zorunluluğu ve `/` Avlu ürün tanıtım vitrini. | `2f2c522`, `639c9c4` |
 | 15 | Boşa çıkan eski `vinext`, Worker, Sites/ChatGPT, spike ve başlangıç şablonu dosyalarının (~12.000 satır) temizlenmesi. | `d88cd7c` |
 | 16 | Veri `.wrangler` yerine `data/` altına taşındı; Cloudflare tipleri yerel `Database`/`FileStore` tipleriyle değiştirildi; kullanılmayan 30 paket, Sites başlık temizliği ve ChatGPT yol kalıntıları kaldırıldı; `/yonetim` ve `/api/platform/organizations` yetkisize 404; sade tanıtım sayfası. | bu tur |
+| 17 | Render Blueprint'i (`render.yaml`), `PORT` uyumlu `npm start`, günlük tutarlı SQLite yedeği (`app/lib/backup.ts`, `instrumentation.ts`, 14 gün) ve platform panelinin rastgele `PLATFORM_PATH` adresine taşınması. | bu tur |
 
 Ayrıntılı aşamalar ve hata/çözüm kayıtları: [[14 - Calisma Gunlugu]].
 

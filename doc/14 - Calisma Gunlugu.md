@@ -94,3 +94,10 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - `/yonetim` ve `GET/POST /api/platform/organizations` artık oturumsuz ve yönetici olmayan herkese 404 döner; tanıtım sayfasından "Hesap oluştur" ve "Platform yönetimi" bağlantıları kaldırıldı, sayfa sadeleştirildi.
 - Doğrulama: `npm run check` (16 birim testi, lint yalnızca önceden var olan 9 uyarı, build uyarısız), `npm run test:api` (yeni 404 kontrolleri dahil), `npm run test:auth-ui` geçti. Tarayıcıda `/` mobil/masaüstü görüntülendi, bağlantılar yalnızca `/` ve `/giris`; `/yonetim` oturumsuz 404.
 - Gözlem: veritabanında 8 `platform_admins` kaydı var, bunlardan yalnızca 1'i gerçek bir hesaba bağlı; diğerleri silinmiş test kullanıcılarından kalan sahipsiz kayıtlar. Testler yerel geliştirme veritabanına yazıyor.
+
+## 2026-10-28 — Render hazırlığı, günlük yedek, rastgele admin adresi
+
+- Kullanıcı Supabase yerine Render'ı onayladı (VPS yok; mevcut SQLite kodu değişmeden çalışsın). `render.yaml` Render'ın JSON şemasıyla doğrulandı (0 hata): Frankfurt, `0.5c-512mb`, `/var/data` 1 GB disk, `NODE_VERSION=24`, `AUTH_SECRET`/`RATE_LIMIT_SALT` Render üretir, `AUTH_ORIGIN`/`ADMIN_EMAIL` panelden girilir. `npm start` artık `PORT` ortam değişkenini kullanır.
+- Render disk kopyalarının çalışan veritabanını tutarlı geri yüklemeyeceği (belge uyarısı) nedeniyle `VACUUM INTO` ile günlük kopya eklendi (`AVLU_BACKUP_DIR`, açılışta + saatlik kontrol, 14 kopya). `tests/backup.test.mjs` kopya okunabilirliği, aynı gün üzerine yazmama ve saklama sınırını doğrular.
+- Platform paneli Repetion'daki gibi rastgele adrese taşındı (`app/lib/platform-path.ts`). Bağlantı yalnızca yöneticiye prop olarak gönderilir; `.next/static` içinde adres bulunmadığı doğrulandı.
+- Doğrulama: `npm run check` (17 test, build uyarısız), `npm run test:api` (yeni adres: oturumsuz 404, yönetici 200, rolü alınınca 404), `npm run test:auth-ui`; Render benzeri `PORT=10077 npm start` ile `/` 200, eski `/yonetim` 404, yedek dosyası oluştu ve `integrity_check=ok`.

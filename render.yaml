@@ -1,0 +1,35 @@
+# Render Blueprint: one Node web service with a persistent disk for SQLite and uploads.
+# The disk allows a single instance only and makes deploys stop-then-start (a few seconds offline).
+services:
+  - type: web
+    runtime: node
+    name: avlu
+    region: frankfurt
+    plan: 0.5c-512mb
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    disk:
+      name: avlu-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: AVLU_DB_PATH
+        value: /var/data/avlu.sqlite
+      - key: AVLU_UPLOADS_PATH
+        value: /var/data/uploads
+      - key: AVLU_BACKUP_DIR
+        value: /var/data/backups
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: RATE_LIMIT_SALT
+        generateValue: true
+      # Public HTTPS origin, e.g. https://avlu-xxxx.onrender.com or your own domain.
+      - key: AUTH_ORIGIN
+        sync: false
+      # Verified email of the platform owner (first platform-admin bootstrap only).
+      - key: ADMIN_EMAIL
+        sync: false

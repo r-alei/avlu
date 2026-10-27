@@ -14,7 +14,7 @@ Teknoloji: Next.js 16 (App Router), React 19, TypeScript, yerleşik `node:sqlite
 | `/isletme?sube={id}` | Üyeliği olan kullanıcının şube paneli |
 | `/davet#anahtar` | Yedi günlük, tek kullanımlık davet |
 | `/giris`, `/kayit`, `/eposta-dogrulama`, `/parola-sifirla`, `/cikis` | Oturum ekranları |
-| `/yonetim` | Platform yönetimi. Hiçbir sayfadan bağlantı verilmez; platform yöneticisi dışındaki herkes (oturumsuz dahil) 404 görür. Giriş: `/giris?return_to=/yonetim` |
+| `PLATFORM_PATH` (`app/lib/platform-path.ts`) | Platform yönetimi. Rastgele, listelenmeyen adres; hiçbir sayfadan bağlantı verilmez (işletme panelindeki bağlantı yalnızca platform yöneticisine gönderilir). Yönetici dışındaki herkes (oturumsuz dahil) 404 görür. Giriş: `/giris?return_to=<PLATFORM_PATH>` |
 
 ## Yetkiler
 
@@ -31,6 +31,9 @@ Teknoloji: Next.js 16 (App Router), React 19, TypeScript, yerleşik `node:sqlite
 | --- | --- | --- |
 | SQLite veritabanı | `data/avlu.sqlite` | `AVLU_DB_PATH` |
 | Yüklenen logolar | `data/uploads/` | `AVLU_UPLOADS_PATH` |
+| Günlük yedekler | kapalı | `AVLU_BACKUP_DIR` |
+
+`AVLU_BACKUP_DIR` ayarlıysa sunucu açılışta ve saatte bir kontrol ederek her gün (UTC) bir tutarlı kopya alır (`VACUUM INTO`, `avlu-YYYY-AA-GG.sqlite`) ve son 14 kopyayı tutar (`app/lib/backup.ts`, `instrumentation.ts`).
 
 `data/` git'e girmez. Veritabanı yoksa ilk açılışta `drizzle/0000..0002` migration'larıyla kurulur. Uygulanmış migration dosyalarını değiştirmeyin. `app/lib/legacy-backfill.ts` eski Avlu pilot kayıtlarını (`org-avlu`, `avlu-moda`) bir kez eşler.
 
@@ -44,6 +47,14 @@ npm run dev        # http://127.0.0.1:5173
 ```
 
 Yerelde (`AUTH_ORIGIN` boş, loopback) doğrulama ve parola sıfırlama bağlantıları e-posta yerine veritabanındaki `local_mail` tablosuna yazılır. Canlı ortamda gerçek e-posta sağlayıcısı bağlanmadan bu akışlar 503 döner.
+
+## Yayın (Render)
+
+`render.yaml` Render Blueprint'idir: Frankfurt bölgesinde tek Node web servisi (`0.5c-512mb`, ücretli plan) ve `/var/data` altına bağlı 1 GB kalıcı disk. Veritabanı, logolar ve yedekler bu disktedir. `AUTH_SECRET` ve `RATE_LIMIT_SALT` Render tarafından üretilir; `AUTH_ORIGIN` (ör. `https://avlu-xxxx.onrender.com`) ve `ADMIN_EMAIL` ilk kurulumda panelden girilir.
+
+Sınırlar: disk tek sunucuya bağlıdır (ölçekleme yok) ve her deploy'da servis birkaç saniye kapalı kalır. Render diski günde bir kez kopyalar; veritabanını bu disk kopyasından değil `backups/` içindeki dosyalardan geri yükleyin.
+
+Canlıda kayıt, e-posta doğrulama ve parola sıfırlama için e-posta gönderimi gereklidir; bağlanmadan bu akışlar 503 döner.
 
 ## Doğrulama
 

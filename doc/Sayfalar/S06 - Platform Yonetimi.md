@@ -5,7 +5,7 @@ tags: [avlu, sayfa, platform]
 ---
 # S06 — Platform yönetimi
 
-Üst: [[07 - Sayfa Haritasi]] · **Adres:** `/yonetim`.
+Üst: [[07 - Sayfa Haritasi]] · **Adres:** `PLATFORM_PATH` (`app/lib/platform-path.ts`). Rastgele ve listelenmeyen adres; yönetici dışındaki herkese 404. Giriş: `/giris?return_to=<PLATFORM_PATH>`.
 
 **Amaç:** Ürünü işleten kişinin kafeleri ve erişimleri kurması.
 
@@ -21,6 +21,6 @@ Kimlik ve platform rolü sunucuda doğrulanır. Girişsiz ziyaretçi [[S09 - Gir
 
 ## Kaynak ve geçiş notu
 
-`app/yonetim/page.tsx`, `app/ui/platform.tsx`, `/api/platform/organizations`.
+`app/<PLATFORM_PATH>/page.tsx`, `app/ui/platform.tsx`, `/api/platform/organizations`.
 
-Bu panelin mevcut sürümü Sites kimliğine bağlıdır. Kullanıcıya ait nihai hesap/giriş yapısı [[11 - Urun Sahipligi ve Gecis]] kapsamında netleştirilecek.
+Erişim her istekte `requirePlatformAdmin` (`platform_admins` tablosu) ile denetlenir; rastgele adres yalnızca tarayıcı botlarını uzak tutan ek katmandır. İşletme panelindeki "Platform yönetimi" bağlantısı (`platformPath` prop'u) yalnızca platform yöneticisine gönderilir, diğer kullanıcıların tarayıcı paketine girmez.

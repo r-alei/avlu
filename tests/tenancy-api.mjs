@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {localAuthSession,localSql as sql} from './local-auth-cookie.mjs';
+import {PLATFORM_PATH} from '../app/lib/platform-path.ts';
 const base=process.env.TEST_ORIGIN||'http://127.0.0.1:5173';
 assert.ok(['localhost','127.0.0.1'].includes(new URL(base).hostname),'Local test only');
 const {cookie,userId}=await localAuthSession(base),suffix=randomBytes(5).toString('hex'),orgs=[];
@@ -13,7 +14,8 @@ async function accept(token,status=200){return expected('/api/invitations',{meth
 try{
  // The platform panel hides itself: anonymous callers see 404, not 401.
  await expected('/api/platform/organizations',{admin:false},404);
- assert.equal((await fetch(base+'/yonetim')).status,404);
+ assert.equal((await fetch(base+PLATFORM_PATH)).status,404);
+ assert.equal((await fetch(base+PLATFORM_PATH,{headers:{Cookie:cookie}})).status,200);
  const a=await create('Alpha',3),b=await create('Beta',5),c=await create('Gamma',200);
  await expected('/api/admin/feedback?branchId='+c.branchId,{},403); // even a platform administrator has no implicit message membership
  await expected('/api/admin/qr?branchId='+a.branchId,{},403);
@@ -61,7 +63,7 @@ try{
  // ADMIN_EMAIL bootstrap only runs if table is empty; reserve a different platform account.
  sql("INSERT INTO platform_admins (user_id,created_at) VALUES ('test-platform-holder',1)");
  await expected('/api/platform/organizations',{},404);
- assert.equal((await fetch(base+'/yonetim',{headers:{Cookie:cookie}})).status,404);
+ assert.equal((await fetch(base+PLATFORM_PATH,{headers:{Cookie:cookie}})).status,404);
  const deniedLogo=await fetch(base+'/api/logo/'+b.organizationId,{method:'POST',headers:{Cookie:cookie,Origin:base,'Content-Type':'image/png'},body:png});assert.equal(deniedLogo.status,403);
  await expected('/api/platform/branches',{method:'POST',body:{organizationId:b.organizationId,name:'Yetkisiz',slug:'yetkisiz',tableCount:2}},403);
  const ownBranch=await expected('/api/platform/branches',{method:'POST',body:{organizationId:a.organizationId,name:'Sahibin şubesi',slug:'sahip-subesi',tableCount:1}},201);assert.equal((await expected('/api/admin/qr?branchId='+ownBranch.id)).items.length,1);

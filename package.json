@@ -8,9 +8,9 @@
   "scripts": {
     "dev": "node ./node_modules/next/dist/bin/next dev -H 127.0.0.1 -p 5173",
     "build": "node ./node_modules/next/dist/bin/next build",
-    "start": "node ./node_modules/next/dist/bin/next start -H 127.0.0.1 -p 5173",
+    "start": "node ./node_modules/next/dist/bin/next start",
     "lint": "eslint . --ignore-pattern .next",
-    "test": "node --experimental-transform-types --test tests/domain.test.mjs tests/branding.test.mjs tests/legacy-backfill.test.mjs tests/auth-links.test.mjs tests/auth-form.test.mjs tests/session-auth.test.mjs",
+    "test": "node --experimental-transform-types --test tests/domain.test.mjs tests/branding.test.mjs tests/legacy-backfill.test.mjs tests/auth-links.test.mjs tests/auth-form.test.mjs tests/session-auth.test.mjs tests/backup.test.mjs",
     "test:api": "node tests/api-flow.mjs && node tests/tenancy-api.mjs",
     "test:auth-ui": "node tests/auth-ui.mjs",
     "typecheck": "tsc --noEmit",
