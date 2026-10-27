@@ -150,6 +150,21 @@ test("0002 auth migration provisions an empty D1 database for Better Auth withou
     }));
     assert.equal(signOut.status, 200);
     assert.equal(applicationUser(await auth.api.getSession({ headers: new Headers({ Cookie: newCookie }) })), null);
+
+    const unconfiguredAuth = createSessionAuth({ database, baseURL: origin, secret });
+    await unconfiguredAuth.api.getSession({ headers: new Headers() });
+    const blockedReset = await unconfiguredAuth.handler(new Request(`${origin}/api/auth/request-password-reset`, {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, redirectTo: `${origin}/parola-sifirla` }),
+    }));
+    assert.equal(blockedReset.status, 503);
+    const blockedSignUp = await unconfiguredAuth.handler(new Request(`${origin}/api/auth/sign-up/email`, {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Yeni", email: "new@example.test", password: newPassword }),
+    }));
+    assert.equal(blockedSignUp.status, 503);
   } finally {
     await mf.dispose();
   }

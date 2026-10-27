@@ -61,7 +61,7 @@ export function createSessionAuth({
 }: SessionAuthConfig): SessionAuthInstance {
   if (secret.trim().length < 32) throw new AppError("Oturum yapılandırması eksik.", 503);
   const origin = new URL(baseURL).origin;
-  return betterAuth({
+  const instance = betterAuth({
     database,
     baseURL: origin,
     secret,
@@ -76,18 +76,24 @@ export function createSessionAuth({
       minPasswordLength: 12,
       autoSignIn: false,
       revokeSessionsOnPasswordReset: true,
-      async sendResetPassword({ user, url }: VerificationEmailPayload) {
-        if (!sendResetPassword) throw new AppError("Parola sıfırlama gönderimi henüz yapılandırılmadı.", 503);
-        await sendResetPassword({ user, url });
-      },
+      ...(sendResetPassword
+        ? {
+            async sendResetPassword({ user, url }: VerificationEmailPayload) {
+              await sendResetPassword({ user, url });
+            },
+          }
+        : {}),
     },
     emailVerification: {
-      sendOnSignUp: true,
+      sendOnSignUp: Boolean(sendVerificationEmail),
       autoSignInAfterVerification: false,
-      async sendVerificationEmail({ user, url }: VerificationEmailPayload) {
-        if (!sendVerificationEmail) throw new AppError("E-posta doğrulama gönderimi henüz yapılandırılmadı.", 503);
-        await sendVerificationEmail({ user, url });
-      },
+      ...(sendVerificationEmail
+        ? {
+            async sendVerificationEmail({ user, url }: VerificationEmailPayload) {
+              await sendVerificationEmail({ user, url });
+            },
+          }
+        : {}),
     },
     advanced: {
       cookiePrefix,
@@ -97,6 +103,20 @@ export function createSessionAuth({
     logger: { disabled: true },
     telemetry: { enabled: false },
   });
+  return {
+    api: instance.api,
+    options: instance.options,
+    async handler(request: Request): Promise<Response> {
+      const pathname = new URL(request.url).pathname;
+      if (!sendResetPassword && pathname.endsWith("/request-password-reset")) {
+        return Response.json({ code: "EMAIL_PROVIDER_UNCONFIGURED", error: "Parola sıfırlama gönderimi henüz yapılandırılmadı." }, { status: 503 });
+      }
+      if (!sendVerificationEmail && (pathname.endsWith("/sign-up/email") || pathname.endsWith("/send-verification-email"))) {
+        return Response.json({ code: "EMAIL_PROVIDER_UNCONFIGURED", error: "E-posta doğrulama gönderimi henüz yapılandırılmadı." }, { status: 503 });
+      }
+      return instance.handler(request);
+    },
+  };
 }
 
 let cachedAuth: { key: string; instance: SessionAuthInstance } | undefined;
