@@ -1,7 +1,7 @@
 ---
 type: decision
-status: open
-updated: 2026-10-26
+status: current
+updated: 2026-10-28
 tags: [avlu, sahiplik, karar]
 ---
 # Ürün sahipliği ve geçiş
@@ -19,14 +19,17 @@ Bu yön, önceki “Sites prototipini geliştirmeye devam et” varsayımının 
 | Başlık | Hedef | Şimdiki bilgi |
 | --- | --- | --- |
 | Kaynak kod | Kullanıcının kontrol ettiği depo ve geçmiş | `r-alei/avlu` özel deposuna ilk aktarım doğrulandı; kod ve geçmiş korundu |
-| Alan adı | Kullanıcının yönettiği ürün adresi | Seçilmedi |
-| Barındırma | Kullanıcı hesabında izlenebilir kurulum | Mevcut prototip Sites üzerinde |
-| Veritabanı/dosyalar | Sahibi, yedeği ve dışa aktarma yolu belli veri | Prototip D1/R2 kullanıyor |
-| Kimlik/giriş | İşletmelere uygun bağımsız hesap akışı | Prototip Sites/ChatGPT kimliğine bağlı |
+| Alan adı | Kullanıcının yönettiği ürün adresi | Seçilmedi; satışa başlarken alınacak (e-posta göndericisi için de gerekli) |
+| Barındırma | Kullanıcı hesabında izlenebilir kurulum | Render kararlaştırıldı (`render.yaml`); hesap kullanıcıda açılacak |
+| Veritabanı/dosyalar | Sahibi, yedeği ve dışa aktarma yolu belli veri | SQLite `data/avlu.sqlite` (canlıda `/var/data`), günlük `VACUUM INTO` yedeği |
+| Kimlik/giriş | İşletmelere uygun bağımsız hesap akışı | Better Auth e-posta/parola; canlı için SMTP gönderici bekleniyor |
+| E-posta gönderimi | Doğrulama ve parola sıfırlama e-postaları | Gönderici yok; önce Gmail uygulama şifresi, sonra alan adı + Resend/Brevo |
 | İşletme verileri | Üyelikle ayrılmış erişim | Uygulamada mevcut; hedef ortamda yeniden test edilmeli |
 | Ödeme | Kullanıcıya ait ticari hesap ve akış | Uygulanmadı |
 
 2026-10-27: Kullanıcı alan adı ve hizmet hesaplarını mimari/proje oturduktan sonra sağlayacak. Şimdiki çalışma yerel temel ve [[15 - Hedef Mimari ve Ilk Surum]] önerisidir. Hesap/alan adı soruları yerel ilerlemeyi tekrar tekrar bloke etmez.
+
+2026-10-28: Altyapı kararları alındı ve [[18 - Is Modeli ve Altyapi Kararlari]] notuna yazıldı (satışla açılan abonelik, Render + SQLite, SMTP e-posta).
 
 ## Teknik karar kapıları
 

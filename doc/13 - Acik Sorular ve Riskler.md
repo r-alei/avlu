@@ -1,7 +1,6 @@
 ---
 type: questions
-status: open
-updated: 2026-10-26
+updated: 2026-10-28
 tags: [avlu, karar, risk]
 ---
 # Açık sorular ve riskler
@@ -12,12 +11,14 @@ tags: [avlu, karar, risk]
 
 | Soru | Neden önemli? |
 | --- | --- |
-| Kalıcı ürün adı ve hedef ilk kafe grubu ne? | Ürün anlatımı ve ilk kapsam |
-| Kullanıcıya ait depo/alan adı/hizmet hesapları var mı? | Proje sahipliği ve taşıma hedefi |
-| Hedef altyapı için mevcut tercih var mı? | Prototipin korunacak ve ayrılacak bölümleri |
-| İşletmeler hangi giriş yöntemiyle katılacak? | ChatGPT/Sites bağımlılığının karşılığı |
-| Mevcut prototip verisi ve eski adresler ne kadar korunmalı? | Hesap ve bağlantı geçişi |
+| Kalıcı ürün adı ve hedef ilk kafe grubu ne? | Ürün anlatımı, alan adı ve ilk kapsam |
+| Avlu için Gmail hesabı ve uygulama şifresi hazır mı? | Canlıya çıkışın tek engeli e-posta gönderimi |
+| Alan adı ne zaman alınacak? | Profesyonel gönderici (Resend/Brevo) ve Render'a özel adres |
+| Abonelik durumu nasıl yönetilecek (deneme/aktif/askıda, ödeme yöntemi)? | Ödemeyen kafeyi askıya alamıyoruz |
+| Kapalı panelde anlık uyarı hangi kanaldan olacak (PWA push, e-posta, Telegram)? | "Anlık" ürün vaadinin özü |
 | Bildirimleri şubede kim takip edecek? | Ürünün gerçek faydası |
+
+Kapanan sorular (2026-10-28): depo `r-alei/avlu`; altyapı Render + SQLite; işletme girişi kendi e-posta/parola sistemimiz; kafeler davetle katılır. Bkz. [[18 - Is Modeli ve Altyapi Kararlari]].
 
 Bu soruları tek seferde uzun bir form olarak kullanıcıya yüklemek yerine, mevcut hesap ve kod incelemesiyle çözülemeyen en önemli kararları sırayla sor.
 
@@ -26,9 +27,11 @@ Bu soruları tek seferde uzun bir form olarak kullanıcıya yüklemek yerine, me
 - İsimsiz mesaj, masa veya içerikten tanınmayı engellemez.
 - Sabit QR fiziksel olarak kafede bulunulduğunu kanıtlamaz.
 - Kapalı panel mevcut yenileme mekanizmasıyla uyarı vermez.
-- Özel yayın dış kullanıcıların müşteri akışını engeller.
-- Kimlik sağlayıcısı değişimi üyelik eşlemesi gerektirir.
-- Otomatik veri saklama/silme ve yedek geri yükleme operasyonu tamamlanmadı.
+- Platform yöneticisi hesabında iki adımlı doğrulama yok.
+- Render diskli serviste her deploy birkaç saniye kesinti yaratır; tek sunucu ile ölçeklenir.
+- Yedekler aynı Render diskinde duruyor; disk dışı (off-site) yedek henüz yok.
+- Testler geliştirme veritabanına yazıyor; sahipsiz `platform_admins` kayıtları birikiyor.
+- Otomatik veri saklama/silme politikası yok.
 - Eski logo nesneleri otomatik temizlenmiyor.
 - Birincil renk için beyaz yazı kontrastı kodda denetlenir; bütün gerçek ekranlar görsel kabul testinden henüz geçmedi.
 

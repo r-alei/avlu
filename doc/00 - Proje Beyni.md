@@ -1,7 +1,7 @@
 ---
 type: moc
 status: current
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [avlu, merkez]
 ---
 # Avlu — Proje Beyni
@@ -13,16 +13,17 @@ tags: [avlu, merkez]
 
 **Akış:** QR → mesaj → müdahale → takip.
 
-**Başlangıç:** [[12 - Devir Metni]] · [[03 - Mevcut Durum]] · [[10 - Yol Haritasi]]
+**Başlangıç:** [[12 - Devir Metni]] · [[18 - Is Modeli ve Altyapi Kararlari]] · [[03 - Mevcut Durum]] · [[10 - Yol Haritasi]]
 
-> [!note] Duraklama ve devir — 2026-10-27
-> Son ürün adımı: standart Next.js 16 (`node:sqlite` + yerel dosya depolama adaptörü `app/lib/runtime.ts`) geçişi, tahmin edilebilir `/k/{isletme}/{sube}` adreslerinin kapatılıp bildirimlerde 32-haneli benzersiz `qrCode` (`/q/{kod}`) zorunluluğu ve `/` ana sayfasının Avlu ürün tanıtım + işletme giriş vitrini yapılması tamamlandı; 24 birim testi, `npm run test:api` ve gerçek tarayıcı `npm run test:auth-ui` kontrolleri Next.js 16 sunucusu üzerinde geçti. Aşamalar [[12 - Devir Metni]] içinde; kanıtlar [[14 - Calisma Gunlugu]] içinde.
+> [!note] Durum — 2026-10-28
+> İş modeli netleşti: **satışla açılan abonelik**; kafeyi platform yöneticisi gizli panelden kurar, sahip davetle katılır. Yayın hedefi **Render** (kalıcı disk + SQLite, günlük yedek). Canlıya çıkışın önündeki tek engel **e-posta gönderimi**: önce Gmail uygulama şifresiyle SMTP, satışta alan adı + Resend/Brevo. Ayrıntı ve gerekçeler: [[18 - Is Modeli ve Altyapi Kararlari]]. Aşamalar [[12 - Devir Metni]], kanıtlar [[14 - Calisma Gunlugu]].
 
 ## Ürün
 
 - [[01 - Amac ve Problem]]
 - [[02 - Roller ve Kullanim Akislari]]
 - [[04 - Kararlar ve Tasarim Ilkeleri]]
+- [[18 - Is Modeli ve Altyapi Kararlari]]
 - [[11 - Urun Sahipligi ve Gecis]]
 - [[13 - Acik Sorular ve Riskler]]
 

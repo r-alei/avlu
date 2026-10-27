@@ -29,9 +29,9 @@ Obsidian kasası / proje beyni: `C:\Users\ralei\Desktop\new\avlu\doc`
 Şu notları bu sırayla oku:
 
 1. `doc/00 - Proje Beyni.md`
-2. `doc/03 - Mevcut Durum.md`
-3. `doc/04 - Kararlar ve Tasarim Ilkeleri.md`
-4. `doc/11 - Urun Sahipligi ve Gecis.md`
+2. `doc/18 - Is Modeli ve Altyapi Kararlari.md`
+3. `doc/03 - Mevcut Durum.md`
+4. `doc/04 - Kararlar ve Tasarim Ilkeleri.md`
 5. `doc/07 - Sayfa Haritasi.md`
 6. `doc/10 - Yol Haritasi.md`
 
@@ -43,7 +43,7 @@ React + TypeScript + **Next.js 16 (App Router)**; yerleşik `node:sqlite` (`app/
 
 Kodda çalışanlar: `/` Avlu ürün tanıtım vitrini, `/q/{kod}` üzerinden 32 haneli benzersiz QR ile anonim müşteri bildirimi (`/k/...` kapatıldı), masa bilgisi tercihi, 409 çakışma kurtarma seçenekleri, özel takip (`/takip#anahtar`), sıralı durum değişikliği, kafe/şube kurulumu, 1–200 masa QR'ı, sahip/yönetici/personel rolleri, yedi günlük tek kullanımlık davet, yetkisi kaldırılan üyenin yetkisiz kalan açık davetlerinin atomik iptali, logo ve tema, kendi e-posta/parola kayıt-doğrulama-giriş-parola sıfırlama-çıkış ekranlarımız (`/giris`, `/kayit`, `/eposta-dogrulama`, `/parola-sifirla`, `/cikis`).
 
-Son ürün commit'i: `d88cd7c` — eski `vinext`, Sites, spike ve şablon dosyalarının temizlenmesi (Next.js 16 geçişi ve QR güvenliği: `639c9c4`).
+Son ürün commit'i: `ea196a9` — Render Blueprint'i, günlük SQLite yedeği, rastgele platform paneli adresi (öncesi: `64ba795` veri `data/` altına, kalıntı temizliği).
 
 Son kontrol seti: `npm run check` (TypeScript, ESLint, birim/SQLite migration testleri ve `next build`), `npm run test:api` (`api-flow.mjs` + `tenancy-api.mjs`) ve `npm run test:auth-ui` (Playwright/Edge tarayıcı testi) doğrudan standart Next.js 16 sunucusu üzerinde geçti.
 
@@ -52,6 +52,8 @@ Son kontrol seti: `npm run check` (TypeScript, ESLint, birim/SQLite migration te
 Sade ve az metinli arayüz. Müşteri ekranında işletme girişi yok. Koyu mürdüm, sıcak krem ve yoğun vişne renkleri beğenildi. Gizlilik ayrıntıları gerektiğinde açılıyor. Avlu kalıcı ürün adı olarak kesinleşmedi.
 
 ### Sıradaki görev
+
+SMTP e-posta gönderimini eklemek (doğrulama + parola sıfırlama; `SMTP_*` ortam değişkenleri, `render.yaml`'da `sync: false`). Kullanıcı önce Avlu'ya özel Gmail hesabı ve uygulama şifresi hazırlayacak; şifre sohbete yazılmaz. Gerekçeler: [[18 - Is Modeli ve Altyapi Kararlari]].
 
 ### Tamamlanan aşamalar ve commit'ler
 
@@ -84,9 +86,10 @@ Ayrıntılı aşamalar ve hata/çözüm kayıtları: [[14 - Calisma Gunlugu]].
 İlgili yüzeyler: `app/lib/runtime.ts`, `server.ts`, `auth.ts`, `session-auth.ts`, `session-user.ts`, `prepared-request.ts`, `auth-user.ts`, `auth-links.ts`, `auth-form.ts`, `domain.ts`, `tenancy.ts`, `invites.ts`, `qr.ts`; `app/api/**`; `app/ui/landing.tsx`, `customer.tsx`, `tracking.tsx`, `admin.tsx`, `management.tsx`, `platform.tsx`, `invite.tsx`, `auth-screen.tsx`; `db/schema.ts` ve `drizzle/`.
 
 Sıradaki adımlar (canlıya çıkış):
-1. Hazır commit'lerin `r-alei/avlu` GitHub deposuna push'lanması.
-2. Gerçek e-posta gönderim sağlayıcısının (`sendVerificationEmail` ve `sendResetPassword`) bağlanması.
-3. Kullanıcının alan adı ve sunucu ortamında kalıcı `AUTH_SECRET`, `AUTH_ORIGIN` ve HTTPS ile canlı yayına alınması.
+1. SMTP e-posta gönderimi (Gmail uygulama şifresi; sonra alan adı + Resend/Brevo).
+2. Commit'lerin `r-alei/avlu` deposuna push'lanması.
+3. Render → New → Blueprint; `ADMIN_EMAIL` ve ilk deploy sonrası `AUTH_ORIGIN` girilmesi; `/kayit` ile admin hesabı, ardından gizli panel.
+4. Sonra: abonelik durumu (deneme/aktif/askıda), kapalı panel için anlık uyarı, platform yöneticisi iki adımlı doğrulama, ayrı test veritabanı.
 Üretim verisini silme, eski QR/takip anahtarlarını bozma veya uygulanmış migration'ları değiştirme. Hesap/kimlik geçişini açıkça planla. Ödeme, fiyat, push ve gelişmiş analiz bu aşamanın otomatik kapsamı değil.
 
 ---

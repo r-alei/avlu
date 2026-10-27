@@ -101,3 +101,9 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - Render disk kopyalarının çalışan veritabanını tutarlı geri yüklemeyeceği (belge uyarısı) nedeniyle `VACUUM INTO` ile günlük kopya eklendi (`AVLU_BACKUP_DIR`, açılışta + saatlik kontrol, 14 kopya). `tests/backup.test.mjs` kopya okunabilirliği, aynı gün üzerine yazmama ve saklama sınırını doğrular.
 - Platform paneli Repetion'daki gibi rastgele adrese taşındı (`app/lib/platform-path.ts`). Bağlantı yalnızca yöneticiye prop olarak gönderilir; `.next/static` içinde adres bulunmadığı doğrulandı.
 - Doğrulama: `npm run check` (17 test, build uyarısız), `npm run test:api` (yeni adres: oturumsuz 404, yönetici 200, rolü alınınca 404), `npm run test:auth-ui`; Render benzeri `PORT=10077 npm start` ile `/` 200, eski `/yonetim` 404, yedek dosyası oluştu ve `integrity_check=ok`.
+
+## 2026-10-28 — Kararların beyne işlenmesi
+
+- Kullanıcının istediği üzerine bu sohbetteki ürün/altyapı düşünceleri [[18 - Is Modeli ve Altyapi Kararlari]] notunda toplandı: satışla açılan abonelik, tek giriş + rol, gizli panelin güvenlik değeri, veritabanının sunucuda olması, Render seçimi ve Supabase/Turso/VPS karşılaştırması, e-posta seçenekleri (Gmail SMTP → alan adı + Resend/Brevo), amaca göre açık boşluklar.
+- [[00 - Proje Beyni]], [[04 - Kararlar ve Tasarim Ilkeleri]], [[10 - Yol Haritasi]], [[11 - Urun Sahipligi ve Gecis]], [[12 - Devir Metni]] ve [[13 - Acik Sorular ve Riskler]] bu kararlara göre güncellendi. Kod değişikliği yok.
+- Bekleyen: kullanıcı Avlu'ya özel Gmail hesabı ve uygulama şifresini hazırlayacak; ardından SMTP gönderimi eklenecek.
