@@ -13,7 +13,8 @@ Bu harita mevcut prototipin ekranlarını gösterir. Sekme/form olan parçalar a
 
 | Sayfa | Adres / konum | Kullanıcı | Durum |
 | --- | --- | --- | --- |
-| [[S01 - Musteri Bildirimi]] | `/k/{isletme}/{sube}`, `/q/{kod}`, eski `/` ve `/?qr=...` | Müşteri | Kodda mevcut |
+| **Ürün Tanıtım Vitrini** | `/` | Ziyaretçiler ve işletme adayları | Kodda mevcut (`app/ui/landing.tsx`) |
+| [[S01 - Musteri Bildirimi]] | `/q/{kod}` ve eski `/?qr={kod}` (`/k/...` kapatıldı) | Masadaki müşteri | Kodda mevcut |
 | [[S02 - Bildirim Takibi]] | `/takip#anahtar` | Bağlantıya sahip kişi | Kodda mevcut |
 | [[S03 - Isletme Bildirimleri]] | `/isletme?sube={id}` | Yetkili ekip | Kodda mevcut |
 | [[S04 - Masa QR Kodlari]] | İşletme panelinin QR sekmesi | Sahip / yönetici | Kodda mevcut |

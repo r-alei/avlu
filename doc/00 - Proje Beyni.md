@@ -16,7 +16,7 @@ tags: [avlu, merkez]
 **Başlangıç:** [[12 - Devir Metni]] · [[03 - Mevcut Durum]] · [[10 - Yol Haritasi]]
 
 > [!note] Duraklama ve devir — 2026-10-27
-> Son ürün commit'i `fd36930`: yönlendirme güvenliği (`e118891`), bildirim çakışması/yarış koşulu (`6606345`), lint ve `check` entegrasyonu (`a522659`), `0002` auth migration'ı ve ana uygulama oturum yapılandırması (`1d952d9`), parola sıfırlama (`/parola-sifirla`), yetkisiz kalan açık davetlerin atomik iptali (`5c8a74e`) ve yapılandırılmamış e-posta gönderiminde 503 fail-closed koruması (`fd36930`) tamamlandı; 24 birim testi ve tüm API/UI kontrolleri geçti. Aşamalar [[12 - Devir Metni]] içinde; kanıtlar [[14 - Calisma Gunlugu]] içinde.
+> Son ürün adımı: standart Next.js 16 (`node:sqlite` + yerel dosya depolama adaptörü `app/lib/runtime.ts`) geçişi, tahmin edilebilir `/k/{isletme}/{sube}` adreslerinin kapatılıp bildirimlerde 32-haneli benzersiz `qrCode` (`/q/{kod}`) zorunluluğu ve `/` ana sayfasının Avlu ürün tanıtım + işletme giriş vitrini yapılması tamamlandı; 24 birim testi, `npm run test:api` ve gerçek tarayıcı `npm run test:auth-ui` kontrolleri Next.js 16 sunucusu üzerinde geçti. Aşamalar [[12 - Devir Metni]] içinde; kanıtlar [[14 - Calisma Gunlugu]] içinde.
 
 ## Ürün
 

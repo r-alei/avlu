@@ -39,7 +39,7 @@ Sonra `README.md`, `package.json`, `db/schema.ts`, `app/lib/tenancy.ts` ve mevcu
 
 ### Mevcut kod
 
-React + TypeScript + Vinext; Workers, D1/Drizzle, R2 ve Sites/ChatGPT kimliği kullanan çok işletmeli prototip var. Bu teknoloji seçimlerini nihai tercih olarak varsayma.
+React + TypeScript + **Next.js 16 (App Router)**; yerleşik `node:sqlite` (`app/lib/runtime.ts`), Drizzle ve Better Auth 1.7.14 kullanan bağımsız çok işletmeli uygulama.
 
 Kodda çalışanlar: anonim mesaj, masa bilgisi tercihi, özel takip, sıralı durum değişikliği, kafe/şube kurulumu, 1–200 masa QR'ı, sahip/yönetici/personel rolleri, yedi günlük tek kullanımlık davet, logo ve tema, sunucuda işletme/şube erişim kontrolü. Eski Avlu / Moda bağlantıları korunuyor.
 
@@ -72,6 +72,7 @@ Sade ve az metinli arayüz. Müşteri ekranında işletme girişi yok. Koyu mür
 | 11 | React lint hatalarının giderilmesi ve `npm run lint` kontrolünün `npm run check` akışına dahil edilmesi. | `a522659` |
 | 12 | `0002_omniscient_blue_marvel.sql` auth migration'ı, boş yerel D1 doğrulaması ve ana uygulamada tutarlı `AVLU_AUTH_MODE=session` sunucu/UI yapılandırması; 24 test. | `1d952d9` |
 | 13 | Parola sıfırlama (`/parola-sifirla`, oturum düşürmeli), yetkisi kaldırılan üyenin yetkisiz kalan açık davetlerinin atomik iptali ve e-posta gönderimi yapılandırılmadığında 503 fail-closed koruması. | `5c8a74e`, `fd36930` |
+| 14 | Kendi e-posta/parola oturum sistemimizin varsayılan yapılması, standart Next.js 16 (`app/lib/runtime.ts`) geçişi, `/k/{isletme}/{sube}` kapatılıp 32-haneli `/q/{kod}` zorunluluğu ve `/` Avlu ürün tanıtım vitrini. | `2f2c522`, `639c9c4` |
 
 Ayrıntılı aşamalar ve hata/çözüm kayıtları: [[14 - Calisma Gunlugu]].
 
