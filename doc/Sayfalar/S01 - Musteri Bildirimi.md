@@ -9,7 +9,7 @@ tags: [avlu, sayfa, musteri]
 
 **Amaç:** Müşterinin birkaç adımda söylemek istediğini iletmesi.
 
-**Adresler:** `/k/{isletme}/{sube}`, `/q/{kod}`. Eski `/` ve `/?qr=...` Avlu pilotuyla uyumludur.
+**Adresler:** `/q/{32-haneli-kod}` ve eski `/?qr={32-haneli-kod}`. Tahmin edilebilir `/k/{isletme}/{sube}` adresi güvenlik nedeniyle kapatılmıştır (`404`); `/` kök adresi ise Avlu ürün tanıtım vitrinini (`app/ui/landing.tsx`) açar.
 
 ## Ekran
 
@@ -23,6 +23,6 @@ Kafe logosu/adı ve şube, kısa başlık, isteğe bağlı kategori, mesaj alan�
 
 ## Kaynak ve kontrol
 
-`app/ui/customer.tsx`, `app/ui/shared.tsx`, kök sayfa ve `app/k/`, `app/q/` sayfaları. API: [[08 - API Haritasi]].
+`app/ui/customer.tsx`, `app/ui/shared.tsx`, `app/q/[code]/page.tsx` ve `app/page.tsx`. API: [[08 - API Haritasi]].
 
 Kabul: doğru kafe/masa, açık rıza tercihi, tekrar gönderim koruması, dar ekranda erişilebilir form. Uygulama düzeyinde girişsiz tasarlanmıştır; eski özel yayın kapısı ayrıca oturum isteyebilir.

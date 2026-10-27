@@ -7,12 +7,13 @@ tags: [avlu, mimari, api]
 
 Üst: [[00 - Proje Beyni]] · İlgili: [[07 - Sayfa Haritasi]]
 
-Buradaki “müşteri” erişimi uygulama düzeyini anlatır. Mevcut özel Sites yayınının dış erişim kapısı bundan ayrıdır.
+Uygulama düzeyindeki bütün HTTP API uçları `app/api/` altında standart Next.js Route Handler olarak çalışır.
 
 | Uç | İşlem | Erişim / tüketen ekran |
 | --- | --- | --- |
-| `/api/context` | GET: QR veya şubeden marka/masa bağlamı | [[S01 - Musteri Bildirimi]] |
-| `/api/feedback` | POST: mesaj gönder; GET: özel anahtarla takip | [[S01 - Musteri Bildirimi]], [[S02 - Bildirim Takibi]] |
+| `/api/auth/[...all]` | GET/POST: kayıt, e-posta doğrulama, giriş, parola sıfırlama, çıkış | [[S09 - Giris ve Erisim]] |
+| `/api/context` | GET: 32 haneli `qr` kodundan marka/masa bağlamı | [[S01 - Musteri Bildirimi]] |
+| `/api/feedback` | POST: geçerli `qrCode` ile mesaj gönder; GET: özel anahtarla takip | [[S01 - Musteri Bildirimi]], [[S02 - Bildirim Takibi]] |
 | `/api/admin/feedback` | GET/PATCH: şube mesajları ve durum | [[S03 - Isletme Bildirimleri]]; üyelik gerekir |
 | `/api/admin/qr` | GET/POST: şubenin QR'ları | [[S04 - Masa QR Kodlari]]; sahip/yönetici |
 | `/api/platform/organizations` | GET/POST: liste ve kurulum; PATCH: marka/ad | [[S06 - Platform Yonetimi]], [[S07 - Yeni Kafe Kurulumu]]; PATCH ayrıca ilgili sahip |
@@ -24,7 +25,7 @@ Buradaki “müşteri” erişimi uygulama düzeyini anlatır. Mevcut özel Site
 ## Sözleşme notları
 
 - Yönetim istekleri `branchId` üzerinden yetki kapsamı seçer; kimlik tek başına yetki değildir.
-- Müşteri formundaki `qrCode` ve `branchId` uyuşmalıdır.
+- Müşteri formundaki 32 haneli `qrCode` zorunludur ve `branchId` ile uyuşmalıdır; QR olmadan bildirim gönderilemez.
 - Takip GET isteği `x-feedback-token` başlığını kullanır.
 - Kategori: Genel, Hizmet, Sipariş, Temizlik, Ortam.
 - Mesaj: 1–500 karakter; yanıt: 1–300 karakter.

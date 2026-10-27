@@ -13,7 +13,7 @@ Proje kökü `C:\Users\ralei\Desktop\new\avlu`. Mevcut prototipin `package.json`
 
 ```powershell
 cd C:\Users\ralei\Desktop\new\avlu
-npm run dev -- --hostname 127.0.0.1
+npm run dev
 ```
 
 Yerel işletme ve platform girişi: `/giris`, `/kayit`, `/eposta-dogrulama`, `/parola-sifirla`, `/cikis` (kendi e-posta/parola oturum sistemimiz varsayılan olarak etkindir; ChatGPT ile giriş kullanılmaz).
@@ -44,36 +44,27 @@ npm run test:api
 ## Kurulum sırası ve bağımlılık envanteri
 
 1. Node kur; `package.json` alt sınırı 22.13. Bu tur doğrulanan sürüm 24.18.1, npm 11.11.0. Alt sınırdaki bütün sürümler ayrıca denenmiş değildir.
-2. Temiz klonda proje kökünden `npm run install:ci` çalıştır. Kilit dosyası korunur; mevcut çalışma kopyasında gereksiz yeniden kurulum yapma.
-3. README'deki yerel deneme için tanımlanmış `ADMIN_EMAIL`, `RATE_LIMIT_SALT` ve en az 32 karakterlik `AUTH_SECRET` anahtarlarını `.dev.vars` içinde ayarla. Gerçek değerleri Git'e ekleme.
-4. `npm run build` ile `dist/server/wrangler.json` üret.
-5. Yalnızca boş yerel veritabanında README'deki Wrangler komutuyla sırasıyla `drizzle/0000_happy_butterfly.sql`, `drizzle/0001_windy_wallop.sql` ve `drizzle/0002_omniscient_blue_marvel.sql` uygula. Mevcut veritabanında yalnızca eksik migration uygulanır.
-6. `npm run dev -- --hostname 127.0.0.1` ile geliştirme sunucusunu aç. Başka terminalde `npm run check` ve gerektiğinde `TEST_ORIGIN` ayarlayarak `npm run test:api` çalıştır.
+2. Temiz klonda proje kökünden `npm ci` çalıştır. Kilit dosyası korunur; mevcut çalışma kopyasında gereksiz yeniden kurulum yapma.
+3. `.dev.vars` içinde `ADMIN_EMAIL`, `RATE_LIMIT_SALT` ve en az 32 karakterlik `AUTH_SECRET` anahtarlarını ayarla. Gerçek değerleri Git'e ekleme.
+4. `app/lib/runtime.ts` ilk çalışmada yerel SQLite veritabanını (`.wrangler/state/...` veya `AVLU_DB_PATH`) açar ve eksikse `drizzle/0000`, `0001`, `0002` migration'larını otomatik uygular.
+5. `npm run dev` (veya `npm run build` + `npm start`) ile Next.js 16 sunucusunu `127.0.0.1:5173` üzerinde aç. Başka terminalde `npm run check`, `npm run test:api` ve `npm run test:auth-ui` çalıştır.
 
-| Bağımlılık | Kaynak / sınır |
+| Bileşen | Kaynak / sınır |
 | --- | --- |
-| D1, `DB` bağı | `app/lib/server.ts`; yerel durum `.wrangler/state` içinde |
-| R2, `BUCKET` bağı | Logo API'si; yerel bağlar Vite/Workers üzerinden |
-| Bağ adları | `.openai/hosting.json`, `vite.config.ts` tarafından okunuyor |
-| Yerel kimlik taklidi | `scripts/vite/sites-vite-plugin.ts`; üretim oturumu değil |
-| Gerçek mevcut kimlik | `app/chatgpt-auth.ts`; Sites'in güvenilir kimlik başlıklarını bekliyor |
-| Çalıştırma araçları | `scripts/run-framework.mjs`, `scripts/sites-env.mjs`, `scripts/tool-environment.mjs` |
-| Yerel araç durumu | `.sites-runtime`; Git dışında, hesap/alan adı gerektirmeyen geliştirme yapılandırması |
+| Next.js 16 App Router | `next.config.ts`, `app/` |
+| Veritabanı (`node:sqlite`) | `app/lib/runtime.ts`, `app/lib/server.ts`; şema `db/schema.ts` ve `drizzle/` |
+| Logo depolama | `app/lib/runtime.ts` (`.wrangler/state/r2-local`), `app/api/logo/[organizationId]/route.ts` |
+| Kimlik ve oturum | `app/lib/session-auth.ts`, `app/lib/auth.ts`, `app/api/auth/[...all]/route.ts` (Better Auth 1.7.14) |
 
-Build'in geçmesi Sites'ten bağımsız yayının tamamlandığı anlamına gelmez. Kimlik adaptörü, Sites eklentileri, bağ yapılandırması ve hedef yayın yolu P2 kapsamında ayrıca ayrıştırılacak. Bu tur sıfırdan bağımlılık kurulumu yapılmadı; kurulu bağımlılıklarla açılış/build/API doğrulandı. Gerçek tarayıcı/mobil kabulü bu HTTP kontrolleriyle tamamlanmış sayılmaz.
+## Yerel tarayıcı kontrolü (`test:auth-ui`)
 
-## Kalan kabul kontrolü
-
-### Oturum ekranları için yerel tarayıcı kontrolü
-
-`spikes/002-session-auth/README.md` kurulumuyla ayrı yerel DB'yi hazırla; `npm run auth-spike:build`, bir terminalde `npm run auth-spike:serve`, başka terminalde `npm run test:auth-ui` çalıştır. Sunucunun hazır olmasını bekle. Normal build ile oturum build'ini eşzamanlı çalıştırma.
-
-Tarayıcı testi Playwright 1.64.1 kullanır; bu Windows makinesinde kurulu Edge üzerinden çalıştı. Diğer sistemlerde Playwright Chromium kurulumu gerekir. Test yalnızca sabit `127.0.0.1:5175` adresi ve doğru deney işaretçisiyle çalışır. Ayrı deney DB'sinde sahte hesap, kafe ve davet bırakır; `check` içine dahil edilmez. Doğrulama bağlantısı HTTP'den değil özel yerel test kutusundan okunur; gerçek e-posta gönderilmez. Çıktılar Git dışında `outputs/auth-ui/` altındadır; parola, çerez ve davet/doğrulama anahtarı rapora yazılmaz.
-
-Test ayrıca yerel oturum ve üyelik kayıtları bırakır. Aynı deney DB'sini kullanan `auth-spike:smoke` ve diğer yazma testleriyle seri çalıştır; aynı anda başlatma. Bu kalıntılar yalnızca atılabilir deney verisidir, üretim hesabı değildir.
-
-Doğrulanan kapsam: mobil giriş formu ve klavye sırası; davet bağlantısının kayıt/doğrulama boyunca korunması; doğrulanmamış hesap ve yanlış parola reddi; yeniden doğrulama gönderimi; işletme paneli; çıkış ekranını açmanın oturumu kapatmaması, açık onaydan sonra erişimin kesilmesi; harici dönüş adresinin reddi. Gerçek telefon, Safari/Firefox, bütün ekranların dar görünümü ve parola kurtarma bu testin kapsamında değil.
-
+Bir terminalde `npm start` (veya `npm run dev`), başka terminalde `npm run test:auth-ui` çalıştır. Playwright (kurulu Edge/Chromium) üzerinden `127.0.0.1:5173` adresinde:
+- `/` ürün tanıtım vitrini, `/giris`, `/kayit`, `/eposta-dogrulama`, `/parola-sifirla`, `/cikis` ekranlarını,
+- 390 px mobil görünüm ve klavye sırasını,
+- Davet → kayıt → doğrulama → giriş → işletme paneli → çıkış → parola sıfırlama → yeni parolayla giriş akışını,
+- Normalizasyon sonrası dış yönlendirme engelini (`/a/..//example.org`),
+- Tahmin edilebilir `/k/...` adresinin ve QR'sız bildirim gönderiminin `404` ile reddedilmesini,
+- `/q/{kod}` üzerinde 409 çakışma kurtarma seçeneklerini ve eşzamanlı token yarışını doğrular ve test sonunda kendi oluşturduğu kayıtları temizler.
 - [ ] Gerçek telefonda QR, mesaj ve takip.
 - [ ] Dar ekranlarda taşma kontrolü.
 - [ ] Klavyeyle form, sekme ve davet akışı.

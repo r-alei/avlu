@@ -21,7 +21,10 @@ tags: [avlu, mimari, erisim]
 | rate_limits | Kısa ömürlü gönderim sınırı sayaçları |
 | data_migrations | Veri eşleme adımının tamamlanma kaydı |
 | admin_members | Eski pilot tablosu; yeni yetkilendirmede kullanılmaz |
-
+| auth_users | Doğrulanmış e-posta ve kullanıcı kimliği (`0002` migration'ı) |
+| auth_sessions | İmzalı oturum kayıtları ve son kullanma süreleri |
+| auth_accounts | Parola özeti ve kimlik doğrulama hesabı (`auth_users` cascade) |
+| auth_verifications | E-posta doğrulama ve parola sıfırlama tek kullanımlık anahtarları |
 ```mermaid
 flowchart TD
   O[organizations] --> B[branches]
@@ -42,12 +45,12 @@ Bu şema kavramsal ilişkilerdir; her ok veritabanında fiziksel foreign key old
 - Platform yöneticiliği otomatik mesaj erişimi vermez.
 - Takip anahtarı URL fragment'inde, API isteğinde başlıkta taşınır; veritabanı SHA-256 özetini tutar.
 - Davet anahtarı da yalnızca özet olarak saklanır. Kabulde e-posta, süre, iptal ve önceki kullanım denetlenir.
-- Aynı gönderim anahtarı ikinci mesaj oluşturmamalıdır.
+- Aynı gönderim anahtarı ikinci mesaj oluşturmamalıdır (`persistSubmission` yarış koşulu kontrolü).
+- Bildirim göndermek için şubeye ait geçerli 32 haneli `qr_links.code` zorunludur; masa numarası yalnızca müşteri açıkça seçerse kaydedilir.
+- Üyeliği kaldırılan yöneticinin artık yetkili olmadığı kapsamdaki kullanılmamış davetleri atomik olarak iptal edilir.
 
-## Eski veriler
+## Eski veriler ve şema geçmişi
 
-`avlu-moda` şube, `org-avlu` işletme kimliğidir. İki mevcut SQL migration korunur. Ayrı backfill, eski Avlu kayıtlarını eşler; tamamlanma kaydı sonrasında kaldırılan üyeliği yeniden oluşturmaz.
-
-Bağımsız kimlik sistemine geçilirse mevcut Site'ye özgü kullanıcı kimlikleri için kontrollü hesap eşleme gerekir. QR ve takip uyumluluğu da ayrıca sınanır.
+`avlu-moda` şube, `org-avlu` işletme kimliğidir. `0000_happy_butterfly.sql`, `0001_windy_wallop.sql` ve `0002_omniscient_blue_marvel.sql` sıralı migration geçmişidir (`app/lib/runtime.ts` ilk açılışta eksik tabloları otomatik kurar). Ayrı backfill, eski Avlu kayıtlarını eşler; tamamlanma kaydı sonrasında kaldırılan üyeliği yeniden oluşturmaz.
 
 İlgili: [[09 - Gelistirme ve Dogrulama]] · [[11 - Urun Sahipligi ve Gecis]]
