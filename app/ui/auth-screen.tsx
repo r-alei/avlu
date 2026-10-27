@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Brand } from "./shared";
 import { authErrorMessage } from "../lib/auth-form";
-import { safeReturnPath, sessionAuthEnabled, signInPath, signInLabel } from "../lib/auth-links";
+import { safeReturnPath } from "../lib/auth-links";
 
 type Mode = "login" | "register" | "verify" | "logout" | "reset";
 export default function AuthScreen({ mode, returnTo = "/isletme", email = "", verified = false, reset = false, resetToken, resetError = false }: {
@@ -53,10 +53,6 @@ export default function AuthScreen({ mode, returnTo = "/isletme", email = "", ve
     }
   }
 
-  if (!sessionAuthEnabled) return <main className="login-page"><section className="login-card auth-card">
-    <Brand/><h1>E-posta girişi bu ortamda etkin değil.</h1>
-    <a className="primary full" href={signInPath(destination)} target="_top">{signInLabel}</a>
-  </section></main>;
 
   return <main className="login-page"><section className="login-card auth-card">
     <Brand/><h1>{title}</h1>

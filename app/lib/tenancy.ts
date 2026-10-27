@@ -9,7 +9,7 @@ const joined="branches b JOIN organizations o ON o.id=b.organization_id JOIN bra
 type ContextRow=Omit<CafeContext,"customerPath"|"logoUrl"> & {logoKey:string|null;brandUpdatedAt:number;primaryQrCode?:string|null;role?:BranchAccess["role"]};
 function context(row:ContextRow):CafeContext{return {id:row.id,organizationId:row.organizationId,name:row.name,branch:row.branch,organizationSlug:row.organizationSlug,branchSlug:row.branchSlug,tableCount:row.tableCount,primaryColor:row.primaryColor,backgroundColor:row.backgroundColor,logoUrl:row.logoKey?`/api/logo/${encodeURIComponent(row.organizationId)}?v=${row.brandUpdatedAt}`:null,customerPath:row.primaryQrCode?`/q/${row.primaryQrCode}`:"/"};}
 export async function branchContext(id:string){await backfillLegacy(db());const row=await db().prepare(`SELECT ${columns} FROM ${joined} WHERE b.id=?`).bind(id).first<ContextRow>();if(!row)throw new AppError("Şube bulunamadı.",404);return context(row);}
-export async function slugContext(organization:string,branch:string){await backfillLegacy(db());const row=await db().prepare(`SELECT ${columns} FROM ${joined} WHERE o.slug=? AND b.slug=?`).bind(organization,branch).first<ContextRow>();if(!row)throw new AppError("Kafe bulunamadı.",404);return context(row);}
+
 export async function publicContext(input:{qrCode?:string|null;branchId?:string|null}){
  await backfillLegacy(db());
  if(typeof input.qrCode!=="string"||!/^[a-f0-9]{32}$/.test(input.qrCode))throw new AppError("QR bağlantısı geçersiz.",404);

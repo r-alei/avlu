@@ -43,13 +43,8 @@
   ],
   "exclude": [
     "node_modules",
-    "examples",
-    "dist",
-    ".vinext",
+    ".next",
     ".wrangler",
-    ".sites-runtime",
-    "spikes/002-session-auth",
-    "outputs",
-    "work"
+    "outputs"
   ]
 }

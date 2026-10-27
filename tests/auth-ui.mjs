@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import {randomBytes,createHash} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
 import {mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {chromium} from 'playwright';
 
 const base=process.env.TEST_ORIGIN||'http://127.0.0.1:5173';
-const isSpike=new URL(base).port==='5175';
 const dbPath=process.env.AVLU_DB_PATH||'.wrangler/state/v3/d1/miniflare-D1DatabaseObject/faaf2b0445ab934c3aac48ddf0cdfade8f9bac050be98993748742cdd2cb05fb.sqlite';
 const suffix=randomBytes(6).toString('hex');
 const email='ui-'+suffix+'@example.test';
@@ -22,11 +20,6 @@ let verificationURL='',resetURL='',browser,page;
 const redact=value=>String(value).replaceAll(password,'[password]').replaceAll(nextPassword,'[password]').replaceAll(token,'[invite]').replaceAll(verificationURL||'__unused__','[verification-url]').replaceAll(resetURL||'__unused__','[reset-url]').replace(/[A-Za-z0-9_-]{32,}/g,'[redacted]');
 const quote=value=>"'"+String(value).replaceAll("'","''")+"'";
 function sql(command){
- if(isSpike){
-  const result=spawnSync(process.execPath,['--import','./scripts/sites-env.mjs','./node_modules/wrangler/bin/wrangler.js','d1','execute','DB','--local','--config','spikes/002-session-auth/sql-tools.wrangler.json','--persist-to','spikes/002-session-auth/.runtime/state','--json','--command',command],{encoding:'utf8',timeout:30000,windowsHide:true});
-  assert.equal(result.status,0,'Isolated fixture command failed; output withheld');
-  return JSON.parse(result.stdout).flatMap(item=>item.results||[]);
- }
  const db=new DatabaseSync(dbPath);
  try{
   db.exec('PRAGMA busy_timeout = 5000;');
@@ -36,14 +29,8 @@ function sql(command){
  }finally{db.close();}
 }
 try{
- if(isSpike){
-  const marker=await fetch(base+'/__spike/runtime',{signal:AbortSignal.timeout(10000)});
-  assert.equal(marker.status,200);
-  assert.equal((await marker.json()).spike,'avlu-session-auth-002');
- }else{
-  const ready=await fetch(base+'/',{signal:AbortSignal.timeout(10000)});
-  assert.equal(ready.status,200);
- }
+ const ready=await fetch(base+'/',{signal:AbortSignal.timeout(10000)});
+ assert.equal(ready.status,200);
  browser=await chromium.launch({headless:true,...(process.platform==='win32'?{channel:'msedge'}:{})});
  const context=await browser.newContext({viewport:{width:390,height:844}});
  page=await context.newPage();
@@ -211,8 +198,6 @@ try{
  console.error('At URL:', redact(page?.url?.()||'unknown'), 'Alerts:', alerts, redact(error instanceof Error?error.message:error));
  process.exitCode=1;
 } finally {
- if(!isSpike){
-  try{sql(`DELETE FROM feedback_events WHERE feedback_id IN (SELECT id FROM feedback WHERE cafe_id=${quote(branch)}); DELETE FROM feedback WHERE cafe_id=${quote(branch)}; DELETE FROM qr_links WHERE cafe_id=${quote(branch)}; DELETE FROM invitations WHERE organization_id=${quote(organization)}; DELETE FROM memberships WHERE organization_id=${quote(organization)}; DELETE FROM branding WHERE organization_id=${quote(organization)}; DELETE FROM branches WHERE id=${quote(branch)}; DELETE FROM organizations WHERE id=${quote(organization)}; DELETE FROM auth_users WHERE email=${quote(email)}; DELETE FROM spike_mail WHERE email=${quote(email)};`);}catch{}
- }
+ try{sql(`DELETE FROM feedback_events WHERE feedback_id IN (SELECT id FROM feedback WHERE cafe_id=${quote(branch)}); DELETE FROM feedback WHERE cafe_id=${quote(branch)}; DELETE FROM qr_links WHERE cafe_id=${quote(branch)}; DELETE FROM invitations WHERE organization_id=${quote(organization)}; DELETE FROM memberships WHERE organization_id=${quote(organization)}; DELETE FROM branding WHERE organization_id=${quote(organization)}; DELETE FROM branches WHERE id=${quote(branch)}; DELETE FROM organizations WHERE id=${quote(organization)}; DELETE FROM auth_users WHERE email=${quote(email)}; DELETE FROM spike_mail WHERE email=${quote(email)};`);}catch{}
  await browser?.close();
 }

@@ -130,7 +130,7 @@ function ensureSchema(sqlite: DatabaseSync): void {
   }
 }
 
-function createD1Database(sqlite: DatabaseSync): D1Database {
+export function createD1Database(sqlite: DatabaseSync): D1Database {
   return {
     prepare(sql: string): D1PreparedStatement {
       return createStatement(sqlite, sql);

@@ -3,10 +3,35 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
-import { Miniflare } from "miniflare";
+import { DatabaseSync } from "node:sqlite";
 import { getMigrations } from "better-auth/db/migration";
+import { createD1Database } from "../app/lib/runtime.ts";
 import { createSessionAuth, resolveSessionAuthConfig } from "../app/lib/session-auth.ts";
 import { applicationUser } from "../app/lib/session-user.ts";
+import { preparedRequest, stripSitesIdentityHeaders } from "../app/lib/prepared-request.ts";
+
+test("applicationUser maps only a verified provider identity without changing its ID", () => {
+  const user = { id: "new-provider-id", email: "owner@example.test", name: "İşletme Sahibi", emailVerified: true };
+  assert.deepEqual(applicationUser({ user }), { userId: user.id, email: user.email, displayName: user.name, fullName: user.name });
+  assert.equal(applicationUser({ user: { ...user, emailVerified: false } }), null);
+  assert.equal(applicationUser(null), null);
+});
+
+test("preparedRequest strips trusted Sites headers and bounds incoming body size", async () => {
+  const incoming = new Request("http://127.0.0.1/api/invitations", {
+    method: "PATCH",
+    headers: { "oai-authenticated-user-id": "forged", "oai-authenticated-user-email": "forged@example.test" },
+    body: '{"token":"test"}',
+  });
+  const stripped = stripSitesIdentityHeaders(new Request("http://127.0.0.1/api/context", { headers: { "oai-authenticated-user-id": "forged" } }));
+  assert.equal(stripped.headers.get("oai-authenticated-user-id"), null);
+  const clean = await preparedRequest(incoming);
+  assert.equal(incoming.bodyUsed, true);
+  assert.equal(clean.headers.get("oai-authenticated-user-id"), null);
+  assert.equal(await clean.text(), '{"token":"test"}');
+  const oversized = new Request("http://127.0.0.1/api/auth/sign-up/email", { method: "POST", body: "123456789" });
+  assert.equal(await preparedRequest(oversized, 8), null);
+});
 
 test("resolveSessionAuthConfig enforces database, secret length, and origin boundaries", () => {
   const fakeDb = {};
@@ -24,16 +49,11 @@ test("resolveSessionAuthConfig enforces database, secret length, and origin boun
   );
 });
 
-test("0002 auth migration provisions an empty D1 database for Better Auth without spike_mail", async () => {
-  const mf = new Miniflare({
-    modules: true,
-    script: 'export default { fetch() { return new Response("ok"); } }',
-    compatibilityDate: "2026-05-15",
-    compatibilityFlags: ["nodejs_compat"],
-    d1Databases: { DB: "44444444-4444-4444-8444-444444444444" },
-  });
+test("0002 auth migration provisions an empty SQLite database for Better Auth without spike_mail", async () => {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec("PRAGMA foreign_keys = ON;");
   try {
-    const database = await mf.getD1Database("DB");
+    const database = createD1Database(sqlite);
     for (const file of ["0000_happy_butterfly.sql", "0001_windy_wallop.sql", "0002_omniscient_blue_marvel.sql"]) {
       const sql = await readFile(path.resolve("drizzle", file), "utf8");
       for (const statement of sql.split(";").filter(value => value.trim())) {
@@ -111,20 +131,20 @@ test("0002 auth migration provisions an empty D1 database for Better Auth withou
     assert.equal(requestReset.status, 200);
     assert.ok(resetURL.startsWith(`${origin}/api/auth/reset-password/`));
 
-    const resetCallback = await auth.handler(new Request(resetURL, { method: "GET", redirect: "manual" }));
+    const resetCallback = await auth.handler(new Request(resetURL, { method: "GET" }));
     assert.equal(resetCallback.status, 302);
-    const resetLocation = new URL(resetCallback.headers.get("location") || "", origin);
-    assert.equal(resetLocation.pathname, "/parola-sifirla");
-    const resetToken = resetLocation.searchParams.get("token");
+    const redirected = new URL(resetCallback.headers.get("location") || "", origin);
+    assert.equal(redirected.pathname, "/parola-sifirla");
+    const resetToken = redirected.searchParams.get("token");
     assert.ok(resetToken);
 
     const newPassword = randomBytes(18).toString("hex");
-    const resetPassword = await auth.handler(new Request(`${origin}/api/auth/reset-password`, {
+    const performReset = await auth.handler(new Request(`${origin}/api/auth/reset-password`, {
       method: "POST",
       headers: { Origin: origin, "Content-Type": "application/json" },
       body: JSON.stringify({ token: resetToken, newPassword }),
     }));
-    assert.equal(resetPassword.status, 200);
+    assert.equal(performReset.status, 200);
     assert.equal(applicationUser(await auth.api.getSession({ headers: new Headers({ Cookie: cookie }) })), null);
 
     const oldSignIn = await auth.handler(new Request(`${origin}/api/auth/sign-in/email`, {
@@ -166,6 +186,6 @@ test("0002 auth migration provisions an empty D1 database for Better Auth withou
     }));
     assert.equal(blockedSignUp.status, 503);
   } finally {
-    await mf.dispose();
+    sqlite.close();
   }
 });

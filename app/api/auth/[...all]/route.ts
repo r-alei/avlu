@@ -1,11 +1,9 @@
-import { sessionAuthEnabled } from "../../../lib/auth-links";
 import { preparedRequest } from "../../../lib/prepared-request";
 import { runtimeEnv } from "../../../lib/runtime";
 import { failure } from "../../../lib/server";
 import { handleSessionAuthRequest } from "../../../lib/session-auth";
 
 async function dispatch(request: Request): Promise<Response> {
-  if (!sessionAuthEnabled) return new Response(null, { status: 404 });
   try {
     const clean = await preparedRequest(request);
     if (!clean) return new Response(null, { status: 413 });

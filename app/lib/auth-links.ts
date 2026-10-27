@@ -1,12 +1,6 @@
-// Both client navigation and server identity selection read the same build/env
-// mode so UI routes and server session checks cannot drift out of sync.
-// Native email/password session auth is the default; legacy Sites mode requires AVLU_AUTH_MODE="sites".
-export const sessionAuthEnabled =
-  import.meta.env?.AVLU_AUTH_MODE !== "sites" &&
-  (typeof process === "undefined" || process.env?.AVLU_AUTH_MODE !== "sites");
-const SIGN_IN_PATH = sessionAuthEnabled ? "/giris" : "/signin-with-chatgpt";
-const SIGN_OUT_PATH = sessionAuthEnabled ? "/cikis" : "/signout-with-chatgpt";
-export const signInLabel = sessionAuthEnabled ? "E-posta ile giriş yap" : "ChatGPT ile giriş yap";
+const SIGN_IN_PATH = "/giris";
+const SIGN_OUT_PATH = "/cikis";
+export const signInLabel = "E-posta ile giriş yap";
 
 export function signInPath(returnTo: string): string {
   return `${SIGN_IN_PATH}?return_to=${encodeURIComponent(safeReturnPath(returnTo))}`;

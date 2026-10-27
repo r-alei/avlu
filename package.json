@@ -1,29 +1,20 @@
 {
-  "name": "site-creator-vinext-starter",
+  "name": "avlu",
   "version": "0.1.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
-    "install:ci": "node scripts/install-ci.mjs",
     "dev": "node ./node_modules/next/dist/bin/next dev -H 127.0.0.1 -p 5173",
     "build": "node ./node_modules/next/dist/bin/next build",
     "start": "node ./node_modules/next/dist/bin/next start -H 127.0.0.1 -p 5173",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "test": "node --experimental-transform-types --test tests/domain.test.mjs tests/branding.test.mjs tests/legacy-backfill.test.mjs tests/auth.test.mjs tests/auth-links.test.mjs tests/auth-form.test.mjs tests/session-auth.test.mjs spikes/001-independent-runtime/anonymous-request.test.mjs spikes/002-session-auth/application-user.test.mjs spikes/002-session-auth/auth-replacement.test.mjs spikes/002-session-auth/prepared-request.test.mjs",
+    "lint": "eslint . --ignore-pattern .next",
+    "test": "node --experimental-transform-types --test tests/domain.test.mjs tests/branding.test.mjs tests/legacy-backfill.test.mjs tests/auth-links.test.mjs tests/auth-form.test.mjs tests/session-auth.test.mjs",
     "test:api": "node tests/api-flow.mjs && node tests/tenancy-api.mjs",
     "test:auth-ui": "node tests/auth-ui.mjs",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "spike:build": "node spikes/001-independent-runtime/build.mjs",
-    "spike:serve": "node --no-warnings --experimental-vm-modules --import ./scripts/sites-env.mjs ./node_modules/wrangler/wrangler-dist/cli.js dev --config spikes/001-independent-runtime/.runtime/dist/server/wrangler.json --local --persist-to spikes/001-independent-runtime/.runtime/state --ip 127.0.0.1 --port 5174 --inspector-port 0 --show-interactive-dev-session=false",
-    "spike:smoke": "node spikes/001-independent-runtime/smoke.mjs",
-    "auth-spike:setup": "node --experimental-transform-types spikes/002-session-auth/setup.mjs",
-    "auth-spike:build": "node spikes/002-session-auth/build.mjs",
-    "auth-spike:typecheck": "tsc --noEmit -p spikes/002-session-auth/tsconfig.json",
-    "auth-spike:serve": "node --no-warnings --experimental-vm-modules --import ./scripts/sites-env.mjs ./node_modules/wrangler/wrangler-dist/cli.js dev --config spikes/002-session-auth/.runtime/dist/server/wrangler.json --local --persist-to spikes/002-session-auth/.runtime/state --ip 127.0.0.1 --port 5175 --inspector-port 0 --show-interactive-dev-session=false",
-    "auth-spike:smoke": "node spikes/002-session-auth/smoke.mjs",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
