@@ -38,7 +38,7 @@ Kod ve tekrar çalıştırma: [deney README](../spikes/002-session-auth/README.m
 ## Kalan işler
 
 1. Kalıcı giriş deneyimi ve hesap kurtarma politikasını kararlaştır; bu adayın ürüne alınmasını ayrı karar olarak kaydet.
-2. Kalıcı iç kullanıcı/sağlayıcı eşlemesi ve eski üyelik taşıma planı; e-posta benzerliğiyle hesapları sessizce birleştirme yok.
+2. Tek auth sisteminin kullanıcı ID'sini üyeliklerde kullan; ayrı iç kimlik/sağlayıcı eşleme katmanı şimdilik zorunlu değildir. Yalnızca korunacak gerçek eski hesap varsa hedefli taşıma planı yap; e-posta benzerliğiyle hesapları sessizce birleştirme yok.
 3. Auth şemasını gözden geçirilmiş yeni migration'larla yönet; özel test kutusu üretim şemasına taşınmaz.
 4. Kayıt/giriş/doğrulama ekranlarını ürünleştir; mevcut eski giriş butonu bu deneyde yeni UI değildir.
 5. Gerçek mail sağlayıcısı, kalıcı secret, HTTPS, üretim kaynakları ve mobil/klavye kabulü.

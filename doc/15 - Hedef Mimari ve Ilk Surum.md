@@ -18,6 +18,18 @@ tags: [avlu, mimari, ilk-surum]
 
 ## İlk sürümün sınırı — öneri
 
+### Orantılı mimari ve güvenlik
+
+Kullanıcının 2026-10-27 düzeltmesi: Ürün banka değildir; ne kolaylık için temel erişim kontrolleri atlanır ne de gereksiz kurumsal mimari kurulur. Tek uygulama + tek ilişkisel veritabanı + tek giriş yöntemi yeterli başlangıçtır.
+
+- İlk sürüm, seçilen auth sisteminin kalıcı kullanıcı ID'sini üyeliklerde kullanabilir. Sırf ileride sağlayıcı değişebilir diye ikinci kullanıcı kimliği ve genel sağlayıcı eşleme tabloları zorunlu değildir.
+- Korunacak gerçek eski hesap/veri varsa hedefli bir geçiş gerekir; yoksa hayali veri taşıma altyapısı yapılmaz. Mevcut veriler kullanıcı kararı olmadan silinmez.
+- Oturum/giriş kütüphanesi, sunucuda işletme/şube yetki kontrolü, temel istek doğrulama/gönderim sınırı, HTTPS ve basit yedek/geri yükleme ilk ürünün olağan güvenlik tabanıdır. Bunlar banka düzeyinde ek süreç sayılmaz.
+- MFA, SSO, çoklu kimlik sağlayıcısı, mikroservis, olay kuyruğu ve genel amaçlı repository/adapter çerçevesi somut ihtiyaç yokken eklenmez. Mevcut küçük kimlik yüzeyi yeterlidir.
+- Deney klasörleri üretim mimarisi değildir. Yerel müşteri ve oturum uyumluluğu doğrulandığı için sıradaki iş yeni bir teknoloji denemesi değil, seçilecek adayla giriş/davet arayüzünü tamamlamaktır; yalnızca somut engel yeni deney gerektirir.
+- Güvenlik açısından önemli kimlik/yetki değişiklikleri ayrıca incelenir; her küçük doküman veya görünüm değişikliği için ağır inceleme süreci kurulmaz. Mevcut hızlı testler korunur.
+- Tekrarlanabilir kurulum ve tek anlaşılır yayın yolu hedeflenir. Başarılı yerel testler, beta framework'ün uzun vadeli bakım/yayın maliyetinin de kanıtlandığı anlamına gelmez; bu risk somut kurulum ihtiyacı üzerinden değerlendirilir.
+
 Tek ürün, birden fazla bağımsız kafe ve şube. İlk sürümde kafeyi platform yöneticisi açar; işletme ekibi davetle katılır. Müşteri hesap açmaz.
 
 **Tamamlanacak akış:** Kafe aç → sahip davetini kabul et → masa QR'ını aç → mesaj gönder → işletme müdahale etsin → müşteri yanıtı takip etsin.
@@ -45,7 +57,7 @@ Yeni klasör ağacı şimdiden dayatılmaz. Değişiklikler komşu kodun düzeni
 ## Kimlik ve yetki sözleşmesi
 
 - Müşteri mesajı ve özel takip akışı oturum gerektirmez; yönetim ekranları oturum gerektirir.
-- Uygulama kullanıcı kimliği sağlayıcıdan bağımsız ve kalıcı olmalıdır. Sağlayıcının kullanıcı kimliği ayrı eşlenir. Kullanıcı tablosu/eşleme henüz uygulanmış değildir.
+- İlk sürümde tek auth sisteminin kullanıcı ID'si kalıcı üyelik anahtarı olarak kullanılabilir; e-posta kimlik anahtarı yapılmaz. Ayrı iç kullanıcı/sağlayıcı eşleme katmanı yalnızca gerçek taşıma veya çoklu giriş ihtiyacı varsa eklenir.
 - Kimlik adaptörü en az kalıcı kullanıcı kimliği, e-posta ve e-postanın doğrulanma durumunu güvenilir sunucu bağlamından sağlar. İstemcinin gönderdiği kimlik başlıklarına bağımsız yayında güvenilmez.
 - Giriş yapmak üyelik vermez. Mevcut işletme/şube üyeliği ve rol kontrolleri her yönetim işleminde devam eder.
 - Davet kabulü doğrulanmış e-posta eşleşmesi, süre, iptal ve tek kullanım denetimlerini korur. E-posta tek başına mevcut hesapları sessizce birleştirmek için kullanılmaz.
@@ -93,4 +105,4 @@ Hedef altyapıyı kesinleştir; hesaplar/alan adı için gerekli listeyi kullan�
 - Eski prototip verisini/kimliklerini taşıma veya açıkça onaylanmış temiz başlangıç.
 - Saklama süresi ve panel kapalıyken uyarı yaklaşımı.
 
-**Hemen başlanabilir iş:** P1. Bu paket için alan adı satın almak veya yeni hizmet hesabı açmak gerekmez. Commit/push, üretim migration'ı ve yeni yayın bu notun yazılmasıyla otomatik yetkilendirilmez.
+**Güncel sonraki iş:** P1 ve P2'nin yerel kanıtları [[16 - Bagimsiz Calisma Denemesi]] ve [[17 - Oturum ve Davet Denemesi]] içinde. Yeni bir soyutlama/deney turu yerine tek giriş yöntemiyle kayıt, giriş ve davet ekranını tamamla. Bunun için alan adı satın almak henüz ön koşul değildir. Korunacak gerçek eski hesap/veri varsa taşıma kapsamını ayrıca netleştir; bu not silme veya yeni yayın yetkisi vermez.
