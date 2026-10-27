@@ -26,6 +26,7 @@ tags: [avlu, merkez]
 ## Sistem
 
 - [[05 - Mimari]]
+- [[15 - Hedef Mimari ve Ilk Surum|Hedef mimari ve geliştirme paketleri — öneri]]
 - [[06 - Veri Modeli ve Erisim]]
 - [[07 - Sayfa Haritasi]]
 - [[08 - API Haritasi]]

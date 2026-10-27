@@ -44,6 +44,6 @@ Panel ve takip yaklaşık beş saniyede bir yenilenir; WebSocket veya kapalı pa
 
 UI ve iş kuralları yeniden kullanılabilir. Kimlik sağlayıcısı, çalışma ortamı bağları, veritabanı erişimi, logo depolama ve yayın iş akışı mevcut platforma bağlıdır. Sadece alan adı değiştirmek bağımsız ürün geçişini tamamlamaz.
 
-Hedef teknoloji henüz seçilmedi; mevcut yığını koruma veya değiştirme kararı [[11 - Urun Sahipligi ve Gecis]] kapsamında verilir.
+Hedef teknoloji henüz seçilmedi; mevcut yığını koruma veya değiştirme kararı [[11 - Urun Sahipligi ve Gecis]] kapsamında verilir. Modüler monolit önerisi, kimlik sınırları ve kabul kapıları [[15 - Hedef Mimari ve Ilk Surum]] içindedir. Bu öneri henüz uygulanmış mimari değildir.
 
 Devam: [[06 - Veri Modeli ve Erisim]] · [[08 - API Haritasi]]

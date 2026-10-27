@@ -12,11 +12,11 @@ tags: [avlu, yol-haritasi]
 ## A — Sahiplik ve hedef yapı
 
 - [ ] Ürünün ilk müşterisini ve ilk sürüm sınırını kullanıcıyla netleştir.
-- [ ] Kullanıcıya ait depo, alan adı ve hizmet hesaplarının mevcut durumunu öğren.
+- [x] Kullanıcıya ait depo, alan adı ve hizmet hesaplarının mevcut durumunu öğren: `r-alei/avlu` özel deposuna aktarım doğrulandı; alan adı/hizmet hesapları henüz yok, kullanıcı mimari netleştikten sonra sağlayacak.
 - [ ] Mevcut yığını koruma veya taşıma kararını gerekçeleriyle kaydet.
 - [ ] İşletme giriş sistemini ve müşteri tarafının girişsiz kullanımını netleştir.
 
-**Çıkış koşulu:** Hesap sahipliği, kaynak depo, kimlik sistemi ve çalıştırma/yayın yöntemi belli. Henüz seçilmeyen sağlayıcılar seçilmiş gibi yazılmıyor.
+**Çıkış koşulu:** Hesap sahipliği, kaynak depo, kimlik sistemi ve çalıştırma/yayın yöntemi belli. Henüz seçilmeyen sağlayıcılar seçilmiş gibi yazılmıyor. Alan adı ve hizmet hesabı edinimi, yerel geliştirmeyi bloke etmez; A aşamasındaki açık kararlar sürerken P1 yapılabilir. Önerilen iş paketleri: [[15 - Hedef Mimari ve Ilk Surum]].
 
 ## B — Bağımsız ürün geliştirmesi
 
