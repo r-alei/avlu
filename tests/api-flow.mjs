@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
-const base=process.env.TEST_ORIGIN||'http://localhost:5173';
+import {localAuthSession} from './local-auth-cookie.mjs';
+const base=process.env.TEST_ORIGIN||'http://127.0.0.1:5173';
 assert.ok(['localhost','127.0.0.1'].includes(new URL(base).hostname),'Test only runs against a loopback development server');
-const cookie='__sites_local_auth=1';
+const {cookie}=await localAuthSession(base);
 async function call(path,{admin=false,method='GET',body,token,origin=base}={}){
  const response=await fetch(base+path,{method,headers:{...(admin?{Cookie:cookie}:{}),...(body?{'Content-Type':'application/json',Origin:origin}:{}),...(token?{'x-feedback-token':token}:{})},body:body?JSON.stringify(body):undefined});
  const text=await response.text();let data;try{data=JSON.parse(text);}catch{data={error:text};}return {status:response.status,data};

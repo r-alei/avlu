@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
-import {spawnSync} from 'node:child_process';
+import {localAuthSession,localSql as sql} from './local-auth-cookie.mjs';
 const base=process.env.TEST_ORIGIN||'http://127.0.0.1:5173';
 assert.ok(['localhost','127.0.0.1'].includes(new URL(base).hostname),'Local test only');
-const cookie='__sites_local_auth=1',suffix=randomBytes(5).toString('hex'),orgs=[];
+const {cookie,userId}=await localAuthSession(base),suffix=randomBytes(5).toString('hex'),orgs=[];
 const quote=s=>"'"+String(s).replaceAll("'","''")+"'";
-function sql(command){const r=spawnSync(process.execPath,['--import','./scripts/sites-env.mjs','./node_modules/wrangler/bin/wrangler.js','d1','execute','DB','--local','--config','dist/server/wrangler.json','--persist-to','.wrangler/state','--command',command],{encoding:'utf8',windowsHide:true});if(r.status!==0)throw Error(r.stderr+'\n'+r.stdout);return r.stdout;}
 async function call(path,{admin=true,method='GET',body,token,headers={}}={}){const r=await fetch(base+path,{method,headers:{...(admin?{Cookie:cookie}:{}),...(body?{'Content-Type':'application/json',Origin:base}:{}),...(token?{'x-feedback-token':token}:{}),...headers},body:body?JSON.stringify(body):undefined});const text=await r.text();let data;try{data=JSON.parse(text);}catch{data={error:text};}return {status:r.status,data};}
 async function expected(path,options,status=200){const r=await call(path,options);assert.equal(r.status,status,path+': '+JSON.stringify(r.data));return r.data;}
 async function create(name,count=3){const result=await expected('/api/platform/organizations',{method:'POST',body:{name,slug:'test-'+name.toLowerCase()+'-'+suffix,branchName:'Merkez',branchSlug:'merkez',tableCount:count,email:'seedy@sites.test',primaryColor:'#a52d51',backgroundColor:'#3f1d31'}},201);orgs.push(result.organizationId);return result;}
@@ -13,7 +12,7 @@ async function invite(org,role,branch,email='seedy@sites.test'){return expected(
 async function accept(token,status=200){return expected('/api/invitations',{method:'PATCH',body:{token}},status);}
 try{
  await expected('/api/platform/organizations',{admin:false},401);
- await expected('/api/platform/organizations',{admin:false,headers:{'oai-authenticated-user-id':'local_seedy','oai-authenticated-user-email':'seedy@sites.test'}},401);
+ await expected('/api/platform/organizations',{admin:false,headers:{'oai-authenticated-user-id':'local_seedy','oai-authenticated-user-email':'seedy@sites.test',Cookie:'__sites_local_auth=1'}},401);
  const a=await create('Alpha',3),b=await create('Beta',5),c=await create('Gamma',200);
  await expected('/api/admin/feedback?branchId='+c.branchId,{},403); // even a platform administrator has no implicit message membership
  await expected('/api/admin/qr?branchId='+a.branchId,{},403);
@@ -50,12 +49,12 @@ try{
  const revoked=await invite(c.organizationId,'owner');await expected('/api/team?organizationId='+c.organizationId,{method:'DELETE',body:{inviteId:revoked.id}});await accept(revoked.token,410);
  const raced=await invite(c.organizationId,'owner');const attempts=await Promise.all([call('/api/invitations',{method:'PATCH',body:{token:raced.token}}),call('/api/invitations',{method:'PATCH',body:{token:raced.token}})]);assert.deepEqual(attempts.map(r=>r.status).sort(),[200,410]);
  assert.equal((await expected('/api/admin/qr?branchId='+c.branchId)).items.length,200);
- await expected('/api/team?organizationId='+a.organizationId,{method:'DELETE',body:{userId:'local_seedy',scope:'*'}},409);
+ await expected('/api/team?organizationId='+a.organizationId,{method:'DELETE',body:{userId,scope:'*'}},409);
  await expected('/api/admin/feedback?branchId='+a.branchId,{method:'PATCH',body:{id:tracked.item.id,status:1,reply:'İlgileniyoruz.'}});
  await expected('/api/admin/feedback?branchId='+a.branchId,{method:'PATCH',body:{id:tracked.item.id,status:2,reply:'Çözüldü.'}});
  assert.equal((await expected('/api/feedback',{admin:false,token:tokenA})).item.status,2);
  // Drop the platform role locally to test real tenant roles without an admin override.
- sql("DELETE FROM platform_admins WHERE user_id='local_seedy'");
+ sql("DELETE FROM platform_admins WHERE user_id="+quote(userId));
  // ADMIN_EMAIL bootstrap only runs if table is empty; reserve a different platform account.
  sql("INSERT INTO platform_admins (user_id,created_at) VALUES ('test-platform-holder',1)");
  await expected('/api/platform/organizations',{},403);
@@ -65,12 +64,12 @@ try{
  await expected('/api/invitations',{method:'POST',body:{organizationId:b.organizationId,role:'owner',email:'other@sites.test'}},403);
  await expected('/api/invitations',{method:'POST',body:{organizationId:b.organizationId,role:'staff',branchId:b.branchId,email:'other@sites.test'}},403);
  const staffInvite=await invite(b.organizationId,'staff',fakeBranch.id,'other@sites.test');assert.ok(staffInvite.token);
- await expected('/api/team?organizationId='+b.organizationId+'&branchId='+fakeBranch.id,{method:'DELETE',body:{userId:'local_seedy',scope:fakeBranch.id}},409);
+ await expected('/api/team?organizationId='+b.organizationId+'&branchId='+fakeBranch.id,{method:'DELETE',body:{userId,scope:fakeBranch.id}},409);
  await accept(staffInvite.token,403);
  await expected('/api/admin/feedback?branchId='+c.branchId); // explicit owner membership still works without a platform role
- sql("INSERT OR IGNORE INTO platform_admins (user_id,created_at) VALUES ('local_seedy',1)");
+ sql("INSERT OR IGNORE INTO platform_admins (user_id,created_at) VALUES ("+quote(userId)+",1)");
  const keptInvite=await invite(b.organizationId,'staff',fakeBranch.id);sql("UPDATE invitations SET created_by='other-user' WHERE id="+quote(keptInvite.id));
- await expected('/api/team?organizationId='+b.organizationId+'&branchId='+fakeBranch.id,{method:'DELETE',body:{userId:'local_seedy',scope:fakeBranch.id}});
+ await expected('/api/team?organizationId='+b.organizationId+'&branchId='+fakeBranch.id,{method:'DELETE',body:{userId,scope:fakeBranch.id}});
  await accept(staffInvite.token,410);
  const teamB=await expected('/api/team?organizationId='+b.organizationId);
  assert.ok(teamB.invites.find(i=>i.id===staffInvite.id)?.revokedAt);
@@ -81,5 +80,5 @@ try{
  console.log('PASS: multi-cafe setup, 200-table QR generation, membership isolation, mixed roles, invite email/expiry/revocation/race, CSRF-safe identity, customer branding and legacy-compatible tracking.');
 }finally{
  if(orgs.length){const ids=orgs.map(quote).join(',');sql(`DELETE FROM feedback_events WHERE feedback_id IN (SELECT id FROM feedback WHERE cafe_id IN (SELECT id FROM branches WHERE organization_id IN (${ids}))); DELETE FROM feedback WHERE cafe_id IN (SELECT id FROM branches WHERE organization_id IN (${ids})); DELETE FROM qr_links WHERE cafe_id IN (SELECT id FROM branches WHERE organization_id IN (${ids})); DELETE FROM invitations WHERE organization_id IN (${ids}); DELETE FROM memberships WHERE organization_id IN (${ids}); DELETE FROM branding WHERE organization_id IN (${ids}); DELETE FROM branches WHERE organization_id IN (${ids}); DELETE FROM organizations WHERE id IN (${ids});`);}
- sql("DELETE FROM platform_admins WHERE user_id='test-platform-holder'; INSERT OR IGNORE INTO platform_admins (user_id,created_at) VALUES ('local_seedy',1)");
+ sql("DELETE FROM platform_admins WHERE user_id='test-platform-holder'; INSERT OR IGNORE INTO platform_admins (user_id,created_at) VALUES ("+quote(userId)+",1)");
 }

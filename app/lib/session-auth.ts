@@ -123,9 +123,26 @@ let cachedAuth: { key: string; instance: SessionAuthInstance } | undefined;
 
 function getRuntimeSessionAuth(runtimeEnv: SessionRuntimeEnv, requestOrigin?: string): SessionAuthInstance {
   const config = resolveSessionAuthConfig(runtimeEnv, requestOrigin);
-  const key = `${config.baseURL}:${config.secret}`;
+  const isLocalLoopback = !runtimeEnv.AUTH_ORIGIN?.trim() && ["127.0.0.1", "localhost"].includes(new URL(config.baseURL).hostname);
+  const localMailSink = isLocalLoopback
+    ? async ({ user, url }: VerificationEmailPayload) => {
+        await config.database.prepare("CREATE TABLE IF NOT EXISTS spike_mail (email TEXT PRIMARY KEY NOT NULL,url TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
+        await config.database
+          .prepare("INSERT INTO spike_mail (email,url,created_at) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET url=excluded.url,created_at=excluded.created_at")
+          .bind(user.email, url, Date.now())
+          .run();
+      }
+    : undefined;
+  const key = `${config.baseURL}:${config.secret}:${isLocalLoopback ? "local" : "prod"}`;
   if (!cachedAuth || cachedAuth.key !== key) {
-    cachedAuth = { key, instance: createSessionAuth(config) };
+    cachedAuth = {
+      key,
+      instance: createSessionAuth({
+        ...config,
+        sendVerificationEmail: localMailSink,
+        sendResetPassword: localMailSink,
+      }),
+    };
   }
   return cachedAuth.instance;
 }

@@ -15,6 +15,7 @@
 | `/isletme?sube={id}` | Üyeliği olan kullanıcının şube paneli |
 | `/yonetim` | Platform yönetimi: kafe, şube, marka ve erişim yönetimi |
 | `/davet#anahtar` | Yedi günlük, tek kullanımlık davet |
+| `/giris`, `/kayit`, `/eposta-dogrulama`, `/parola-sifirla`, `/cikis` | E-posta doğrulamalı ve parola sıfırlamalı kendi oturum ekranlarımız |
 
 ## Yetkiler
 
@@ -37,19 +38,19 @@ Eski `feedback.cafe_id` ve `qr_links.cafe_id` alanları şube anahtarı olarak k
 
 ## Yerel geliştirme
 
-Node 22.13+ gerekir; testlerde Node 24 kullanılmıştır. Sites bağımlılık kurulum yardımcısını kullanın. `.dev.vars` dosyasına yerel deneme için `ADMIN_EMAIL="seedy@sites.test"` ve rastgele `RATE_LIMIT_SALT` ekleyin. Dosya ignore edilir. `.openai/hosting.json`, D1 için `DB`, R2 için `BUCKET` bağlarını tanımlar.
+Node 22.13+ gerekir; testlerde Node 24 kullanılmıştır. `.dev.vars` dosyasına yerel deneme için `ADMIN_EMAIL`, rastgele `RATE_LIMIT_SALT` ve en az 32 karakterlik `AUTH_SECRET` ekleyin. Dosya ignore edilir. `.openai/hosting.json`, D1 için `DB`, R2 için `BUCKET` bağlarını tanımlar.
 
 Temiz klonda bağımlılık kurulumu `npm run install:ci`, ardından üretim derlemesi `npm run build` ile yapılır. Mevcut bağımlılıkları her açılışta yeniden kurmayın. Çalışma ortamı ve kalan platform bağımlılıkları [yerel geliştirme notunda](<doc/09 - Gelistirme ve Dogrulama.md>) listelenir.
 
-Build sonrasında yalnızca henüz uygulanmamış migration'ları sırayla yerel veritabanına uygulayın:
+Build sonrasında yalnızca henüz uygulanmamış migration'ları sırayla (`0000_happy_butterfly.sql`, `0001_windy_wallop.sql`, `0002_omniscient_blue_marvel.sql`) yerel veritabanına uygulayın:
 
 ```
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0001_windy_wallop.sql
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0002_omniscient_blue_marvel.sql
 ```
 
-Yeni bir yerel veritabanında önce `0000_happy_butterfly.sql` gerekir. Hosted migration'ları Sites yayını uygular; yerel ve hosted veritabanları ayrıdır. Uygulanmış migration dosyalarını değiştirmeyin.
+Yeni bir yerel veritabanında önce `0000_happy_butterfly.sql` ve `0001_windy_wallop.sql` gerekir. Yerel ve hosted veritabanları ayrıdır. Uygulanmış migration dosyalarını değiştirmeyin.
 
-`npm run dev -- --hostname 127.0.0.1` uygulamayı başlatır. `/signin-with-chatgpt?return_to=/yonetim` yerel test kullanıcısıyla giriş sağlar. Yerel giriş taklidi üretim build'inde yoktur.
+`npm run dev -- --hostname 127.0.0.1` uygulamayı başlatır. Giriş, kayıt, doğrulama, parola sıfırlama ve çıkış işlemleri `/giris`, `/kayit`, `/eposta-dogrulama`, `/parola-sifirla` ve `/cikis` üzerinden kendi e-posta/parola oturum sistemimizle çalışır (ChatGPT ile giriş kullanılmaz).
 
 ## API sözleşmeleri
 

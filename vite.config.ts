@@ -42,7 +42,7 @@ export default defineConfig(async ({ command }) => {
 
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");
-  const authMode = process.env.AVLU_AUTH_MODE === "session" ? "session" : "sites";
+  const authMode = process.env.AVLU_AUTH_MODE === "sites" ? "sites" : "session";
 
   return {
     define: {

@@ -16,7 +16,7 @@ cd C:\Users\ralei\Desktop\new\avlu
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Yerel işletme girişi: `/signin-with-chatgpt?return_to=/yonetim`. Bu test girişi üretim kimlik sistemi değildir.
+Yerel işletme ve platform girişi: `/giris`, `/kayit`, `/eposta-dogrulama`, `/parola-sifirla`, `/cikis` (kendi e-posta/parola oturum sistemimiz varsayılan olarak etkindir; ChatGPT ile giriş kullanılmaz).
 
 `.dev.vars` gizli ve ignore edilmiş yerel dosyadır. Anahtar adları `.env.example` içindedir. Gerçek değerleri notlara kopyalama. Kurulu bağımlılıkları sebepsiz yeniden kurma; yeni makinede proje kökündeki README'yi izle.
 
@@ -45,7 +45,7 @@ npm run test:api
 
 1. Node kur; `package.json` alt sınırı 22.13. Bu tur doğrulanan sürüm 24.18.1, npm 11.11.0. Alt sınırdaki bütün sürümler ayrıca denenmiş değildir.
 2. Temiz klonda proje kökünden `npm run install:ci` çalıştır. Kilit dosyası korunur; mevcut çalışma kopyasında gereksiz yeniden kurulum yapma.
-3. README'deki yalnızca yerel deneme için tanımlanmış `ADMIN_EMAIL` ve `RATE_LIMIT_SALT` anahtarlarını `.dev.vars` içinde ayarla. Gerçek değerleri Git'e ekleme. Bu tur mevcut gizli dosya okunmadı veya değiştirilmedi.
+3. README'deki yerel deneme için tanımlanmış `ADMIN_EMAIL`, `RATE_LIMIT_SALT` ve en az 32 karakterlik `AUTH_SECRET` anahtarlarını `.dev.vars` içinde ayarla. Gerçek değerleri Git'e ekleme.
 4. `npm run build` ile `dist/server/wrangler.json` üret.
 5. Yalnızca boş yerel veritabanında README'deki Wrangler komutuyla sırasıyla `drizzle/0000_happy_butterfly.sql`, `drizzle/0001_windy_wallop.sql` ve `drizzle/0002_omniscient_blue_marvel.sql` uygula. Mevcut veritabanında yalnızca eksik migration uygulanır.
 6. `npm run dev -- --hostname 127.0.0.1` ile geliştirme sunucusunu aç. Başka terminalde `npm run check` ve gerektiğinde `TEST_ORIGIN` ayarlayarak `npm run test:api` çalıştır.
