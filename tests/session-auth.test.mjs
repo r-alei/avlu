@@ -5,10 +5,10 @@ import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { getMigrations } from "better-auth/db/migration";
-import { createD1Database } from "../app/lib/runtime.ts";
+import { createDatabase } from "../app/lib/runtime.ts";
 import { createSessionAuth, resolveSessionAuthConfig } from "../app/lib/session-auth.ts";
 import { applicationUser } from "../app/lib/session-user.ts";
-import { preparedRequest, stripSitesIdentityHeaders } from "../app/lib/prepared-request.ts";
+import { preparedRequest } from "../app/lib/prepared-request.ts";
 
 test("applicationUser maps only a verified provider identity without changing its ID", () => {
   const user = { id: "new-provider-id", email: "owner@example.test", name: "İşletme Sahibi", emailVerified: true };
@@ -17,17 +17,10 @@ test("applicationUser maps only a verified provider identity without changing it
   assert.equal(applicationUser(null), null);
 });
 
-test("preparedRequest strips trusted Sites headers and bounds incoming body size", async () => {
-  const incoming = new Request("http://127.0.0.1/api/invitations", {
-    method: "PATCH",
-    headers: { "oai-authenticated-user-id": "forged", "oai-authenticated-user-email": "forged@example.test" },
-    body: '{"token":"test"}',
-  });
-  const stripped = stripSitesIdentityHeaders(new Request("http://127.0.0.1/api/context", { headers: { "oai-authenticated-user-id": "forged" } }));
-  assert.equal(stripped.headers.get("oai-authenticated-user-id"), null);
+test("preparedRequest drains and bounds incoming body size", async () => {
+  const incoming = new Request("http://127.0.0.1/api/invitations", { method: "PATCH", body: '{"token":"test"}' });
   const clean = await preparedRequest(incoming);
   assert.equal(incoming.bodyUsed, true);
-  assert.equal(clean.headers.get("oai-authenticated-user-id"), null);
   assert.equal(await clean.text(), '{"token":"test"}');
   const oversized = new Request("http://127.0.0.1/api/auth/sign-up/email", { method: "POST", body: "123456789" });
   assert.equal(await preparedRequest(oversized, 8), null);
@@ -49,11 +42,11 @@ test("resolveSessionAuthConfig enforces database, secret length, and origin boun
   );
 });
 
-test("0002 auth migration provisions an empty SQLite database for Better Auth without spike_mail", async () => {
+test("0002 auth migration provisions an empty SQLite database for Better Auth without local_mail", async () => {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON;");
   try {
-    const database = createD1Database(sqlite);
+    const database = createDatabase(sqlite);
     for (const file of ["0000_happy_butterfly.sql", "0001_windy_wallop.sql", "0002_omniscient_blue_marvel.sql"]) {
       const sql = await readFile(path.resolve("drizzle", file), "utf8");
       for (const statement of sql.split(";").filter(value => value.trim())) {
@@ -65,7 +58,7 @@ test("0002 auth migration provisions an empty SQLite database for Better Auth wi
     for (const required of ["auth_users", "auth_sessions", "auth_accounts", "auth_verifications", "organizations", "branches", "memberships", "invitations", "feedback"]) {
       assert.ok(names.has(required), `Missing migrated table: ${required}`);
     }
-    assert.ok(!names.has("spike_mail"), "Production migrations must not create spike_mail");
+    assert.ok(!names.has("local_mail"), "Production migrations must not create local_mail");
 
     const origin = "http://127.0.0.1:5173";
     const secret = randomBytes(32).toString("hex");

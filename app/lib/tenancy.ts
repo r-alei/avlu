@@ -33,7 +33,8 @@ export async function signedUser(){
  return user;
 }
 export async function isPlatformAdmin(userId:string){return !!await db().prepare("SELECT user_id FROM platform_admins WHERE user_id=?").bind(userId).first();}
-export async function requirePlatformAdmin(){const user=await signedUser();if(!await isPlatformAdmin(user.userId))throw new AppError("Platform yönetimine erişiminiz yok.",403);return user;}
+// The platform panel must not reveal its existence: anonymous and non-admin callers get the same 404.
+export async function requirePlatformAdmin(){if(!await getCurrentUser())throw new AppError("Bulunamadı.",404);const user=await signedUser();if(!await isPlatformAdmin(user.userId))throw new AppError("Bulunamadı.",404);return user;}
 export async function accessibleBranches(user:AuthenticatedUser):Promise<BranchAccess[]>{
  const {results}=await db().prepare(`SELECT ${columns},MAX(CASE m.role WHEN 'owner' THEN 3 WHEN 'manager' THEN 2 WHEN 'staff' THEN 1 ELSE 0 END) AS level FROM ${joined} JOIN memberships m ON m.organization_id=b.organization_id AND (m.scope='*' OR m.scope=b.id) WHERE m.user_id=? GROUP BY b.id ORDER BY o.name,b.name`).bind(user.userId).all<ContextRow & {level:number}>();
  return results.filter(r=>r.level>0).map(r=>({...context(r),role:(["staff","staff","manager","owner"] as const)[r.level]}));

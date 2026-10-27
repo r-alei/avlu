@@ -19,6 +19,6 @@ export function safeReturnPath(value: string): string {
     return "/";
   }
   if (url.origin !== "https://app.local" || !url.pathname.startsWith("/") || url.pathname.startsWith("//")) return "/";
-  if (["/signin-with-chatgpt", "/signout-with-chatgpt", "/callback", "/giris", "/kayit", "/eposta-dogrulama", "/parola-sifirla", "/cikis"].includes(url.pathname)) return "/";
+  if (["/giris", "/kayit", "/eposta-dogrulama", "/parola-sifirla", "/cikis"].includes(url.pathname)) return "/";
   return `${url.pathname}${url.search}${url.hash}`;
 }

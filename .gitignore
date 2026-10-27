@@ -12,7 +12,8 @@
 # Generated builds and framework state
 /dist/
 /.next/
-/.vinext/
+# Local data: SQLite database, uploads and backups
+/data/
 /out/
 next-env.d.ts
 *.tsbuildinfo
@@ -29,12 +30,10 @@ yarn-error.log*
 # Local environment and keys
 .env*
 !.env.example
-.dev.vars*
 *.pem
 
 # Checkout-local tool state
 /.wrangler/
-/.sites-runtime/
 
 # Workspace scaffolding and publication archives
 /.agents/

@@ -38,6 +38,10 @@ flowchart TD
 
 Bu şema kavramsal ilişkilerdir; her ok veritabanında fiziksel foreign key olduğu anlamına gelmez. Örneğin eski `cafe_id` alanları uygulamada şube kimliği olarak korunur.
 
+## Verinin yeri
+
+Yerel veritabanı `data/avlu.sqlite`, logolar `data/uploads/` altındadır (`AVLU_DB_PATH`, `AVLU_UPLOADS_PATH` ile değiştirilir). `data/` git'e girmez. 2026-10-28 öncesi `.wrangler/state/...` veritabanının birebir kopyası `data/yedek/avlu-2026-10-28-oncesi.sqlite` dosyasındadır. Kayıtları incelemek için `/yonetim` (kafeler) veya bir SQLite görüntüleyici (ör. DB Browser for SQLite) kullanılır.
+
 ## Kritik kurallar
 
 - `memberships.scope='*'` işletme sahibinin tüm şubelerini kapsar; diğer değerler şube kimliğidir.

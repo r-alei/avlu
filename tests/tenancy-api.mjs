@@ -11,8 +11,9 @@ async function create(name,count=3){const result=await expected('/api/platform/o
 async function invite(org,role,branch,email='seedy@sites.test'){return expected('/api/invitations',{method:'POST',body:{organizationId:org,role,branchId:branch,email}},201);}
 async function accept(token,status=200){return expected('/api/invitations',{method:'PATCH',body:{token}},status);}
 try{
- await expected('/api/platform/organizations',{admin:false},401);
- await expected('/api/platform/organizations',{admin:false,headers:{'oai-authenticated-user-id':'local_seedy','oai-authenticated-user-email':'seedy@sites.test',Cookie:'__sites_local_auth=1'}},401);
+ // The platform panel hides itself: anonymous callers see 404, not 401.
+ await expected('/api/platform/organizations',{admin:false},404);
+ assert.equal((await fetch(base+'/yonetim')).status,404);
  const a=await create('Alpha',3),b=await create('Beta',5),c=await create('Gamma',200);
  await expected('/api/admin/feedback?branchId='+c.branchId,{},403); // even a platform administrator has no implicit message membership
  await expected('/api/admin/qr?branchId='+a.branchId,{},403);
@@ -59,7 +60,8 @@ try{
  sql("DELETE FROM platform_admins WHERE user_id="+quote(userId));
  // ADMIN_EMAIL bootstrap only runs if table is empty; reserve a different platform account.
  sql("INSERT INTO platform_admins (user_id,created_at) VALUES ('test-platform-holder',1)");
- await expected('/api/platform/organizations',{},403);
+ await expected('/api/platform/organizations',{},404);
+ assert.equal((await fetch(base+'/yonetim',{headers:{Cookie:cookie}})).status,404);
  const deniedLogo=await fetch(base+'/api/logo/'+b.organizationId,{method:'POST',headers:{Cookie:cookie,Origin:base,'Content-Type':'image/png'},body:png});assert.equal(deniedLogo.status,403);
  await expected('/api/platform/branches',{method:'POST',body:{organizationId:b.organizationId,name:'Yetkisiz',slug:'yetkisiz',tableCount:2}},403);
  const ownBranch=await expected('/api/platform/branches',{method:'POST',body:{organizationId:a.organizationId,name:'Sahibin şubesi',slug:'sahip-subesi',tableCount:1}},201);assert.equal((await expected('/api/admin/qr?branchId='+ownBranch.id)).items.length,1);

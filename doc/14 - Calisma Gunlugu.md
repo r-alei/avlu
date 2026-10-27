@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-10-27
+updated: 2026-10-28
 tags: [avlu, gunluk]
 ---
 # Çalışma günlüğü
@@ -85,3 +85,12 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - **Dilim 6:** Kullanıcının “ChatGPT hesabıyla giriş yapılmasın, kendimize ait bir kullanıcı auth kalitemiz olsun” kararıyla ana uygulamanın varsayılan kimlik modu `session` (kendi e-posta/parola oturumumuz) yapıldı; yerel `.wrangler/state` D1 veritabanına `0002_omniscient_blue_marvel.sql` uygulandı ve `npm run test:api` (`api-flow.mjs`, `tenancy-api.mjs`) sahte ChatGPT çerezi yerine gerçek Better Auth oturumlarıyla (`tests/local-auth-cookie.mjs`) doğrulandı.
 - **Dilim 7 (`639c9c4`):** Uygulama deneysel `vinext` katmanından standart **Next.js 16** (`next dev`/`next build`/`next start`) ve yerleşik `node:sqlite` + yerel dosya depolama adaptörüne (`app/lib/runtime.ts`) geçirildi. Tahmin edilebilir `/k/{isletme}/{sube}` rotası (`404`) ve QR'sız bildirim gönderimi kapatılıp tüm bildirimlerde 32-haneli benzersiz `qrCode` (`/q/{kod}`) zorunlu kılındı. `/` ana sayfası (`?qr=` parametresi yoksa) Avlu ürün tanıtımı ve işletme giriş vitrinine (`app/ui/landing.tsx`) dönüştürüldü. `npm run check`, `npm run test:api` ve `npm run test:auth-ui` standart Next.js 16 sunucusu üzerinde geçti.
 - **Dilim 8 (Temizlik):** Next.js 16 geçişi sonrasında boşa çıkan bütün eski Sites/`vinext`/Worker/deney ve başlangıç şablonu dosyaları (`vite.config.ts`, `worker/`, `cloudflare-env.d.ts`, `.openai/`, `.sites-runtime/`, `.vinext/`, `dist/`, `spikes/`, `scripts/`, `lib/`, `components/`, `hooks/`, `vendor/`, `components.json`, `examples/`, `db/index.ts`, `app/chatgpt-auth.ts`, `app/lib/sites-user.ts`, `app/env.d.ts`, `app/k/`, `tests/auth.test.mjs`, `PROJECT-PLAN.md`, `outputs/*.tar.gz`) silindi ve `npm run check` ile doğrulandı.
+
+## 2026-10-28 — Kalıntı temizliği, veri yeri, gizli platform paneli
+
+- Veritabanı `.wrangler/state/v3/d1/miniflare-…/….sqlite` yolundan SQLite backup API ile `data/avlu.sqlite` içine kopyalandı; tablo satır sayıları birebir eşleşti. Logolar `data/uploads/` altına kopyalandı. Önceki halin kopyası `data/yedek/avlu-2026-10-28-oncesi.sqlite`. Yeni veritabanından miniflare `_cf_METADATA` ve eski `spike_mail` tabloları düşürüldü; `.wrangler/` silindi. `.dev.vars` → `.env.local`.
+- `app/lib/runtime.ts`: `@cloudflare/workers-types` yerine yerel `Database`/`Statement`/`FileStore` tipleri (Better Auth'un SQLite dialect'inin beklediği `prepare`/`batch`/`exec` şekli korundu). Turbopack'in bütün projeyi izleme (trace) uyarıları `turbopackIgnore` ile giderildi.
+- Kullanılmayan 30 paket (`vinext`, `wrangler`, `vite`, `@cloudflare/*`, `@vitejs/*`, shadcn şablon paketleri vb.) kaldırıldı. `oai-authenticated-user-*` başlık temizliği ve ChatGPT dönüş yolu kalıntıları kaldırıldı. Yerel e-posta kutusu `local_mail` olarak yeniden adlandırıldı.
+- `/yonetim` ve `GET/POST /api/platform/organizations` artık oturumsuz ve yönetici olmayan herkese 404 döner; tanıtım sayfasından "Hesap oluştur" ve "Platform yönetimi" bağlantıları kaldırıldı, sayfa sadeleştirildi.
+- Doğrulama: `npm run check` (16 birim testi, lint yalnızca önceden var olan 9 uyarı, build uyarısız), `npm run test:api` (yeni 404 kontrolleri dahil), `npm run test:auth-ui` geçti. Tarayıcıda `/` mobil/masaüstü görüntülendi, bağlantılar yalnızca `/` ve `/giris`; `/yonetim` oturumsuz 404.
+- Gözlem: veritabanında 8 `platform_admins` kaydı var, bunlardan yalnızca 1'i gerçek bir hesaba bağlı; diğerleri silinmiş test kullanıcılarından kalan sahipsiz kayıtlar. Testler yerel geliştirme veritabanına yazıyor.

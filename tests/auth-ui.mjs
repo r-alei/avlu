@@ -6,7 +6,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {chromium} from 'playwright';
 
 const base=process.env.TEST_ORIGIN||'http://127.0.0.1:5173';
-const dbPath=process.env.AVLU_DB_PATH||'.wrangler/state/v3/d1/miniflare-D1DatabaseObject/faaf2b0445ab934c3aac48ddf0cdfade8f9bac050be98993748742cdd2cb05fb.sqlite';
+const dbPath=process.env.AVLU_DB_PATH||'data/avlu.sqlite';
 const suffix=randomBytes(6).toString('hex');
 const email='ui-'+suffix+'@example.test';
 let password=randomBytes(24).toString('hex');
@@ -77,7 +77,7 @@ try{
  await page.getByRole('link',{name:'E-postanı doğrula',exact:true}).click();
  await page.getByRole('button',{name:'Bağlantıyı yeniden gönder',exact:true}).click();
  await page.getByRole('status').filter({hasText:'E-postanı kontrol et.'}).waitFor();
- const mail=sql('SELECT url FROM spike_mail WHERE email='+quote(email));
+ const mail=sql('SELECT url FROM local_mail WHERE email='+quote(email));
  assert.equal(mail.length,1);
  verificationURL=mail[0].url;
  assert.equal(new URL(verificationURL).origin,base);
@@ -118,7 +118,7 @@ try{
  await page.getByLabel('E-posta',{exact:true}).fill(email);
  await page.getByRole('button',{name:'Sıfırlama bağlantısı gönder',exact:true}).click();
  await page.getByRole('status').filter({hasText:'Sıfırlama bağlantısı için e-postanı kontrol et.'}).waitFor();
- const resetMail=sql('SELECT url FROM spike_mail WHERE email='+quote(email));
+ const resetMail=sql('SELECT url FROM local_mail WHERE email='+quote(email));
  assert.equal(resetMail.length,1);
  resetURL=resetMail[0].url;
  assert.equal(new URL(resetURL).origin,base);
@@ -156,7 +156,7 @@ try{
  assert.equal(missingQrResponse.status,404,'Feedback without a valid 32-hex qrCode must be rejected with 404');
  await page.goto(base+'/q/'+qrCode);
  await page.getByRole('heading',{name:'Sizi dinliyoruz.',exact:true}).waitFor();
- const customerAccessLinks=await page.locator('a[href]').evaluateAll(links=>links.map(link=>new URL(link.href).pathname).filter(path=>/^\/(?:giris|kayit|eposta-dogrulama|parola-sifirla|cikis|davet|signin-with-chatgpt|signout-with-chatgpt|callback|isletme|yonetim|platform)(?:\/|$)/.test(path)));
+ const customerAccessLinks=await page.locator('a[href]').evaluateAll(links=>links.map(link=>new URL(link.href).pathname).filter(path=>/^\/(?:giris|kayit|eposta-dogrulama|parola-sifirla|cikis|davet|isletme|yonetim|platform)(?:\/|$)/.test(path)));
  assert.deepEqual(customerAccessLinks,[],'Customer screen must not link to auth, business or platform routes');
  const conflictToken=randomBytes(32).toString('hex');
  const raceToken=randomBytes(32).toString('hex');
@@ -198,6 +198,6 @@ try{
  console.error('At URL:', redact(page?.url?.()||'unknown'), 'Alerts:', alerts, redact(error instanceof Error?error.message:error));
  process.exitCode=1;
 } finally {
- try{sql(`DELETE FROM feedback_events WHERE feedback_id IN (SELECT id FROM feedback WHERE cafe_id=${quote(branch)}); DELETE FROM feedback WHERE cafe_id=${quote(branch)}; DELETE FROM qr_links WHERE cafe_id=${quote(branch)}; DELETE FROM invitations WHERE organization_id=${quote(organization)}; DELETE FROM memberships WHERE organization_id=${quote(organization)}; DELETE FROM branding WHERE organization_id=${quote(organization)}; DELETE FROM branches WHERE id=${quote(branch)}; DELETE FROM organizations WHERE id=${quote(organization)}; DELETE FROM auth_users WHERE email=${quote(email)}; DELETE FROM spike_mail WHERE email=${quote(email)};`);}catch{}
+ try{sql(`DELETE FROM feedback_events WHERE feedback_id IN (SELECT id FROM feedback WHERE cafe_id=${quote(branch)}); DELETE FROM feedback WHERE cafe_id=${quote(branch)}; DELETE FROM qr_links WHERE cafe_id=${quote(branch)}; DELETE FROM invitations WHERE organization_id=${quote(organization)}; DELETE FROM memberships WHERE organization_id=${quote(organization)}; DELETE FROM branding WHERE organization_id=${quote(organization)}; DELETE FROM branches WHERE id=${quote(branch)}; DELETE FROM organizations WHERE id=${quote(organization)}; DELETE FROM auth_users WHERE email=${quote(email)}; DELETE FROM local_mail WHERE email=${quote(email)};`);}catch{}
  await browser?.close();
 }

@@ -3,17 +3,42 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-const DEFAULT_DB_PATH =
-  ".wrangler/state/v3/d1/miniflare-D1DatabaseObject/faaf2b0445ab934c3aac48ddf0cdfade8f9bac050be98993748742cdd2cb05fb.sqlite";
+const DEFAULT_DB_PATH = "data/avlu.sqlite";
+const DEFAULT_UPLOADS_PATH = "data/uploads";
 
-let devVarsLoaded = false;
+// Better Auth recognises this prepare/batch/exec shape and drives it through its
+// SQLite dialect; application code uses the same small surface.
+export type SqlParam = null | number | bigint | string | Uint8Array;
+export type QueryMeta = { changes: number; last_row_id: number };
+export type QueryResult<T = Record<string, unknown>> = { results: T[]; success: true; meta: QueryMeta };
+export interface Statement {
+  bind(...values: unknown[]): Statement;
+  all<T = Record<string, unknown>>(): Promise<QueryResult<T>>;
+  run(): Promise<QueryResult<never>>;
+  first<T = Record<string, unknown>>(column?: string): Promise<T | null>;
+  raw<T = unknown[]>(): Promise<T[]>;
+}
+export interface Database {
+  prepare(sql: string): Statement;
+  batch<T = Record<string, unknown>>(statements: Statement[]): Promise<QueryResult<T>[]>;
+  exec(sql: string): Promise<void>;
+}
+export type StoredFile = { body: Uint8Array<ArrayBuffer>; contentType: string; etag: string };
+export interface FileStore {
+  put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  get(key: string): Promise<StoredFile | null>;
+  delete(key: string): Promise<void>;
+}
 
-function loadDevVarsOnce(): void {
-  if (devVarsLoaded) return;
-  devVarsLoaded = true;
-  const devVarsPath = path.resolve(process.cwd(), ".dev.vars");
-  if (!existsSync(devVarsPath)) return;
-  const content = readFileSync(devVarsPath, "utf8");
+let envLoaded = false;
+
+// Next.js loads .env.local itself; plain Node test scripts import this module directly.
+function loadEnvOnce(): void {
+  if (envLoaded) return;
+  envLoaded = true;
+  const envPath = path.resolve(process.cwd(), ".env.local");
+  if (!existsSync(envPath)) return;
+  const content = readFileSync(envPath, "utf8");
   for (const rawLine of content.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line || line.startsWith("#")) continue;
@@ -34,11 +59,9 @@ function loadDevVarsOnce(): void {
 }
 
 export function sqliteDatabasePath(): string {
-  loadDevVarsOnce();
+  loadEnvOnce();
   return process.env.AVLU_DB_PATH || DEFAULT_DB_PATH;
 }
-
-type SqlParam = null | number | bigint | string | Uint8Array;
 
 function normalizeParam(p: unknown): SqlParam {
   if (p === undefined || p === null) return null;
@@ -47,64 +70,39 @@ function normalizeParam(p: unknown): SqlParam {
   return p as SqlParam;
 }
 
-interface InternalStatement extends D1PreparedStatement {
-  _execAll<T = Record<string, unknown>>(): D1Result<T>;
+interface InternalStatement extends Statement {
+  _execAll<T>(): QueryResult<T>;
 }
 
 function createStatement(sqlite: DatabaseSync, sql: string, params: SqlParam[] = []): InternalStatement {
-  function execAll<T = Record<string, unknown>>(): D1Result<T> {
-    const s = sqlite.prepare(sql);
-    const rawRows = s.all(...params) as Array<Record<string, unknown>>;
-    const rows = rawRows.map(r => ({ ...r })) as T[];
+  function execAll<T>(): QueryResult<T> {
+    const rows = (sqlite.prepare(sql).all(...params) as Array<Record<string, unknown>>).map(r => ({ ...r })) as T[];
     const m = sqlite
       .prepare("SELECT changes() AS changes, last_insert_rowid() AS last_row_id")
       .get() as { changes: number | bigint; last_row_id: number | bigint };
-    const changes = Number(m.changes);
-    const lastRowId = Number(m.last_row_id);
-    return {
-      results: rows,
-      success: true,
-      meta: {
-        changes,
-        last_row_id: lastRowId,
-        duration: 0,
-        size_after: 0,
-        rows_read: rows.length,
-        rows_written: changes,
-        changed_db: changes > 0,
-      },
-    };
+    return { results: rows, success: true, meta: { changes: Number(m.changes), last_row_id: Number(m.last_row_id) } };
   }
 
-  const stmt: InternalStatement = {
+  return {
     _execAll: execAll,
     bind(...values: unknown[]) {
       return createStatement(sqlite, sql, values.map(normalizeParam));
     },
-    async all<T = Record<string, unknown>>() {
+    async all<T>() {
       return execAll<T>();
     },
-    async run<T = Record<string, unknown>>() {
-      const { meta } = execAll<T>();
-      return {
-        results: [] as T[],
-        success: true,
-        meta,
-      };
+    async run() {
+      return { ...execAll<never>(), results: [] };
     },
-    async first<T = unknown>(colName?: string): Promise<T | null> {
-      const { results } = execAll<Record<string, unknown>>();
-      const row = results[0];
+    async first<T>(column?: string): Promise<T | null> {
+      const row = execAll<Record<string, unknown>>().results[0];
       if (!row) return null;
-      return (colName ? row[colName] : row) as T;
+      return (column ? row[column] : row) as T;
     },
-    async raw<T = unknown[]>(): Promise<T[]> {
-      const { results } = execAll<Record<string, unknown>>();
-      return results.map(r => Object.values(r)) as T[];
+    async raw<T>(): Promise<T[]> {
+      return execAll<Record<string, unknown>>().results.map(r => Object.values(r)) as T[];
     },
-  } as unknown as InternalStatement;
-
-  return stmt;
+  };
 }
 
 function ensureSchema(sqlite: DatabaseSync): void {
@@ -121,7 +119,7 @@ function ensureSchema(sqlite: DatabaseSync): void {
   ];
   for (const [table, file] of migrations) {
     if (existing.has(table)) continue;
-    const sqlPath = path.resolve(process.cwd(), file);
+    const sqlPath = path.resolve(/*turbopackIgnore: true*/ process.cwd(), file);
     if (!existsSync(sqlPath)) continue;
     const sql = readFileSync(sqlPath, "utf8");
     for (const statement of sql.split(";").filter(s => s.trim())) {
@@ -130,23 +128,15 @@ function ensureSchema(sqlite: DatabaseSync): void {
   }
 }
 
-export function createD1Database(sqlite: DatabaseSync): D1Database {
+export function createDatabase(sqlite: DatabaseSync): Database {
   return {
-    prepare(sql: string): D1PreparedStatement {
+    prepare(sql: string): Statement {
       return createStatement(sqlite, sql);
     },
-    async batch<T = unknown>(statements: D1PreparedStatement[]): Promise<D1Result<T>[]> {
+    async batch<T>(statements: Statement[]): Promise<QueryResult<T>[]> {
       sqlite.exec("BEGIN IMMEDIATE");
       try {
-        const results: D1Result<T>[] = [];
-        for (const stmt of statements) {
-          const internal = stmt as Partial<InternalStatement>;
-          if (typeof internal._execAll === "function") {
-            results.push(internal._execAll<T>());
-          } else {
-            results.push(await stmt.all<T>());
-          }
-        }
+        const results = statements.map(stmt => (stmt as InternalStatement)._execAll<T>());
         sqlite.exec("COMMIT");
         return results;
       } catch (error) {
@@ -156,131 +146,74 @@ export function createD1Database(sqlite: DatabaseSync): D1Database {
         throw error;
       }
     },
-    async exec(sql: string): Promise<D1ExecResult> {
+    async exec(sql: string): Promise<void> {
       sqlite.exec(sql);
-      return { count: 1, duration: 0 };
     },
-    async dump(): Promise<ArrayBuffer> {
-      return new ArrayBuffer(0);
-    },
-    withSession(): D1DatabaseSession {
-      throw new Error("D1DatabaseSession not implemented");
-    },
-  } as D1Database;
+  };
 }
 
-async function toBytes(value: unknown): Promise<Uint8Array> {
-  if (value instanceof Uint8Array) return value;
-  if (value instanceof ArrayBuffer) return new Uint8Array(value);
-  if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-  if (typeof value === "string") return new TextEncoder().encode(value);
-  if (value && typeof (value as ReadableStream<Uint8Array>).getReader === "function") {
-    const reader = (value as ReadableStream<Uint8Array>).getReader();
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    for (;;) {
-      const { done, value: chunk } = await reader.read();
-      if (done) break;
-      chunks.push(chunk);
-      total += chunk.byteLength;
-    }
-    const out = new Uint8Array(total);
-    let offset = 0;
-    for (const chunk of chunks) {
-      out.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-    return out;
-  }
-  return new Uint8Array(0);
-}
-
-function createLocalR2Bucket(): R2Bucket {
-  const rootDir = path.resolve(process.cwd(), ".wrangler/state/r2-local");
+// Runtime data lives outside the build; tracing it would copy the database into the server bundle.
+function createFileStore(): FileStore {
+  const rootDir = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.AVLU_UPLOADS_PATH || DEFAULT_UPLOADS_PATH);
 
   function resolveKey(key: string): { filePath: string; metaPath: string } {
-    const filePath = path.resolve(rootDir, key);
+    const filePath = path.resolve(/*turbopackIgnore: true*/ rootDir, key);
     if (!filePath.startsWith(rootDir + path.sep)) {
-      throw new Error("Invalid R2 key");
+      throw new Error("Invalid file key");
     }
     return { filePath, metaPath: `${filePath}.meta.json` };
   }
 
+  const etagOf = (bytes: Uint8Array) => `"${createHash("sha256").update(bytes).digest("hex").slice(0, 32)}"`;
+
   return {
-    async put(key: string, value: unknown, options?: R2PutOptions): Promise<R2Object> {
+    async put(key, bytes, contentType) {
       const { filePath, metaPath } = resolveKey(key);
       mkdirSync(path.dirname(filePath), { recursive: true });
-      const bytes = await toBytes(value);
-      const etag = `"${createHash("sha256").update(bytes).digest("hex").slice(0, 32)}"`;
-      const httpMeta = options?.httpMetadata as { contentType?: string } | undefined;
-      const contentType = httpMeta?.contentType || "application/octet-stream";
       writeFileSync(filePath, bytes);
-      writeFileSync(metaPath, JSON.stringify({ contentType, etag }));
-      return { key, etag, httpEtag: etag, size: bytes.byteLength } as unknown as R2Object;
+      writeFileSync(metaPath, JSON.stringify({ contentType, etag: etagOf(bytes) }));
     },
-    async get(key: string): Promise<R2ObjectBody | null> {
+    async get(key) {
       const { filePath, metaPath } = resolveKey(key);
       if (!existsSync(filePath)) return null;
-      const buf = readFileSync(filePath);
-      const bytes = new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
-      let meta = {
-        contentType: "application/octet-stream",
-        etag: `"${createHash("sha256").update(bytes).digest("hex").slice(0, 32)}"`,
-      };
-      if (existsSync(metaPath)) {
+      const body = new Uint8Array(readFileSync(filePath));
+      let meta = { contentType: "application/octet-stream", etag: etagOf(body) };
+      if (existsSync(/*turbopackIgnore: true*/ metaPath)) {
         try {
-          meta = { ...meta, ...JSON.parse(readFileSync(metaPath, "utf8")) };
+          meta = { ...meta, ...JSON.parse(readFileSync(/*turbopackIgnore: true*/ metaPath, "utf8")) };
         } catch {}
       }
-      return {
-        body: bytes as unknown as ReadableStream,
-        httpEtag: meta.etag,
-        etag: meta.etag,
-        size: bytes.byteLength,
-        httpMetadata: { contentType: meta.contentType },
-      } as unknown as R2ObjectBody;
+      return { body, ...meta };
     },
-    async delete(keys: string | string[]): Promise<void> {
-      const list = Array.isArray(keys) ? keys : [keys];
-      for (const key of list) {
-        const { filePath, metaPath } = resolveKey(key);
-        rmSync(filePath, { force: true });
-        rmSync(metaPath, { force: true });
-      }
+    async delete(key) {
+      const { filePath, metaPath } = resolveKey(key);
+      rmSync(filePath, { force: true });
+      rmSync(metaPath, { force: true });
     },
-  } as unknown as R2Bucket;
+  };
 }
 
 const globalState = globalThis as unknown as {
-  __avluRuntimeCache?: {
-    dbPath: string;
-    sqlite: DatabaseSync;
-    db: D1Database;
-    bucket: R2Bucket;
-  };
+  __avluRuntimeCache?: { dbPath: string; db: Database; files: FileStore };
 };
 
-function getOrCreateRuntime(): { db: D1Database; bucket: R2Bucket } {
+function getOrCreateRuntime(): { db: Database; files: FileStore } {
   const dbPath = sqliteDatabasePath();
   const cached = globalState.__avluRuntimeCache;
-  if (cached && cached.dbPath === dbPath) {
-    return { db: cached.db, bucket: cached.bucket };
-  }
-  if (dbPath !== ":memory:") {
-    mkdirSync(path.dirname(path.resolve(process.cwd(), dbPath)), { recursive: true });
-  }
-  const sqlite = new DatabaseSync(dbPath === ":memory:" ? ":memory:" : path.resolve(process.cwd(), dbPath));
+  if (cached && cached.dbPath === dbPath) return cached;
+  const resolved = dbPath === ":memory:" ? ":memory:" : path.resolve(/*turbopackIgnore: true*/ process.cwd(), dbPath);
+  if (resolved !== ":memory:") mkdirSync(path.dirname(resolved), { recursive: true });
+  const sqlite = new DatabaseSync(resolved);
   sqlite.exec("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
   ensureSchema(sqlite);
-  const db = createD1Database(sqlite);
-  const bucket = createLocalR2Bucket();
-  globalState.__avluRuntimeCache = { dbPath, sqlite, db, bucket };
-  return { db, bucket };
+  const runtime = { dbPath, db: createDatabase(sqlite), files: createFileStore() };
+  globalState.__avluRuntimeCache = runtime;
+  return runtime;
 }
 
 export type AvluRuntimeEnv = {
-  DB: D1Database;
-  BUCKET: R2Bucket;
+  DB: Database;
+  FILES: FileStore;
   ADMIN_EMAIL?: string;
   RATE_LIMIT_SALT?: string;
   AUTH_SECRET?: string;
@@ -288,11 +221,11 @@ export type AvluRuntimeEnv = {
 };
 
 export function runtimeEnv(): AvluRuntimeEnv {
-  loadDevVarsOnce();
-  const { db, bucket } = getOrCreateRuntime();
+  loadEnvOnce();
+  const { db, files } = getOrCreateRuntime();
   return {
     DB: db,
-    BUCKET: bucket,
+    FILES: files,
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
     RATE_LIMIT_SALT: process.env.RATE_LIMIT_SALT,
     AUTH_SECRET: process.env.AUTH_SECRET,

@@ -17,10 +17,10 @@ flowchart LR
   M[Müşteri /q/kod] --> C[Müşteri Bildirim Ekranı]
   C --> API[Next.js API Routes]
   I[İşletme Paneli /isletme] --> AUTH[Better Auth Oturum ve Üyelik]
-  P[Platform Paneli /yonetim] --> AUTH
+  P[Gizli Platform Paneli /yonetim] --> AUTH
   AUTH --> API
-  API --> DB[(SQLite / D1)]
-  API --> BUCKET[(Logo Depolama)]
+  API --> DB[(SQLite data/avlu.sqlite)]
+  API --> FILES[(Logolar data/uploads)]
   T[Takip /takip#anahtar] --> API
 ```
 

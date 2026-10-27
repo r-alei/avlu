@@ -1,6 +1,7 @@
+import type { Database } from "./runtime.ts";
 // Data-only, idempotent backfill. All tables are provisioned by schema migrations.
 // Kept separate from migration SQL so existing feedback, QR codes and tokens never change.
-export async function backfillLegacy(database:D1Database){
+export async function backfillLegacy(database:Database){
  const done=await database.prepare("SELECT id FROM data_migrations WHERE id='legacy-avlu-v1'").first();if(done)return;
  const now=Date.now();
  await database.batch([

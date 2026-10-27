@@ -10,7 +10,7 @@ tags: [avlu, devir]
 
 Aşağıdaki bölümü yeni sohbete yapıştırabilirsin. Dosya yolları bu bilgisayara aittir.
 
-**Güncel durum:** 2026-10-28 itibarıyla uygulama standart Next.js 16 + `node:sqlite` (`app/lib/runtime.ts`) mimarisine taşındı, kendi e-posta/parola oturum sistemimiz varsayılan yapıldı, tahmin edilebilir `/k/...` rotası kapatılıp 32 haneli `/q/{kod}` QR zorunluluğu getirildi, `/` ana sayfası Avlu ürün tanıtım vitrini yapıldı ve boşa çıkan ~12.000 satır eski `vinext`/Sites/spike/şablon dosyası temizlendi (`d88cd7c`). Push/yayın yapılmadı.
+**Güncel durum:** 2026-10-28 itibarıyla uygulama standart Next.js 16 + `node:sqlite` (`app/lib/runtime.ts`) mimarisindedir. Veri `data/avlu.sqlite` ve `data/uploads/` altında; yerel ortam dosyası `.env.local`. `/` sade tanıtım sayfasıdır (yalnızca "İşletme girişi" bağlantısı); `/yonetim` hiçbir yerden bağlantı verilmeyen, platform yöneticisi dışındaki herkese 404 dönen gizli paneldir. Push/yayın yapılmadı.
 
 ---
 
@@ -72,6 +72,7 @@ Sade ve az metinli arayüz. Müşteri ekranında işletme girişi yok. Koyu mür
 | 13 | Parola sıfırlama (`/parola-sifirla`, oturum düşürmeli), yetkisi kaldırılan üyenin yetkisiz kalan açık davetlerinin atomik iptali ve e-posta gönderimi yapılandırılmadığında 503 fail-closed koruması. | `5c8a74e`, `fd36930` |
 | 14 | Kendi e-posta/parola oturum sistemimizin varsayılan yapılması, standart Next.js 16 (`app/lib/runtime.ts`) geçişi, `/k/{isletme}/{sube}` kapatılıp 32-haneli `/q/{kod}` zorunluluğu ve `/` Avlu ürün tanıtım vitrini. | `2f2c522`, `639c9c4` |
 | 15 | Boşa çıkan eski `vinext`, Worker, Sites/ChatGPT, spike ve başlangıç şablonu dosyalarının (~12.000 satır) temizlenmesi. | `d88cd7c` |
+| 16 | Veri `.wrangler` yerine `data/` altına taşındı; Cloudflare tipleri yerel `Database`/`FileStore` tipleriyle değiştirildi; kullanılmayan 30 paket, Sites başlık temizliği ve ChatGPT yol kalıntıları kaldırıldı; `/yonetim` ve `/api/platform/organizations` yetkisize 404; sade tanıtım sayfası. | bu tur |
 
 Ayrıntılı aşamalar ve hata/çözüm kayıtları: [[14 - Calisma Gunlugu]].
 

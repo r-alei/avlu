@@ -1,7 +1,7 @@
-import { runtimeEnv } from "./runtime";
+import { runtimeEnv,type Database } from "./runtime";
 import { AppError } from "./domain";
 
-export function db():D1Database {const env=runtimeEnv();if(!env.DB)throw new AppError("Veritabanına şu anda ulaşılamıyor. Lütfen tekrar deneyin.",503);return env.DB;}
+export function db():Database {const env=runtimeEnv();if(!env.DB)throw new AppError("Veritabanına şu anda ulaşılamıyor. Lütfen tekrar deneyin.",503);return env.DB;}
 export async function sha256(value:string){const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");}
 export function randomToken(bytes=16){return Array.from(crypto.getRandomValues(new Uint8Array(bytes)),b=>b.toString(16).padStart(2,"0")).join("");}
 export function json(data:unknown,status=200){return Response.json(data,{status,headers:{"Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}});}

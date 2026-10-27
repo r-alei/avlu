@@ -19,7 +19,7 @@ Bu harita mevcut prototipin ekranlarını gösterir. Sekme/form olan parçalar a
 | [[S03 - Isletme Bildirimleri]] | `/isletme?sube={id}` | Yetkili ekip | Kodda mevcut |
 | [[S04 - Masa QR Kodlari]] | İşletme panelinin QR sekmesi | Sahip / yönetici | Kodda mevcut |
 | [[S05 - Ekip ve Ayarlar]] | İşletme panelinin ekip/ayar sekmesi | Sahip / yönetici | Kodda mevcut |
-| [[S06 - Platform Yonetimi]] | `/yonetim` | Platform yöneticisi | Kodda mevcut |
+| [[S06 - Platform Yonetimi]] | `/yonetim` (bağlantı verilmez; yönetici dışındaki herkese 404) | Platform yöneticisi | Kodda mevcut |
 | [[S07 - Yeni Kafe Kurulumu]] | Platform panelinin yeni kafe formu | Platform yöneticisi | Kodda mevcut |
 | [[S08 - Davet Kabul]] | `/davet#anahtar` | Davet edilen hesap | Kodda mevcut |
 | [[S09 - Giris ve Erisim]] | Korumalı sayfalardaki giriş/erişim ekranları | İşletme / platform | Mevcut sağlayıcıya bağlı |

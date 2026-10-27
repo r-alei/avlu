@@ -2,9 +2,10 @@ import { betterAuth } from "better-auth";
 import type { AuthenticatedUser } from "./auth-user.ts";
 import { AppError } from "./domain.ts";
 import { applicationUser, type ProviderSession } from "./session-user.ts";
+import type { Database } from "./runtime.ts";
 
 export type SessionRuntimeEnv = {
-  DB?: D1Database;
+  DB?: Database;
   AUTH_SECRET?: string;
   AUTH_ORIGIN?: string;
 };
@@ -15,7 +16,7 @@ export type VerificationEmailPayload = {
 };
 
 export type SessionAuthConfig = {
-  database: D1Database;
+  database: Database;
   secret: string;
   baseURL: string;
   cookiePrefix?: string;
@@ -34,7 +35,7 @@ export interface SessionAuthInstance {
 export function resolveSessionAuthConfig(
   runtimeEnv: SessionRuntimeEnv,
   requestOrigin?: string,
-): { database: D1Database; secret: string; baseURL: string } {
+): { database: Database; secret: string; baseURL: string } {
   if (!runtimeEnv.DB) throw new AppError("Veritabanına şu anda ulaşılamıyor. Lütfen tekrar deneyin.", 503);
   const secret = runtimeEnv.AUTH_SECRET?.trim() ?? "";
   if (secret.length < 32) throw new AppError("Oturum yapılandırması eksik.", 503);
@@ -131,9 +132,9 @@ function getRuntimeSessionAuth(runtimeEnv: SessionRuntimeEnv, requestOrigin?: st
   const isLocalLoopback = !runtimeEnv.AUTH_ORIGIN?.trim() && ["127.0.0.1", "localhost"].includes(new URL(config.baseURL).hostname);
   const localMailSink = isLocalLoopback
     ? async ({ user, url }: VerificationEmailPayload) => {
-        await config.database.prepare("CREATE TABLE IF NOT EXISTS spike_mail (email TEXT PRIMARY KEY NOT NULL,url TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
+        await config.database.prepare("CREATE TABLE IF NOT EXISTS local_mail (email TEXT PRIMARY KEY NOT NULL,url TEXT NOT NULL,created_at INTEGER NOT NULL)").run();
         await config.database
-          .prepare("INSERT INTO spike_mail (email,url,created_at) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET url=excluded.url,created_at=excluded.created_at")
+          .prepare("INSERT INTO local_mail (email,url,created_at) VALUES (?,?,?) ON CONFLICT(email) DO UPDATE SET url=excluded.url,created_at=excluded.created_at")
           .bind(user.email, url, Date.now())
           .run();
       }

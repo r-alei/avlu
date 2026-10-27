@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   globalIgnores([
     ".next/**",
-    ".wrangler/**",
+    "data/**",
     "outputs/**",
   ]),
 ]);
