@@ -21,6 +21,29 @@ export function validateSubmission(input: Record<string, unknown>) {
   return { message, category: input.category as string, token: input.token, shareTable: input.shareTable, qrCode: typeof input.qrCode === "string" ? input.qrCode : null };
 }
 
+export type StoredSubmission = { cafe_id: string; message: string; category: string; table_number: number | null };
+
+export function assertMatchingSubmission(previous: StoredSubmission | null, expected: StoredSubmission) {
+  if (!previous || previous.cafe_id !== expected.cafe_id || previous.message !== expected.message || previous.category !== expected.category || previous.table_number !== expected.table_number) {
+    throw new AppError("Bu gönderim anahtarı daha önce kullanıldı. Takip bağlantınızı açın veya yeni bildirim başlatın.", 409);
+  }
+}
+
+export async function persistSubmission(
+  expected: StoredSubmission,
+  ops: { findExisting: () => Promise<StoredSubmission | null>; checkRateLimit: () => Promise<void>; insertNew: () => Promise<boolean> },
+): Promise<200 | 201> {
+  const previous = await ops.findExisting();
+  if (previous) {
+    assertMatchingSubmission(previous, expected);
+    return 200;
+  }
+  await ops.checkRateLimit();
+  if (await ops.insertNew()) return 201;
+  assertMatchingSubmission(await ops.findExisting(), expected);
+  return 200;
+}
+
 export function validateTransition(current:number, target:unknown, reply:unknown) {
   if (typeof target !== "number" || target !== current+1 || target>2) throw new AppError("Bildirim başka bir ekranda güncellenmiş olabilir. Listeyi yenileyin.",409);
   if(typeof reply !== "string" || reply.trim().length>300 || !reply.trim()) throw new AppError("Müşteriye 1–300 karakterlik bir durum mesajı yazın.");

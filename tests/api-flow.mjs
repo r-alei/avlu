@@ -37,4 +37,10 @@ assert.equal((await call('/api/feedback',{token})).data.item.reply,'Müzik seviy
 const token2=randomBytes(32).toString('hex');
 assert.equal((await call('/api/feedback',{method:'POST',body:{...body,token:token2,message:'[API TEST] Masa paylaşımı.',shareTable:true}})).status,201);
 assert.equal((await call('/api/feedback',{token:token2})).data.item.tableNumber,qr[0].tableNumber);
-console.log('PASS: anonymous isolation, admin access, QR idempotency, submission retry, table opt-in, cross-site rejection, sequential updates and customer tracking.');
+const raceToken=randomBytes(32).toString('hex');
+const raceResults=await Promise.all([
+ call('/api/feedback',{method:'POST',body:{...body,token:raceToken,message:'[API TEST] İlk eşzamanlı mesaj.'}}),
+ call('/api/feedback',{method:'POST',body:{...body,token:raceToken,message:'[API TEST] İkinci farklı mesaj.'}}),
+]);
+assert.deepEqual(raceResults.map(r=>r.status).sort(),[201,409]);
+console.log('PASS: anonymous isolation, admin access, QR idempotency, submission retry, concurrent token conflict, table opt-in, cross-site rejection, sequential updates and customer tracking.');

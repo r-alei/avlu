@@ -119,9 +119,41 @@ try{
  }
  const customerAccessLinks=await page.locator('a[href]').evaluateAll(links=>links.map(link=>new URL(link.href).pathname).filter(path=>/^\/(?:giris|kayit|eposta-dogrulama|cikis|davet|signin-with-chatgpt|signout-with-chatgpt|callback|isletme|yonetim|platform)(?:\/|$)/.test(path)));
  assert.deepEqual(customerAccessLinks,[],'Customer screen must not link to auth, business or platform routes');
+ const conflictToken=randomBytes(32).toString('hex');
+ const raceToken=randomBytes(32).toString('hex');
+ const raceResponses=await Promise.all([
+  fetch(base+'/api/feedback',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify({branchId:branch,shareTable:false,category:'Genel',message:'[UI TEST] Yarış mesajı A',token:raceToken})}),
+  fetch(base+'/api/feedback',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify({branchId:branch,shareTable:false,category:'Genel',message:'[UI TEST] Yarış mesajı B',token:raceToken})}),
+ ]);
+ assert.deepEqual(raceResponses.map(r=>r.status).sort(),[201,409],'Concurrent different payloads with the same token must return 201 and 409');
+ const seedResponse=await fetch(base+'/api/feedback',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify({branchId:branch,shareTable:false,category:'Genel',message:'[UI TEST] Kaydedilen ilk mesaj.',token:conflictToken})});
+ assert.equal(seedResponse.status,201);
+ await page.goto(base+'/k/ui-'+suffix+'/merkez');
+ await page.evaluate(([branchId,savedToken])=>sessionStorage.setItem('avlu.pending.'+branchId,savedToken),[branch,conflictToken]);
+ await page.getByLabel('Mesajınız',{exact:true}).fill('[UI TEST] Değiştirilmiş yeni mesaj.');
+ await page.getByRole('button',{name:/Ekibe ilet/}).click();
+ await page.getByRole('alert').filter({hasText:'Bu gönderim anahtarı daha önce kullanıldı.'}).waitFor();
+ assert.equal(await page.evaluate(branchId=>sessionStorage.getItem('avlu.pending.'+branchId),branch),conflictToken,'409 must not blindly reset pending token');
+ assert.equal(await page.getByRole('link',{name:'Mevcut bildirimi takip et',exact:true}).getAttribute('href'),'/takip#'+conflictToken);
+ await page.getByRole('link',{name:'Mevcut bildirimi takip et',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/takip'&&url.hash==='#'+conflictToken);
+ await page.getByText('[UI TEST] Kaydedilen ilk mesaj.',{exact:true}).waitFor();
+ assert.equal(await page.evaluate(branchId=>sessionStorage.getItem('avlu.pending.'+branchId),branch),null);
+ await page.goto(base+'/k/ui-'+suffix+'/merkez');
+ await page.evaluate(([branchId,savedToken])=>sessionStorage.setItem('avlu.pending.'+branchId,savedToken),[branch,conflictToken]);
+ await page.getByLabel('Mesajınız',{exact:true}).fill('[UI TEST] Değiştirilmiş yeni mesaj.');
+ await page.getByRole('button',{name:/Ekibe ilet/}).click();
+ await page.getByRole('alert').filter({hasText:'Bu gönderim anahtarı daha önce kullanıldı.'}).waitFor();
+ await page.getByRole('button',{name:'Yeni bildirim başlat',exact:true}).click();
+ const rotatedToken=await page.evaluate(branchId=>sessionStorage.getItem('avlu.pending.'+branchId),branch);
+ assert.ok(rotatedToken&&rotatedToken!==conflictToken,'Explicit new submission must rotate pending token');
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem('avlu.last-token')),conflictToken,'Previous token stays in last-token');
+ await page.getByRole('button',{name:/Ekibe ilet/}).click();
+ await page.waitForURL(url=>url.pathname==='/takip'&&url.hash==='#'+rotatedToken);
+ await page.getByRole('heading',{name:'İletildi.',exact:true}).waitFor();
  assert.deepEqual(errors,[],'Uncaught browser JavaScript errors');
- await writeFile(path.join(output,'report.json'),JSON.stringify({passed:true,browser:'Chromium/Edge',scope:['repeated query parameters','mobile form','keyboard order','signup','verification-required','resend','verified login','wrong password','invite continuity','logout','redirect safety','customer access-link absence'],pageErrors:errors,screenshots:['login-mobile.png','invited-cafe-panel.png'],limitations:['verification delivery is private local sink, not real email','no production migration or account transfer']},null,2));
- console.log('PASS: unsafe destination stays on-site; customer screen has no auth/business/platform links; no uncaught browser errors.');
+ await writeFile(path.join(output,'report.json'),JSON.stringify({passed:true,browser:'Chromium/Edge',scope:['repeated query parameters','mobile form','keyboard order','signup','verification-required','resend','verified login','wrong password','invite continuity','logout','redirect safety','customer access-link absence','submission 409 recovery','concurrent token conflict'],pageErrors:errors,screenshots:['login-mobile.png','invited-cafe-panel.png'],limitations:['verification delivery is private local sink, not real email','no production migration or account transfer']},null,2));
+ console.log('PASS: unsafe destination stays on-site; customer 409 recovery and concurrent token race verified; no uncaught browser errors.');
 } catch(error){
  console.error(redact(error instanceof Error?error.message:error));
  process.exitCode=1;
