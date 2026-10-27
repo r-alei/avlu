@@ -15,6 +15,13 @@
       "when": 1793046076323,
       "tag": "0001_windy_wallop",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1793111283996,
+      "tag": "0002_omniscient_blue_marvel",
+      "breakpoints": true
     }
   ]
 }

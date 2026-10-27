@@ -1,9 +1,17 @@
 import handler from "vinext/server/fetch-handler";
+import { sessionAuthEnabled } from "../app/lib/auth-links";
+import { preparedRequest } from "../app/lib/prepared-request";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
-  fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+  async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    let incoming = request;
+    if (sessionAuthEnabled) {
+      const clean = await preparedRequest(request);
+      if (!clean) return new Response(null, { status: 413 });
+      incoming = clean;
+    }
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
@@ -23,7 +31,7 @@ const worker = {
         },
       };
     }
-    return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    return runWithConnectorBinding(binding, () => handler.fetch(incoming, env, ctx));
   },
 };
 

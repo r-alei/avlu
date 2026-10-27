@@ -4,5 +4,7 @@ declare namespace Cloudflare {
     BUCKET?: R2Bucket;
     ADMIN_EMAIL?: string;
     RATE_LIMIT_SALT?: string;
+    AUTH_SECRET?: string;
+    AUTH_ORIGIN?: string;
   }
 }

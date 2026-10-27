@@ -1,6 +1,8 @@
-// The session build flag changes navigation only; it must be paired with the
-// matching server provider. The existing Sites build keeps its current paths.
-export const sessionAuthEnabled = import.meta.env?.AVLU_AUTH_MODE === "session";
+// Both client navigation and server identity selection read the same build/env
+// mode so UI routes and server session checks cannot drift out of sync.
+export const sessionAuthEnabled =
+  import.meta.env?.AVLU_AUTH_MODE === "session" ||
+  (typeof process !== "undefined" && process.env?.AVLU_AUTH_MODE === "session");
 const SIGN_IN_PATH = sessionAuthEnabled ? "/giris" : "/signin-with-chatgpt";
 const SIGN_OUT_PATH = sessionAuthEnabled ? "/cikis" : "/signout-with-chatgpt";
 export const signInLabel = sessionAuthEnabled ? "E-posta ile giriş yap" : "ChatGPT ile giriş yap";

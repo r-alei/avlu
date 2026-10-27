@@ -1,4 +1,11 @@
-// Server-only selection point for the current identity provider. Business code
-// must depend on this facade and AuthenticatedUser, not Sites header details.
-export { getChatGPTUser as getCurrentUser } from "../chatgpt-auth";
+import { env } from "cloudflare:workers";
+import { headers } from "next/headers";
+import { getChatGPTUser } from "../chatgpt-auth";
+import { sessionAuthEnabled } from "./auth-links";
+import { getSessionUser } from "./session-auth";
 export type { AuthenticatedUser } from "./auth-user";
+
+export async function getCurrentUser() {
+  if (sessionAuthEnabled) return getSessionUser(await headers(), env);
+  return getChatGPTUser();
+}
