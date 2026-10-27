@@ -10,7 +10,7 @@ tags: [avlu, devir]
 
 Aşağıdaki bölümü yeni sohbete yapıştırabilirsin. Dosya yolları bu bilgisayara aittir.
 
-**Güncel durum:** 2026-10-27 inceleme bulguları, oturum migration'ı, parola sıfırlama ve yetkisi kaldırılan üyenin açık davetlerinin atomik iptali tamamlandı. Son ürün commit'i `5c8a74e`. Push/yayın yapılmadı. Test sunucuları kapatıldı ve `127.0.0.1:5173`, `5174`, `5175` portlarının kapalı olduğu doğrulandı.
+**Güncel durum:** 2026-10-27 inceleme bulguları, oturum migration'ı, parola sıfırlama, yetkisi kaldırılan üyenin açık davetlerinin atomik iptali ve yapılandırılmamış e-posta gönderiminde 503 fail-closed koruması tamamlandı. Son ürün commit'i `fd36930`. Push/yayın yapılmadı. Test sunucuları kapatıldı ve `127.0.0.1:5173`, `5174`, `5175` portlarının kapalı olduğu doğrulandı.
 
 ---
 
@@ -43,7 +43,7 @@ React + TypeScript + Vinext; Workers, D1/Drizzle, R2 ve Sites/ChatGPT kimliği k
 
 Kodda çalışanlar: anonim mesaj, masa bilgisi tercihi, özel takip, sıralı durum değişikliği, kafe/şube kurulumu, 1–200 masa QR'ı, sahip/yönetici/personel rolleri, yedi günlük tek kullanımlık davet, logo ve tema, sunucuda işletme/şube erişim kontrolü. Eski Avlu / Moda bağlantıları korunuyor.
 
-Son ürün commit'i: `5c8a74e` — parola sıfırlama (`/parola-sifirla`) ve yetkisi kaldırılan üyenin açık davetlerinin atomik iptali. Eski prototipin temel commit'i `a882b70d6d64e9d31915b3cecf19751f816ecdd6` yalnızca tarihsel referanstır. Güncel Git durumunu yeniden kontrol et; yerel dokümanları gereksiz yere sıfırlama.
+Son ürün commit'i: `fd36930` — parola sıfırlama (`/parola-sifirla`), yetkisi kaldırılan üyenin açık davetlerinin atomik iptali ve yapılandırılmamış e-posta gönderiminde 503 fail-closed koruması. Eski prototipin temel commit'i `a882b70d6d64e9d31915b3cecf19751f816ecdd6` yalnızca tarihsel referanstır. Güncel Git durumunu yeniden kontrol et; yerel dokümanları gereksiz yere sıfırlama.
 
 Son kontrol seti: `npm run check` (TypeScript, ESLint, 24 birim testi, normal build), `AVLU_AUTH_MODE=session npm run build`, `npm run test:api`, `npm run auth-spike:setup`, `npm run auth-spike:typecheck`, `npm run auth-spike:build`, `npm run test:auth-ui` ve `npm run auth-spike:smoke` geçti. Yerel rapor/görüntüler Git dışındaki `outputs/auth-ui/` altında. Normal `test:api` ana yerel DB'ye yazabilir; oturum testleri ise ayrı deney DB'sine sahte hesap/kafe/davet/üyelik/oturum/mesaj bırakır. Aynı DB'yi yazan testleri seri çalıştır.
 
@@ -71,7 +71,7 @@ Sade ve az metinli arayüz. Müşteri ekranında işletme girişi yok. Koyu mür
 | 10 | Bildirim gönderiminde eşzamanlı token yarış koşulu kontrolü ve 409 çakışmasında mevcut kaydı takip / yeni bildirim başlatma seçenekleri; 22 test. | `6606345` |
 | 11 | React lint hatalarının giderilmesi ve `npm run lint` kontrolünün `npm run check` akışına dahil edilmesi. | `a522659` |
 | 12 | `0002_omniscient_blue_marvel.sql` auth migration'ı, boş yerel D1 doğrulaması ve ana uygulamada tutarlı `AVLU_AUTH_MODE=session` sunucu/UI yapılandırması; 24 test. | `1d952d9` |
-| 13 | Parola sıfırlama (`/parola-sifirla`, oturum düşürmeli) ve yetkisi kaldırılan üyenin yetkisiz kalan açık davetlerinin atomik iptali. | `5c8a74e` |
+| 13 | Parola sıfırlama (`/parola-sifirla`, oturum düşürmeli), yetkisi kaldırılan üyenin yetkisiz kalan açık davetlerinin atomik iptali ve e-posta gönderimi yapılandırılmadığında 503 fail-closed koruması. | `5c8a74e`, `fd36930` |
 
 Ayrıntılı aşamalar ve hata/çözüm kayıtları: [[14 - Calisma Gunlugu]].
 
