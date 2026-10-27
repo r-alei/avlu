@@ -36,6 +36,8 @@ Kullanıcıya ait `r-alei/avlu` özel GitHub deposuna kod, geçmiş ve dokümanl
 
 ## Eksikler ve sınırlamalar
 
+En yeni deney: [[17 - Oturum ve Davet Denemesi]]. Better Auth 1.7.14 ile ayrı DB'de kayıt, yerel e-posta doğrulama kutusu, gerçek oturum, mevcut davet/üyelik API'leri ve işletme yanıtı uçtan uca geçti. Güncel kontrol 19 testtir. Bu henüz varsayılan giriş değildir; gerçek e-posta teslimi, kalıcı secret, giriş UI'si ve eski hesap taşıması tamamlanmadı.
+
 Bağımsız runtime deneyinde müşteri akışı Sites/connector eklentileri olmadan derlenmiş yerel Worker üzerinde geçti. Ayrı D1 ve derleme varlıkları kullanıldı; sahte başlık/çerez yönetim erişimi vermedi. Güncel `npm run check` 15 testle geçti. Ayrıntı ve sınırlar: [[16 - Bagimsiz Calisma Denemesi]]. Deneyde gerçek işletme girişi bilerek yoktur; ana uygulamanın varsayılan giriş/yayın yapılandırması değiştirilmedi.
 
 Kimlik sınırı turunda `npm run check` yeniden geçti: 13 birim testi, TypeScript ve build. Yeni 6 test kimlik başlıklarının çözümü ve güvenli giriş/çıkış dönüş adreslerini kapsıyor. Eski ve çok işletmeli API testleri de yeniden geçti; sahte kimlik başlıklarıyla giriş reddi korunuyor. Yeni kimlik modülleri ve iki yeni test dosyasında hedefli ESLint geçti. Bu adım Sites adaptörünü kaldırmaz; bağımsız oturum sistemi henüz yoktur.

@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["./*.ts", "../../cloudflare-env.d.ts"],
+  "exclude": ["node_modules", ".runtime"]
+}

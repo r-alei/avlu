@@ -48,6 +48,7 @@
     ".vinext",
     ".wrangler",
     ".sites-runtime",
+    "spikes/002-session-auth",
     "outputs",
     "work"
   ]

@@ -47,3 +47,13 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - Derlenmiş Worker'da sahte kimlik/çerez reddi, müşteri HTML/CSS/JS sunumu, QR, gerçek mesaj kaydı, tekrar gönderim ve takip geçti.
 - Windows arka plan CLI sarmalayıcıları TTY hatasıyla çıkıp çocuk süreçleri bırakabildi; yalnızca bu denemenin süreçleri doğrulanarak temizlendi. Sonraki çalışma `npm run spike:serve` üzerinden doğrulandı.
 - `npm run check`, bağımsız build/çıktı doğrulaması ve sıfır uyarılı hedefli lint geçti. Karar: müşteri runtime sorusu doğrulandı; bağımsız ürün bütünü için sonuç kısmi. Gerçek oturum, davet kabulü ve canlı yayın yok.
+
+## 2026-10-27 — Gerçek oturum ve davet entegrasyonu denemesi
+
+- Better Auth 1.7.14 ayrı deney paketine kuruldu; ana uygulama bağımlılıklarına alınmadı. Ayrı yerel D1 üzerinde uygulama şeması ve adayın programatik auth şeması kuruldu.
+- Yalnızca deney build'inde genel kimlik yüzeyi yeni adaptöre bağlandı. Mevcut kullanıcı kimlikleri, üyelikler ve uygulanmış SQL geçmişi değiştirilmedi.
+- Yerel özel mail kutusuyla kayıt/doğrulama, gerçek parola/oturum ve mevcut kafe/davet/üyelik/bildirim API'leri uçtan uca geçti. Gerçek e-posta gönderilmedi.
+- Yanlış parola, değiştirilmiş cookie, sahte Sites başlıkları, yabancı origin, yanlış hesap/kullanılmış davet, işletmeler arası erişim, e-posta doğrulaması geri alınması, oturum süresi ve çıkış sonrası cookie tekrarı denetlendi.
+- İlk negatif test sırası, okunmamış gövdeli 401 sonrası proxy 503'ü ortaya çıkardı. SQL aracı adını ayırma bunu çözmedi; sınırlı gövde okuma sınırıyla asıl sıra korunarak test yeşile döndü. Geçici debug logları kaldırıldı.
+- `npm run check` 19 test, ana TypeScript ve normal build ile geçti. Deneyin ayrı tip kontrolü/build'i, hedefli lint ve npm audit (sıfır bildirilmiş açık) geçti.
+- Kalıcı provider seçimi, gerçek mail, HTTPS, kalıcı secret, giriş UI'si ve eski hesap/veri taşıması bu çalışmanın tamamlanma iddiası değildir.

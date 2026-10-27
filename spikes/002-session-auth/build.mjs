@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {readFile,access} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+import {configureToolEnvironment} from '../../scripts/tool-environment.mjs';
+
+const root=fileURLToPath(new URL('../../',import.meta.url));
+process.chdir(root);
+configureToolEnvironment(root);
+process.env.NODE_ENV='production';
+const {createBuilder}=await import('vite');
+const builder=await createBuilder({configFile:fileURLToPath(new URL('./vite.config.ts',import.meta.url)),mode:'production',logLevel:'warn'});
+assert.ok(!builder.config.plugins.some(plugin=>plugin.name==='sites'||plugin.name.includes('connector-preview')));
+await builder.buildApp();
+const output=fileURLToPath(new URL('./.runtime/dist/',import.meta.url));
+const server=path.join(output,'server');
+const config=JSON.parse(await readFile(path.join(server,'wrangler.json'),'utf8'));
+assert.equal(config.name,'avlu-session-auth-spike');
+assert.equal(config.vars.SPIKE_MODE,'avlu-session-auth-002');
+assert.equal(path.resolve(server,config.assets.directory),path.join(output,'client'));
+assert.equal(config.d1_databases[0].database_id,'22222222-2222-4222-8222-222222222222');
+assert.equal(config.services?.length??0,0);
+await access(path.join(output,'client','.vite','manifest.json'));
+console.log('PASS: session-auth spike built without Sites/connector plugins using isolated state/artifacts.');

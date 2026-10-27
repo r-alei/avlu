@@ -10,6 +10,7 @@ const eslintConfig = defineConfig([
     ".vinext/**",
     ".wrangler/**",
     ".sites-runtime/**",
+    "spikes/**/.runtime/**",
     "outputs/**",
     "work/**",
   ]),
