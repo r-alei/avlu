@@ -103,12 +103,20 @@ try{
  assert.equal((await context.request.get(base+'/api/admin/feedback?branchId='+branch)).status(),401);
  console.log('PASS: explicit logout and subsequent protected API denial.');
 
- await page.goto(base+'/giris?return_to='+encodeURIComponent('https://foreign.test'));
- await page.getByLabel('E-posta',{exact:true}).fill(email);
- await page.getByLabel('Parola',{exact:true}).fill(password);
- await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
- await page.waitForURL(url=>url.origin===base&&url.pathname==='/');
- await page.getByRole('heading',{name:'Sizi dinliyoruz.',exact:true}).waitFor();
+ for(const unsafeReturn of ['https://foreign.test','/a/..//example.org']){
+  await page.goto(base+'/giris?return_to='+encodeURIComponent(unsafeReturn));
+  assert.equal(new URL(await page.getByRole('link',{name:'Hesap oluştur',exact:true}).getAttribute('href'),base).searchParams.get('return_to'),'/');
+  await page.getByLabel('E-posta',{exact:true}).fill(email);
+  await page.getByLabel('Parola',{exact:true}).fill(password);
+  await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
+  await page.waitForURL(url=>url.origin===base&&url.pathname==='/');
+  await page.getByRole('heading',{name:'Sizi dinliyoruz.',exact:true}).waitFor();
+  await page.goto(base+'/cikis?return_to='+encodeURIComponent(unsafeReturn));
+  assert.equal(await page.getByRole('link',{name:'Vazgeç',exact:true}).getAttribute('href'),'/');
+  await page.getByRole('button',{name:'Çıkış yap',exact:true}).click();
+  await page.waitForURL(url=>url.origin===base&&url.pathname==='/');
+  await page.getByRole('heading',{name:'Sizi dinliyoruz.',exact:true}).waitFor();
+ }
  const customerAccessLinks=await page.locator('a[href]').evaluateAll(links=>links.map(link=>new URL(link.href).pathname).filter(path=>/^\/(?:giris|kayit|eposta-dogrulama|cikis|davet|signin-with-chatgpt|signout-with-chatgpt|callback|isletme|yonetim|platform)(?:\/|$)/.test(path)));
  assert.deepEqual(customerAccessLinks,[],'Customer screen must not link to auth, business or platform routes');
  assert.deepEqual(errors,[],'Uncaught browser JavaScript errors');

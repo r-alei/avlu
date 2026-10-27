@@ -216,11 +216,11 @@ function respond(response: ServerResponse, status: number): void {
 }
 
 function safeReturn(value: string | null): string {
-  if (!value?.startsWith("/") || value.startsWith("//")) return "/";
+  if (!value?.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/";
 
   try {
     const url = new URL(value, "http://localhost");
-    if (url.origin !== "http://localhost" || authPaths.has(url.pathname)) {
+    if (url.origin !== "http://localhost" || !url.pathname.startsWith("/") || url.pathname.startsWith("//") || authPaths.has(url.pathname)) {
       return "/";
     }
     return `${url.pathname}${url.search}${url.hash}`;

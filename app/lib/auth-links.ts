@@ -14,14 +14,14 @@ export function signOutPath(returnTo = "/"): string {
 }
 
 export function safeReturnPath(value: string): string {
-  if (!value.startsWith("/") || value.startsWith("//")) return "/";
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/";
   let url: URL;
   try {
     url = new URL(value, "https://app.local");
   } catch {
     return "/";
   }
-  if (url.origin !== "https://app.local") return "/";
+  if (url.origin !== "https://app.local" || !url.pathname.startsWith("/") || url.pathname.startsWith("//")) return "/";
   if (["/signin-with-chatgpt", "/signout-with-chatgpt", "/callback", "/giris", "/kayit", "/eposta-dogrulama", "/cikis"].includes(url.pathname)) return "/";
   return `${url.pathname}${url.search}${url.hash}`;
 }
