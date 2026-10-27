@@ -18,7 +18,6 @@ tags: [avlu, karar, risk]
 | İşletmeler hangi giriş yöntemiyle katılacak? | ChatGPT/Sites bağımlılığının karşılığı |
 | Mevcut prototip verisi ve eski adresler ne kadar korunmalı? | Hesap ve bağlantı geçişi |
 | Bildirimleri şubede kim takip edecek? | Ürünün gerçek faydası |
-| Yetkisi kaldırılan bir yöneticinin daha önce oluşturduğu kullanılmamış davetler otomatik iptal mi edilmeli, yoksa işletmeye ait davet olarak geçerli mi kalmalı? | Ekip yönetimi ve davet yaşam döngüsü davranışı |
 
 Bu soruları tek seferde uzun bir form olarak kullanıcıya yüklemek yerine, mevcut hesap ve kod incelemesiyle çözülemeyen en önemli kararları sırayla sor.
 

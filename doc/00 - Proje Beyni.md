@@ -16,7 +16,7 @@ tags: [avlu, merkez]
 **Başlangıç:** [[12 - Devir Metni]] · [[03 - Mevcut Durum]] · [[10 - Yol Haritasi]]
 
 > [!note] Duraklama ve devir — 2026-10-27
-> Son ürün commit'i `1d952d9`: bağımsız inceleme bulguları (normalizasyon sonrası yönlendirme güvenliği `e118891`, bildirim token çakışması/yarış koşulu ve 409 kurtarma seçenekleri `6606345`, React lint hataları ve `check` entegrasyonu `a522659`, `0002_omniscient_blue_marvel.sql` auth migration'ı ve ana uygulamada tutarlı sunucu/UI oturum yapılandırması `1d952d9`) tamamlandı; 24 birim testi ve lint dahil `npm run check` geçti. Tamamlanan aşamalar, commit'ler ve sıradaki adımlar [[12 - Devir Metni]] içinde; kanıtlar [[14 - Calisma Gunlugu]] içinde.
+> Son ürün commit'i `5c8a74e`: yönlendirme güvenliği (`e118891`), bildirim çakışması/yarış koşulu (`6606345`), lint ve `check` entegrasyonu (`a522659`), `0002` auth migration'ı ve ana uygulama oturum yapılandırması (`1d952d9`), parola sıfırlama (`/parola-sifirla`) ve yetkisi kaldırılan üyenin yetkisiz kalan açık davetlerinin atomik iptali (`5c8a74e`) tamamlandı; 24 birim testi ve tüm API/UI kontrolleri geçti. Aşamalar [[12 - Devir Metni]] içinde; kanıtlar [[14 - Calisma Gunlugu]] içinde.
 
 ## Ürün
 
