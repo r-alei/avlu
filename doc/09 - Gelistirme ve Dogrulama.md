@@ -64,6 +64,16 @@ Build'in geçmesi Sites'ten bağımsız yayının tamamlandığı anlamına gelm
 
 ## Kalan kabul kontrolü
 
+### Oturum ekranları için yerel tarayıcı kontrolü
+
+`spikes/002-session-auth/README.md` kurulumuyla ayrı yerel DB'yi hazırla; `npm run auth-spike:build`, bir terminalde `npm run auth-spike:serve`, başka terminalde `npm run test:auth-ui` çalıştır. Sunucunun hazır olmasını bekle. Normal build ile oturum build'ini eşzamanlı çalıştırma.
+
+Tarayıcı testi Playwright 1.64.1 kullanır; bu Windows makinesinde kurulu Edge üzerinden çalıştı. Diğer sistemlerde Playwright Chromium kurulumu gerekir. Test yalnızca sabit `127.0.0.1:5175` adresi ve doğru deney işaretçisiyle çalışır. Ayrı deney DB'sinde sahte hesap, kafe ve davet bırakır; `check` içine dahil edilmez. Doğrulama bağlantısı HTTP'den değil özel yerel test kutusundan okunur; gerçek e-posta gönderilmez. Çıktılar Git dışında `outputs/auth-ui/` altındadır; parola, çerez ve davet/doğrulama anahtarı rapora yazılmaz.
+
+Test ayrıca yerel oturum ve üyelik kayıtları bırakır. Aynı deney DB'sini kullanan `auth-spike:smoke` ve diğer yazma testleriyle seri çalıştır; aynı anda başlatma. Bu kalıntılar yalnızca atılabilir deney verisidir, üretim hesabı değildir.
+
+Doğrulanan kapsam: mobil giriş formu ve klavye sırası; davet bağlantısının kayıt/doğrulama boyunca korunması; doğrulanmamış hesap ve yanlış parola reddi; yeniden doğrulama gönderimi; işletme paneli; çıkış ekranını açmanın oturumu kapatmaması, açık onaydan sonra erişimin kesilmesi; harici dönüş adresinin reddi. Gerçek telefon, Safari/Firefox, bütün ekranların dar görünümü ve parola kurtarma bu testin kapsamında değil.
+
 - [ ] Gerçek telefonda QR, mesaj ve takip.
 - [ ] Dar ekranlarda taşma kontrolü.
 - [ ] Klavyeyle form, sekme ve davet akışı.

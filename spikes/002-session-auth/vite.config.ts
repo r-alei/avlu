@@ -13,6 +13,7 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
   return {
     root,
+    define: { "import.meta.env.AVLU_AUTH_MODE": JSON.stringify("session") },
     cacheDir: "spikes/002-session-auth/.runtime/vite-cache",
     build: { outDir: output },
     environments: { client: { build: { outDir: `${output}/client` } } },

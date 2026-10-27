@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as authForm from '../app/lib/auth-form.ts';
+const {authErrorMessage} = authForm;
+
+test('single query values preserve strings and reject arrays or missing values',()=>{
+ assert.equal(typeof authForm.singleQueryValue,'function');
+ const {singleQueryValue} = authForm;
+ for(const value of ['/isletme','person@example.test','','  unchanged  ']) {
+  assert.equal(singleQueryValue(value),value);
+ }
+ for(const value of [undefined,[],['/isletme'],['/isletme','/'],['first@example.test','second@example.test'],['same@example.test','same@example.test']]) {
+  assert.equal(singleQueryValue(value),undefined);
+ }
+});
+
+test('auth forms translate expected provider errors without exposing server internals',()=>{
+ assert.equal(authErrorMessage({code:'INVALID_EMAIL_OR_PASSWORD'}),'E-posta veya parola hatalı.');
+ assert.equal(authErrorMessage({code:'EMAIL_NOT_VERIFIED'}),'Önce e-posta adresini doğrula.');
+ assert.equal(authErrorMessage({message:'SQL failed: private internal detail'}),'İşlem tamamlanamadı. Tekrar dene.');
+ assert.equal(authErrorMessage(null),'İşlem tamamlanamadı. Tekrar dene.');
+});

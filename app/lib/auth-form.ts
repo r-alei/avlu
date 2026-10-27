@@ -1,0 +1,17 @@
+export function singleQueryValue(value: string | string[] | undefined): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+export function authErrorMessage(payload: unknown): string {
+  const code = payload && typeof payload === "object" && "code" in payload ? payload.code : null;
+  switch (code) {
+    case "INVALID_EMAIL_OR_PASSWORD": return "E-posta veya parola hatalı.";
+    case "EMAIL_NOT_VERIFIED": return "Önce e-posta adresini doğrula.";
+    case "PASSWORD_TOO_SHORT": return "Parola en az 12 karakter olmalı.";
+    case "PASSWORD_TOO_LONG": return "Parola çok uzun.";
+    case "USER_ALREADY_EXISTS":
+    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": return "Bu adresle hesabın varsa giriş yapabilirsin.";
+    case "TOO_MANY_REQUESTS": return "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.";
+    default: return "İşlem tamamlanamadı. Tekrar dene.";
+  }
+}

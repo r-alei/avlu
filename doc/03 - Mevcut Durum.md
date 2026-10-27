@@ -36,7 +36,9 @@ Kullanıcıya ait `r-alei/avlu` özel GitHub deposuna kod, geçmiş ve dokümanl
 
 ## Eksikler ve sınırlamalar
 
-En yeni deney: [[17 - Oturum ve Davet Denemesi]]. Better Auth 1.7.14 ile ayrı DB'de kayıt, yerel e-posta doğrulama kutusu, gerçek oturum, mevcut davet/üyelik API'leri ve işletme yanıtı uçtan uca geçti. Güncel kontrol 19 testtir. Bu henüz varsayılan giriş değildir; gerçek e-posta teslimi, kalıcı secret, giriş UI'si ve eski hesap taşıması tamamlanmadı.
+Son ürün adımı: `/giris`, `/kayit`, `/eposta-dogrulama`, `/cikis` ekranları eklendi. Ayrı oturum profili bu ekranları ve Better Auth'u birlikte kullanır; normal Sites profili değiştirilmedi. Edge/Chromium'da 390 px mobil görünüm, klavye sırası, davet → kayıt → doğrulama → giriş → işletme paneli, yanlış parola ve doğrulanmamış hesap reddi, yeniden doğrulama gönderimi, açık onayla çıkış ve güvenli dönüş adresi geçti. Müşteri ekranına işletme girişi eklenmedi. Bu, gerçek telefonda veya bütün ekranlarda kabul testi değildir.
+
+Güncel `npm run check`: 21 birim testi, TypeScript ve normal build başarılı. Ayrı oturum tip kontrolü/build'i, API smoke, `npm run test:auth-ui` ve hedefli ESLint de geçti. Testler [[17 - Oturum ve Davet Denemesi]] profilinin ayrı yerel DB'sinde çalıştı; gerçek e-posta teslimi, kalıcı secret, üretim auth migration'ı, parola kurtarma ve eski hesap taşıması halen açık.
 
 Bağımsız runtime deneyinde müşteri akışı Sites/connector eklentileri olmadan derlenmiş yerel Worker üzerinde geçti. Ayrı D1 ve derleme varlıkları kullanıldı; sahte başlık/çerez yönetim erişimi vermedi. Güncel `npm run check` 15 testle geçti. Ayrıntı ve sınırlar: [[16 - Bagimsiz Calisma Denemesi]]. Deneyde gerçek işletme girişi bilerek yoktur; ana uygulamanın varsayılan giriş/yayın yapılandırması değiştirilmedi.
 

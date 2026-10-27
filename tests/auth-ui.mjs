@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import {randomBytes,createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {mkdir,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {chromium} from 'playwright';
+
+const base='http://127.0.0.1:5175';
+const suffix=randomBytes(6).toString('hex');
+const email='ui-'+suffix+'@example.test';
+const password=randomBytes(24).toString('hex');
+const token=randomBytes(32).toString('hex');
+const branch='ui-branch-'+suffix,organization='ui-org-'+suffix;
+const output=path.resolve('outputs/auth-ui');
+const errors=[];
+let verificationURL='',browser;
+const redact=value=>String(value).replaceAll(password,'[password]').replaceAll(token,'[invite]').replaceAll(verificationURL||'__unused__','[verification-url]').replace(/[A-Za-z0-9_-]{32,}/g,'[redacted]');
+const quote=value=>"'"+String(value).replaceAll("'","''")+"'";
+function sql(command){
+ const result=spawnSync(process.execPath,['--import','./scripts/sites-env.mjs','./node_modules/wrangler/bin/wrangler.js','d1','execute','DB','--local','--config','spikes/002-session-auth/sql-tools.wrangler.json','--persist-to','spikes/002-session-auth/.runtime/state','--json','--command',command],{encoding:'utf8',timeout:30000,windowsHide:true});
+ assert.equal(result.status,0,'Isolated fixture command failed; output withheld');
+ return JSON.parse(result.stdout).flatMap(item=>item.results||[]);
+}
+try{
+ const marker=await fetch(base+'/__spike/runtime',{signal:AbortSignal.timeout(10000)});
+ assert.equal(marker.status,200);
+ assert.equal((await marker.json()).spike,'avlu-session-auth-002');
+ browser=await chromium.launch({headless:true,...(process.platform==='win32'?{channel:'msedge'}:{})});
+ const context=await browser.newContext({viewport:{width:390,height:844}});
+ const page=await context.newPage();
+ page.setDefaultTimeout(8000);
+ page.on('pageerror',error=>errors.push(redact(error.message)));
+ for(const [route,title] of [['giris','Giriş yap'],['kayit','Hesap oluştur'],['eposta-dogrulama','E-postanı doğrula'],['cikis','Çıkış yap']]) {
+  for(const query of ['return_to=/isletme&return_to=/','email=first%40example.test&email=second%40example.test','return_to=/isletme&return_to=/&email=first%40example.test&email=second%40example.test']) {
+   const response=await page.goto(base+'/'+route+'?'+query);
+   assert.equal(response.status(),200,'Repeated query parameters must render '+route);
+   await page.getByRole('heading',{level:1,name:title,exact:true}).waitFor();
+   const emailInput=page.getByLabel('E-posta',{exact:true});
+   if(route==='cikis') assert.equal(await emailInput.count(),0,'Logout has no email field');
+   else assert.equal(await emailInput.inputValue(),'','Repeated email values must not prefill '+route);
+   assert.deepEqual(errors,[],'Repeated query parameters must not cause browser errors on '+route);
+  }
+ }
+ console.log('PASS: repeated return_to and email parameters render all four auth routes without prefilled email or uncaught browser errors.');
+ await page.goto(base+'/giris');
+ await page.getByRole('heading',{name:'Giriş yap',exact:true}).waitFor();
+ await mkdir(output,{recursive:true});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile horizontal overflow');
+ await page.getByLabel('E-posta',{exact:true}).focus();
+ await page.keyboard.press('Tab');
+ assert.ok(await page.getByLabel('Parola',{exact:true}).evaluate(element=>document.activeElement===element),'Keyboard order: email -> password');
+ await page.screenshot({path:path.join(output,'login-mobile.png'),fullPage:true});
+ console.log('PASS: real mobile login rendering, keyboard order and no horizontal overflow.');
+
+ const now=Date.now();
+ sql(`INSERT INTO organizations (id,name,slug,created_at) VALUES (${quote(organization)},'UI Test Cafe',${quote('ui-'+suffix)},${now}); INSERT INTO branches (id,organization_id,name,slug,table_count,created_at) VALUES (${quote(branch)},${quote(organization)},'Merkez','merkez',1,${now}); INSERT INTO branding (organization_id,primary_color,background_color,updated_at) VALUES (${quote(organization)},'#a52d51','#3f1d31',${now}); INSERT INTO invitations (id,token_hash,organization_id,scope,role,email,created_by,created_at,expires_at) VALUES (${quote('ui-invite-'+suffix)},${quote(createHash('sha256').update(token).digest('hex'))},${quote(organization)},'*','owner',${quote(email)},'ui-test-fixture',${now},${now+3600000});`);
+ await page.goto(base+'/davet#'+token);
+ await page.getByRole('link',{name:'E-posta ile giriş yap',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/giris');
+ await page.getByRole('link',{name:'Hesap oluştur',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/kayit');
+ await page.getByLabel('Ad',{exact:true}).fill('Deneme Kullanıcısı');
+ await page.getByLabel('E-posta',{exact:true}).fill(email);
+ await page.getByLabel('Parola',{exact:true}).fill(password);
+ await page.getByRole('button',{name:'Hesap oluştur',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/eposta-dogrulama');
+ await page.getByRole('link',{name:'Girişe dön',exact:true}).click();
+ await page.getByLabel('Parola',{exact:true}).fill(password);
+ await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
+ await page.getByRole('alert').filter({hasText:'Önce e-posta adresini doğrula.'}).waitFor();
+ await page.getByRole('link',{name:'E-postanı doğrula',exact:true}).click();
+ await page.getByRole('button',{name:'Bağlantıyı yeniden gönder',exact:true}).click();
+ await page.getByRole('status').filter({hasText:'E-postanı kontrol et.'}).waitFor();
+ const mail=sql('SELECT url FROM spike_mail WHERE email='+quote(email));
+ assert.equal(mail.length,1);
+ verificationURL=mail[0].url;
+ assert.equal(new URL(verificationURL).origin,base);
+ await page.goto(verificationURL);
+ await page.waitForURL(url=>url.pathname==='/giris');
+ await page.getByRole('status').filter({hasText:'E-posta adresin doğrulandı.'}).waitFor();
+ await page.getByLabel('E-posta',{exact:true}).fill(email);
+ await page.getByLabel('Parola',{exact:true}).fill(randomBytes(24).toString('hex'));
+ await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
+ await page.getByRole('alert').filter({hasText:'E-posta veya parola hatalı.'}).waitFor();
+ await page.getByLabel('Parola',{exact:true}).fill(password);
+ await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/davet');
+ await page.getByRole('button',{name:'Daveti kabul et',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/isletme'&&url.searchParams.get('sube')===branch);
+ await page.getByRole('heading',{name:'Bildirimler',exact:true}).waitFor();
+ await page.getByRole('heading',{name:'Henüz bir bildirim yok.',exact:true}).waitFor();
+ assert.equal(await page.evaluate(()=>sessionStorage.getItem('avlu.invite')),null);
+ await page.setViewportSize({width:1280,height:900});
+ await page.screenshot({path:path.join(output,'invited-cafe-panel.png'),fullPage:true});
+ console.log('PASS: invitation -> signup -> unverified rejection -> resend -> verification -> login -> invitation acceptance -> cafe panel.');
+
+ await page.getByRole('link',{name:'Çıkış yap',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/cikis');
+ assert.equal((await context.request.get(base+'/api/admin/feedback?branchId='+branch)).status(),200,'GET logout screen must not change session');
+ await page.getByRole('button',{name:'Çıkış yap',exact:true}).click();
+ await page.waitForURL(url=>url.pathname==='/isletme');
+ await page.getByRole('heading',{name:'İşletme girişi',exact:true}).waitFor();
+ assert.equal((await context.request.get(base+'/api/admin/feedback?branchId='+branch)).status(),401);
+ console.log('PASS: explicit logout and subsequent protected API denial.');
+
+ await page.goto(base+'/giris?return_to='+encodeURIComponent('https://foreign.test'));
+ await page.getByLabel('E-posta',{exact:true}).fill(email);
+ await page.getByLabel('Parola',{exact:true}).fill(password);
+ await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
+ await page.waitForURL(url=>url.origin===base&&url.pathname==='/');
+ await page.getByRole('heading',{name:'Sizi dinliyoruz.',exact:true}).waitFor();
+ const customerAccessLinks=await page.locator('a[href]').evaluateAll(links=>links.map(link=>new URL(link.href).pathname).filter(path=>/^\/(?:giris|kayit|eposta-dogrulama|cikis|davet|signin-with-chatgpt|signout-with-chatgpt|callback|isletme|yonetim|platform)(?:\/|$)/.test(path)));
+ assert.deepEqual(customerAccessLinks,[],'Customer screen must not link to auth, business or platform routes');
+ assert.deepEqual(errors,[],'Uncaught browser JavaScript errors');
+ await writeFile(path.join(output,'report.json'),JSON.stringify({passed:true,browser:'Chromium/Edge',scope:['repeated query parameters','mobile form','keyboard order','signup','verification-required','resend','verified login','wrong password','invite continuity','logout','redirect safety','customer access-link absence'],pageErrors:errors,screenshots:['login-mobile.png','invited-cafe-panel.png'],limitations:['verification delivery is private local sink, not real email','no production migration or account transfer']},null,2));
+ console.log('PASS: unsafe destination stays on-site; customer screen has no auth/business/platform links; no uncaught browser errors.');
+} catch(error){
+ console.error(redact(error instanceof Error?error.message:error));
+ process.exitCode=1;
+} finally {
+ await browser?.close();
+}

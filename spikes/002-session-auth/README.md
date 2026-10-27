@@ -57,7 +57,7 @@ Sunucuyu Ctrl+C ile kapatın; Windows arka planında çocuk süreçler kalmadı�
 - Oturum anahtarı Worker içinde ilk kullanımda rastgele üretilir; kaynak kodda veya Git'te sabit anahtar yoktur. Worker yeniden başlayınca mevcut çerezler/doğrulama bağlantıları geçersiz olur. Üretim için yönetilen ve kalıcı gizli anahtar gerekir.
 - Test HTTP kullandığı için cookie `Secure` bayrağı kapalıdır; `HttpOnly` ve `SameSite=Lax` doğrulanır. Üretim HTTPS/cookie yapılandırması yapılmış sayılmaz.
 - Genel kullanıcı kimliği bu deneyde yeni sağlayıcının ID'sidir. Kalıcı iç kullanıcı/eşleme şeması ve eski üyeliklerin taşınması henüz yoktur; mevcut müşteri/işletme verileri kopyalanmaz.
-- Mevcut arayüzde eski giriş butonu/metni kalır; yeni kayıt/giriş ekranı henüz yapılmadı. API akışının geçmesi yeni UI veya mobil kabul testi değildir.
+- Sonraki ürün adımında ortak giriş/kayıt/doğrulama/çıkış ekranları eklendi. Bu profil `AVLU_AUTH_MODE=session` ile bunları seçer; normal Sites build'inin girişini değiştirmez. `npm run test:auth-ui` kurulu Edge ile mobil boyut/klavye ve davetten panele akışını doğrular; gerçek telefon veya bütün tarayıcıların kabul testi değildir. Ayrıntı: `doc/09 - Gelistirme ve Dogrulama.md`. Güncel ana kontrol 21 testtir.
 - Parola sıfırlama, hesap kurtarma, gerçek mail sağlayıcısı, kayıt/davet ürün politikası, HTTPS, üretim saklama/yedek/izleme ve kalıcı kaynak kurulumları bu deney dışında.
 
 ## Verdict: VALIDATED — yalnızca yerel entegrasyon sorusu için
@@ -79,7 +79,7 @@ Sunucuyu Ctrl+C ile kapatın; Windows arka planında çocuk süreçler kalmadı�
 
 ### Recommendation for the real build
 
-Better Auth mevcut yığınla çalışan bir adaydır. Bunu üretim seçimi saymadan önce giriş deneyimi/hesap kurtarma politikasını kararlaştır; kalıcı kullanıcı ve sağlayıcı eşlemesini tasarla; üretilen auth şemasını gözden geçirilmiş yeni migration'larla yönet; gerçek e-posta teslimatı ve HTTPS altında kabul testi yap. Yerel kutuyu, ephemeral anahtarı veya yalnızca deney için yapılan build replacement'ını üretim çözümü olarak kullanma.
+Better Auth mevcut yığınla çalışır. Sonraki ürün adımında çalışan profili ana uygulamaya taşı; auth şemasını gözden geçirilmiş yeni migration'larla yönet; hesap kurtarmayı, gerçek e-posta teslimatını ve HTTPS altında kabul testini tamamla. İlk sürümde doğrudan sağlayıcı kullanıcı ID'si yeterlidir; ayrı eşleme katmanı zorunlu değildir. Eski gerçek üyelikleri taşımak ayrıca planlanır. Yerel kutuyu, ephemeral anahtarı veya yalnızca deney için yapılan build replacement'ını üretim çözümü olarak kullanma.
 
 ## Resmi dayanaklar
 

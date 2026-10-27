@@ -9,7 +9,7 @@ test('authentication links preserve a local branch destination including its fra
 });
 
 test('authentication links reject external destinations and authentication loops',()=>{
- for(const unsafe of ['https://evil.test','//evil.test','/\\evil.test','javascript:alert(1)','invalid','/signin-with-chatgpt','/signout-with-chatgpt?return_to=/isletme','/callback#token']){
+ for(const unsafe of ['https://evil.test','//evil.test','/\\evil.test','javascript:alert(1)','invalid','/signin-with-chatgpt','/signout-with-chatgpt?return_to=/isletme','/callback#token','/giris','/kayit?return_to=/isletme','/eposta-dogrulama','/cikis']){
   for(const link of [signInPath,signOutPath]){
    assert.equal(new URL(link(unsafe),'https://app.test').searchParams.get('return_to'),'/',unsafe);
   }

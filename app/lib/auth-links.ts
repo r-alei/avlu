@@ -1,8 +1,9 @@
-// Transitional provider configuration, shared by server and client UI.
-// Changing these paths alone does not implement a new authentication provider.
-const SIGN_IN_PATH = "/signin-with-chatgpt";
-const SIGN_OUT_PATH = "/signout-with-chatgpt";
-export const signInLabel = "ChatGPT ile giriş yap";
+// The session build flag changes navigation only; it must be paired with the
+// matching server provider. The existing Sites build keeps its current paths.
+export const sessionAuthEnabled = import.meta.env?.AVLU_AUTH_MODE === "session";
+const SIGN_IN_PATH = sessionAuthEnabled ? "/giris" : "/signin-with-chatgpt";
+const SIGN_OUT_PATH = sessionAuthEnabled ? "/cikis" : "/signout-with-chatgpt";
+export const signInLabel = sessionAuthEnabled ? "E-posta ile giriş yap" : "ChatGPT ile giriş yap";
 
 export function signInPath(returnTo: string): string {
   return `${SIGN_IN_PATH}?return_to=${encodeURIComponent(safeReturnPath(returnTo))}`;
@@ -12,7 +13,7 @@ export function signOutPath(returnTo = "/"): string {
   return `${SIGN_OUT_PATH}?return_to=${encodeURIComponent(safeReturnPath(returnTo))}`;
 }
 
-function safeReturnPath(value: string): string {
+export function safeReturnPath(value: string): string {
   if (!value.startsWith("/") || value.startsWith("//")) return "/";
   let url: URL;
   try {
@@ -21,6 +22,6 @@ function safeReturnPath(value: string): string {
     return "/";
   }
   if (url.origin !== "https://app.local") return "/";
-  if ([SIGN_IN_PATH, SIGN_OUT_PATH, "/callback"].includes(url.pathname)) return "/";
+  if (["/signin-with-chatgpt", "/signout-with-chatgpt", "/callback", "/giris", "/kayit", "/eposta-dogrulama", "/cikis"].includes(url.pathname)) return "/";
   return `${url.pathname}${url.search}${url.hash}`;
 }

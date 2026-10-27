@@ -57,3 +57,12 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - İlk negatif test sırası, okunmamış gövdeli 401 sonrası proxy 503'ü ortaya çıkardı. SQL aracı adını ayırma bunu çözmedi; sınırlı gövde okuma sınırıyla asıl sıra korunarak test yeşile döndü. Geçici debug logları kaldırıldı.
 - `npm run check` 19 test, ana TypeScript ve normal build ile geçti. Deneyin ayrı tip kontrolü/build'i, hedefli lint ve npm audit (sıfır bildirilmiş açık) geçti.
 - Kalıcı provider seçimi, gerçek mail, HTTPS, kalıcı secret, giriş UI'si ve eski hesap/veri taşıması bu çalışmanın tamamlanma iddiası değildir.
+
+## 2026-10-27 — Giriş ekranları ve gerçek tarayıcı akışı
+
+- Giriş, kayıt, e-posta doğrulama/yeniden gönderim ve onaylı çıkış ekranları uygulandı. Mevcut müşteri arayüzü ve Sites profilinin giriş davranışı korundu.
+- Dönüş yolu testine yeni auth ekranı döngüleri eklendi; önce kırmızı, sonra yeşil görüldü. Güvenli Türkçe hata çevirisi testi de önce eksik helper'da başarısız, uygulamadan sonra başarılı oldu.
+- Tarayıcı testi önce eski build'de `/giris` 404 verdi; yeni build'de Edge/Chromium ile mobil form, klavye sırası ve davet → kayıt → doğrulama → giriş → panel → çıkış akışı geçti. Yanlış parola, doğrulanmamış hesap, dış dönüş adresi ve çıkış sonrası erişim reddi doğrulandı. Yakalanmamış tarayıcı JavaScript hatası görülmedi.
+- `npm run check` 21 test, TypeScript ve normal build ile geçti. Ayrı oturum tip kontrolü/build'i, API smoke ve hedefli sıfır uyarılı lint geçti. Tarayıcı raporu/görüntüler Git dışındaki `outputs/auth-ui/` altında; sahte test hesapları ve kafe yalnızca ayrı deney DB'sinde kaldı.
+- Bağımsız inceleme, tekrarlanan URL parametrelerinin dizi olarak gelince giriş ekranını çökertebildiğini yakaladı. Dört sayfada tekil değer normalizasyonu eklendi; önce kırmızı birim testi, ardından dört yolun tekrarlanan dönüş/e-posta parametreleriyle gerçek tarayıcı kontrolü geçti.
+- Gerçek e-posta gönderilmedi; üretim verisine, yayına ve mevcut üyeliklere dokunulmadı. Sonraki küçük adım yeni deneme açmak değil; çalışan oturum profilini ana uygulamaya taşımak, yeni migration ve yapılandırma sınırını netleştirmektir. Parola kurtarma, gerçek mail/kalıcı secret ve HTTPS ardından tamamlanacak.
