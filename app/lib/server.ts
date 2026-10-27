@@ -1,7 +1,7 @@
-import { env } from "cloudflare:workers";
+import { runtimeEnv } from "./runtime";
 import { AppError } from "./domain";
 
-export function db():D1Database {if(!env.DB)throw new AppError("Veritabanına şu anda ulaşılamıyor. Lütfen tekrar deneyin.",503);return env.DB;}
+export function db():D1Database {const env=runtimeEnv();if(!env.DB)throw new AppError("Veritabanına şu anda ulaşılamıyor. Lütfen tekrar deneyin.",503);return env.DB;}
 export async function sha256(value:string){const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");}
 export function randomToken(bytes=16){return Array.from(crypto.getRandomValues(new Uint8Array(bytes)),b=>b.toString(16).padStart(2,"0")).join("");}
 export function json(data:unknown,status=200){return Response.json(data,{status,headers:{"Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"}});}
@@ -9,7 +9,10 @@ export function failure(error:unknown){return json({error:error instanceof AppEr
 export function checkOrigin(request:Request){
  if(request.headers.get("sec-fetch-site")==="cross-site")throw new AppError("Bu isteğe izin verilmiyor.",403);
  const origin=request.headers.get("origin");
- if(origin && origin!==new URL(request.url).origin)throw new AppError("Bu isteğe izin verilmiyor.",403);
+ if(!origin)return;
+ const url=new URL(request.url),host=request.headers.get("x-forwarded-host")||request.headers.get("host");
+ if(host&&["127.0.0.1","localhost"].includes(url.hostname))url.host=host;
+ if(origin!==url.origin)throw new AppError("Bu isteğe izin verilmiyor.",403);
 }
 export async function boundedBytes(request:Request,limit=8192){
  const reader=request.body?.getReader();if(!reader)throw new AppError("Boş istek.");
@@ -26,7 +29,7 @@ export async function readBody(request:Request):Promise<Record<string,unknown>>{
 export async function rateLimit(request:Request){
  const ip=request.headers.get("cf-connecting-ip")||"unavailable";
  const now=Date.now();const bucket=Math.floor(now/600000);
- const key=await sha256(`${env.RATE_LIMIT_SALT||"local-preview"}:${ip}:${bucket}`);
+ const env=runtimeEnv();const key=await sha256(`${env.RATE_LIMIT_SALT||"local-preview"}:${ip}:${bucket}`);
  const row=await db().prepare("INSERT INTO rate_limits (key,hits,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits").bind(key,now+600000).first<{hits:number}>();
  if(row && row.hits>(ip==="unavailable"?50:10))throw new AppError("Kısa sürede çok fazla bildirim gönderildi. Biraz sonra tekrar deneyin.",429);
  await db().prepare("DELETE FROM rate_limits WHERE expires_at < ?").bind(now).run();

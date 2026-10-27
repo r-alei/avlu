@@ -20,6 +20,7 @@ try{
  const qrA=(await expected('/api/admin/qr?branchId='+a.branchId)).items;assert.equal(qrA.length,3);
  assert.equal((await expected('/api/context?qr='+qrA[0].code,{admin:false})).cafe.name,'Alpha');
  const customer=await fetch(base+a.customerPath);assert.equal(customer.status,200);const html=await customer.text();assert.ok(html.includes('Alpha'));assert.ok(!html.includes('İşletme girişi'));
+ assert.equal((await fetch(base+'/k/test-alpha-'+suffix+'/merkez')).status,404);
  assert.equal((await fetch(base+'/q/'+qrA[0].code)).status,200);
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6BEAAAAASUVORK5CYII=','base64');
  const upload=await fetch(base+'/api/logo/'+a.organizationId,{method:'POST',headers:{Cookie:cookie,Origin:base,'Content-Type':'image/png'},body:png});assert.equal(upload.status,200,await upload.clone().text());
@@ -32,6 +33,7 @@ try{
  await expected('/api/feedback',{admin:false,method:'POST',body:bodyA},201);
  await expected('/api/feedback',{admin:false,method:'POST',body:bodyA});
  await expected('/api/feedback',{admin:false,method:'POST',body:{...bodyA,branchId:b.branchId}},400);
+ await expected('/api/feedback',{admin:false,method:'POST',body:{...bodyA,qrCode:null}},404);
  const tracked=(await expected('/api/feedback',{admin:false,token:tokenA}));assert.equal(tracked.cafe.id,a.branchId);assert.equal(tracked.item.tableNumber,null);assert.equal(tracked.cafe.name,'Alpha');
  const staffB=await invite(b.organizationId,'staff',b.branchId);await accept(staffB.token);
  await expected('/api/admin/feedback?branchId='+b.branchId);

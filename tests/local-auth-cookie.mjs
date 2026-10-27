@@ -1,31 +1,18 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
+import { sqliteDatabasePath } from "../app/lib/runtime.ts";
 
 const quote = value => "'" + String(value).replaceAll("'", "''") + "'";
 
 export function localSql(command) {
-  const result = spawnSync(
-    process.execPath,
-    [
-      "--import",
-      "./scripts/sites-env.mjs",
-      "./node_modules/wrangler/bin/wrangler.js",
-      "d1",
-      "execute",
-      "DB",
-      "--local",
-      "--config",
-      "dist/server/wrangler.json",
-      "--persist-to",
-      ".wrangler/state",
-      "--command",
-      command,
-    ],
-    { encoding: "utf8", windowsHide: true },
-  );
-  if (result.status !== 0) throw new Error(result.stderr + "\n" + result.stdout);
-  return result.stdout;
+  const db = new DatabaseSync(sqliteDatabasePath());
+  try {
+    db.exec("PRAGMA busy_timeout = 5000;");
+    db.exec(command);
+  } finally {
+    db.close();
+  }
 }
 
 export async function localAuthSession(base) {

@@ -39,7 +39,7 @@ export default function AuthScreen({ mode, returnTo = "/isletme", email = "", ve
       const payload: unknown = await response.json().catch(() => null);
       if (!response.ok) {
         setNeedsVerification(Boolean(payload && typeof payload === "object" && "code" in payload && payload.code === "EMAIL_NOT_VERIFIED"));
-        setError(authErrorMessage(payload));
+        setError(authErrorMessage(payload, response.status));
         return;
       }
       if (mode === "verify") setNotice("E-postanı kontrol et.");

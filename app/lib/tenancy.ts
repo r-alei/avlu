@@ -1,26 +1,29 @@
-import { env } from "cloudflare:workers";
+import { runtimeEnv } from "./runtime";
 import { getCurrentUser, type AuthenticatedUser } from "./auth";
 import { AppError, allowsRole, type CafeContext, type BranchAccess } from "./domain";
 import { db } from "./server";
 import { backfillLegacy } from "./legacy-backfill";
 
-const columns="b.id,b.organization_id AS organizationId,o.name,b.name AS branch,o.slug AS organizationSlug,b.slug AS branchSlug,b.table_count AS tableCount,t.primary_color AS primaryColor,t.background_color AS backgroundColor,t.logo_key AS logoKey,t.updated_at AS brandUpdatedAt";
+const columns="b.id,b.organization_id AS organizationId,o.name,b.name AS branch,o.slug AS organizationSlug,b.slug AS branchSlug,b.table_count AS tableCount,t.primary_color AS primaryColor,t.background_color AS backgroundColor,t.logo_key AS logoKey,t.updated_at AS brandUpdatedAt,(SELECT code FROM qr_links WHERE cafe_id=b.id ORDER BY table_number LIMIT 1) AS primaryQrCode";
 const joined="branches b JOIN organizations o ON o.id=b.organization_id JOIN branding t ON t.organization_id=o.id";
-type ContextRow=Omit<CafeContext,"customerPath"|"logoUrl"> & {logoKey:string|null;brandUpdatedAt:number;role?:BranchAccess["role"]};
-function context(row:ContextRow):CafeContext{return {id:row.id,organizationId:row.organizationId,name:row.name,branch:row.branch,organizationSlug:row.organizationSlug,branchSlug:row.branchSlug,tableCount:row.tableCount,primaryColor:row.primaryColor,backgroundColor:row.backgroundColor,logoUrl:row.logoKey?`/api/logo/${encodeURIComponent(row.organizationId)}?v=${row.brandUpdatedAt}`:null,customerPath:`/k/${row.organizationSlug}/${row.branchSlug}`};}
+type ContextRow=Omit<CafeContext,"customerPath"|"logoUrl"> & {logoKey:string|null;brandUpdatedAt:number;primaryQrCode?:string|null;role?:BranchAccess["role"]};
+function context(row:ContextRow):CafeContext{return {id:row.id,organizationId:row.organizationId,name:row.name,branch:row.branch,organizationSlug:row.organizationSlug,branchSlug:row.branchSlug,tableCount:row.tableCount,primaryColor:row.primaryColor,backgroundColor:row.backgroundColor,logoUrl:row.logoKey?`/api/logo/${encodeURIComponent(row.organizationId)}?v=${row.brandUpdatedAt}`:null,customerPath:row.primaryQrCode?`/q/${row.primaryQrCode}`:"/"};}
 export async function branchContext(id:string){await backfillLegacy(db());const row=await db().prepare(`SELECT ${columns} FROM ${joined} WHERE b.id=?`).bind(id).first<ContextRow>();if(!row)throw new AppError("Şube bulunamadı.",404);return context(row);}
 export async function slugContext(organization:string,branch:string){await backfillLegacy(db());const row=await db().prepare(`SELECT ${columns} FROM ${joined} WHERE o.slug=? AND b.slug=?`).bind(organization,branch).first<ContextRow>();if(!row)throw new AppError("Kafe bulunamadı.",404);return context(row);}
-export async function publicContext(input:{qrCode?:string|null;branchId?:string|null;organization?:string|null;branchSlug?:string|null}){
+export async function publicContext(input:{qrCode?:string|null;branchId?:string|null}){
  await backfillLegacy(db());
- if(input.qrCode){const qr=await db().prepare("SELECT cafe_id,table_number FROM qr_links WHERE code=?").bind(input.qrCode).first<{cafe_id:string;table_number:number}>();if(!qr)throw new AppError("QR bağlantısı geçersiz.",404);if(input.branchId&&input.branchId!==qr.cafe_id)throw new AppError("QR ve şube eşleşmiyor.");return {cafe:await branchContext(qr.cafe_id),tableNumber:qr.table_number};}
- if(input.organization||input.branchSlug){if(!input.organization||!input.branchSlug)throw new AppError("Kafe adresi eksik.",404);return {cafe:await slugContext(input.organization,input.branchSlug),tableNumber:null};}
- return {cafe:await branchContext(input.branchId||"avlu-moda"),tableNumber:null};
+ if(typeof input.qrCode!=="string"||!/^[a-f0-9]{32}$/.test(input.qrCode))throw new AppError("QR bağlantısı geçersiz.",404);
+ const qr=await db().prepare("SELECT cafe_id,table_number FROM qr_links WHERE code=?").bind(input.qrCode).first<{cafe_id:string;table_number:number}>();
+ if(!qr)throw new AppError("QR bağlantısı geçersiz.",404);
+ if(input.branchId&&input.branchId!==qr.cafe_id)throw new AppError("QR ve şube eşleşmiyor.");
+ return {cafe:await branchContext(qr.cafe_id),tableNumber:qr.table_number};
 }
 export async function signedUser(){
  const user=await getCurrentUser();if(!user)throw new AppError("Hesabınızla giriş yapın.",401);
  await backfillLegacy(db());
  // The configured original owner can bootstrap the platform exactly once.
  // An explicit legacy Avlu membership preserves that owner's original pilot access.
+ const env=runtimeEnv();
  if(env.ADMIN_EMAIL&&user.email.toLowerCase()===env.ADMIN_EMAIL.toLowerCase()){
   const now=Date.now();await db().batch([
    db().prepare("INSERT INTO platform_admins (user_id,created_at) SELECT ?,? WHERE NOT EXISTS (SELECT 1 FROM platform_admins)").bind(user.userId,now),

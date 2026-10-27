@@ -6,7 +6,7 @@ export type Role = "owner"|"manager"|"staff";
 export type CafeContext = {id:string;organizationId:string;name:string;branch:string;organizationSlug:string;branchSlug:string;tableCount:number;primaryColor:string;backgroundColor:string;logoUrl:string|null;customerPath:string};
 export type BranchAccess = CafeContext & {role:Role};
 export type OrganizationRecord={id:string;name:string;slug:string;primaryColor:string;backgroundColor:string;logoUrl:string|null};
-export type BranchRecord={id:string;organizationId:string;name:string;slug:string;tableCount:number};
+export type BranchRecord={id:string;organizationId:string;name:string;slug:string;tableCount:number;customerPath?:string|null};
 export const DEFAULT_THEME={primaryColor:"#a52d51",backgroundColor:"#3f1d31"};
 export class AppError extends Error { constructor(message: string, public status = 400) {super(message);} }
 
@@ -17,8 +17,8 @@ export function validateSubmission(input: Record<string, unknown>) {
   if (typeof input.token !== "string" || !/^[a-f0-9]{64}$/.test(input.token)) throw new AppError("Takip bağlantısı oluşturulamadı. Sayfayı yenileyin.");
   if (input.website) throw new AppError("Bildirim gönderilemedi.");
   if (typeof input.shareTable !== "boolean") throw new AppError("Masa tercihinizi kontrol edin.");
-  if (input.qrCode && (typeof input.qrCode !== "string" || !/^[a-f0-9]{32}$/.test(input.qrCode))) throw new AppError("QR bağlantısı geçersiz.",404);
-  return { message, category: input.category as string, token: input.token, shareTable: input.shareTable, qrCode: typeof input.qrCode === "string" ? input.qrCode : null };
+  if (typeof input.qrCode !== "string" || !/^[a-f0-9]{32}$/.test(input.qrCode)) throw new AppError("QR bağlantısı geçersiz.", 404);
+  return { message, category: input.category as string, token: input.token, shareTable: input.shareTable, qrCode: input.qrCode };
 }
 
 export type StoredSubmission = { cafe_id: string; message: string; category: string; table_number: number | null };

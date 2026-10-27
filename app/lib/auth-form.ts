@@ -2,7 +2,8 @@ export function singleQueryValue(value: string | string[] | undefined): string |
   return typeof value === "string" ? value : undefined;
 }
 
-export function authErrorMessage(payload: unknown): string {
+export function authErrorMessage(payload: unknown, status?: number): string {
+  if (status === 429) return "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.";
   const code = payload && typeof payload === "object" && "code" in payload ? payload.code : null;
   switch (code) {
     case "INVALID_EMAIL_OR_PASSWORD": return "E-posta veya parola hatalı.";

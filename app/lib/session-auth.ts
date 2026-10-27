@@ -60,12 +60,17 @@ export function createSessionAuth({
   sendResetPassword,
 }: SessionAuthConfig): SessionAuthInstance {
   if (secret.trim().length < 32) throw new AppError("Oturum yapılandırması eksik.", 503);
-  const origin = new URL(baseURL).origin;
+  const parsedOrigin = new URL(baseURL);
+  const origin = parsedOrigin.origin;
+  const isLoopback = ["127.0.0.1", "localhost"].includes(parsedOrigin.hostname);
   const instance = betterAuth({
     database,
     baseURL: origin,
     secret,
     trustedOrigins: [origin],
+    rateLimit: {
+      enabled: !isLoopback,
+    },
     user: { modelName: "auth_users" },
     session: { modelName: "auth_sessions", expiresIn: 3600, updateAge: 3600, cookieCache: { enabled: false } },
     account: { modelName: "auth_accounts", accountLinking: { enabled: false } },
