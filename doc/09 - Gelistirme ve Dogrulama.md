@@ -26,7 +26,7 @@ Yerel işletme girişi: `/signin-with-chatgpt?return_to=/yonetim`. Bu test giri�
 npm run check
 ```
 
-Bu komut TypeScript → birim testleri → üretim build sırasını izler ve ilk başarısızlıkta durur. Tekil komutlar: `npm run typecheck`, `npm test`, `npm run build`. API testleri yerel veritabanını değiştirdiği için bu güvenli başlangıç kontrolüne dahil değildir.
+Bu komut TypeScript → ESLint → birim testleri → üretim build sırasını izler ve ilk başarısızlıkta durur. Tekil komutlar: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. API testleri yerel veritabanını değiştirdiği için bu güvenli başlangıç kontrolüne dahil değildir.
 
 Yerel sunucu açıkken:
 
@@ -39,7 +39,7 @@ npm run test:api
 
 ## Migration ve üretim sınırı
 
-`0000_happy_butterfly.sql` ve `0001_windy_wallop.sql` uygulanmış geçmiş olarak korunur. Yeni şema değişikliği yeni migration üretir. Aynı SQL'i mevcut veritabanına tekrar uygulama. Yerel ve hosted veritabanları ayrıdır.
+`0000_happy_butterfly.sql`, `0001_windy_wallop.sql` ve `0002_omniscient_blue_marvel.sql` sıralı migration geçmişidir (`0002` Better Auth tablolarını içerir; özel test kutusu `spike_mail` üretim şemasında yer almaz). Yeni şema değişikliği yeni migration üretir. Aynı SQL'i mevcut veritabanına tekrar uygulama. Yerel ve hosted veritabanları ayrıdır.
 
 ## Kurulum sırası ve bağımlılık envanteri
 
@@ -47,7 +47,7 @@ npm run test:api
 2. Temiz klonda proje kökünden `npm run install:ci` çalıştır. Kilit dosyası korunur; mevcut çalışma kopyasında gereksiz yeniden kurulum yapma.
 3. README'deki yalnızca yerel deneme için tanımlanmış `ADMIN_EMAIL` ve `RATE_LIMIT_SALT` anahtarlarını `.dev.vars` içinde ayarla. Gerçek değerleri Git'e ekleme. Bu tur mevcut gizli dosya okunmadı veya değiştirilmedi.
 4. `npm run build` ile `dist/server/wrangler.json` üret.
-5. Yalnızca boş yerel veritabanında README'deki Wrangler komutuyla önce `drizzle/0000_happy_butterfly.sql`, sonra `drizzle/0001_windy_wallop.sql` uygula. Mevcut veritabanında yalnızca eksik migration uygulanır; bu tur migration tekrar çalıştırılmadı.
+5. Yalnızca boş yerel veritabanında README'deki Wrangler komutuyla sırasıyla `drizzle/0000_happy_butterfly.sql`, `drizzle/0001_windy_wallop.sql` ve `drizzle/0002_omniscient_blue_marvel.sql` uygula. Mevcut veritabanında yalnızca eksik migration uygulanır.
 6. `npm run dev -- --hostname 127.0.0.1` ile geliştirme sunucusunu aç. Başka terminalde `npm run check` ve gerektiğinde `TEST_ORIGIN` ayarlayarak `npm run test:api` çalıştır.
 
 | Bağımlılık | Kaynak / sınır |
