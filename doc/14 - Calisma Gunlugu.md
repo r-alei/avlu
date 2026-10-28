@@ -107,3 +107,11 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - Kullanıcının istediği üzerine bu sohbetteki ürün/altyapı düşünceleri [[18 - Is Modeli ve Altyapi Kararlari]] notunda toplandı: satışla açılan abonelik, tek giriş + rol, gizli panelin güvenlik değeri, veritabanının sunucuda olması, Render seçimi ve Supabase/Turso/VPS karşılaştırması, e-posta seçenekleri (Gmail SMTP → alan adı + Resend/Brevo), amaca göre açık boşluklar.
 - [[00 - Proje Beyni]], [[04 - Kararlar ve Tasarim Ilkeleri]], [[10 - Yol Haritasi]], [[11 - Urun Sahipligi ve Gecis]], [[12 - Devir Metni]] ve [[13 - Acik Sorular ve Riskler]] bu kararlara göre güncellendi. Kod değişikliği yok.
 - Bekleyen: kullanıcı Avlu'ya özel Gmail hesabı ve uygulama şifresini hazırlayacak; ardından SMTP gönderimi eklenecek.
+
+## 2026-10-28 - SMTP e-posta gönderimi (Spacemail)
+
+- Kullanıcı Gmail/Resend yerine elindeki `help@repetion.com` Spacemail kutusunu seçti ("şu an ek güvenlik önlemine gerek yok"). Not: uygulama posta kutusu şifresini tutar; ileride Resend'e geçiş yalnızca `SMTP_*` değişikliğidir.
+- `app/lib/mailer.ts` (nodemailer 10.2.1): `SMTP_HOST`, `SMTP_PORT` (465 SSL / 587 STARTTLS), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`; doğrulama ve parola sıfırlama şablonları (HTML kaçışlı). `session-auth.ts` canlı adreste SMTP'yi, yerelde test kutusunu (`local_mail`) kullanır; SMTP yoksa canlıda 503 korunur.
+- `render.yaml`: `SMTP_HOST=mail.spacemail.com`, `SMTP_PORT=465`; `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` panelden (`sync: false`). `.env.example` güncellendi.
+- `npm run mail:test -- alici@ornek.com`: `.env.local` değerleriyle gerçek test e-postası gönderir. `tests/mailer.test.mjs` eklendi; `npm run check` geçti.
+- Karar notu: QR kartları `onrender.com` adresiyle basılmaz; basımdan önce kontrolümüzde kalıcı bir adres (ör. `avlu.repetion.com`) bağlanır.

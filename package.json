@@ -10,9 +10,10 @@
     "build": "node ./node_modules/next/dist/bin/next build",
     "start": "node ./node_modules/next/dist/bin/next start",
     "lint": "eslint . --ignore-pattern .next",
-    "test": "node --experimental-transform-types --test tests/domain.test.mjs tests/branding.test.mjs tests/legacy-backfill.test.mjs tests/auth-links.test.mjs tests/auth-form.test.mjs tests/session-auth.test.mjs tests/backup.test.mjs",
+    "test": "node --experimental-transform-types --test tests/domain.test.mjs tests/branding.test.mjs tests/legacy-backfill.test.mjs tests/auth-links.test.mjs tests/auth-form.test.mjs tests/session-auth.test.mjs tests/backup.test.mjs tests/mailer.test.mjs",
     "test:api": "node tests/api-flow.mjs && node tests/tenancy-api.mjs",
     "test:auth-ui": "node tests/auth-ui.mjs",
+    "mail:test": "node --env-file-if-exists=.env.local --experimental-transform-types scripts/mail-test.mjs",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "db:generate": "drizzle-kit generate"
@@ -22,6 +23,7 @@
     "drizzle-orm": "0.45.2",
     "lucide-react": "^1.31.0",
     "next": "16.3.4",
+    "nodemailer": "10.2.1",
     "qrcode": "1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6"
@@ -29,6 +31,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
+    "@types/nodemailer": "8.0.2",
     "@types/qrcode": "1.5.5",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",

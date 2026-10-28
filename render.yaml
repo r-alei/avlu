@@ -33,3 +33,15 @@ services:
       # Verified email of the platform owner (first platform-admin bootstrap only).
       - key: ADMIN_EMAIL
         sync: false
+      # Outgoing email (verification, password reset). Spacemail: 465 = SSL.
+      - key: SMTP_HOST
+        value: mail.spacemail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      # Optional display sender, e.g. "Avlu <help@repetion.com>"; defaults to SMTP_USER.
+      - key: MAIL_FROM
+        sync: false

@@ -3,8 +3,9 @@ import type { AuthenticatedUser } from "./auth-user.ts";
 import { AppError } from "./domain.ts";
 import { applicationUser, type ProviderSession } from "./session-user.ts";
 import type { Database } from "./runtime.ts";
+import { createSmtpSender, resetPasswordMail, smtpConfigFromEnv, verificationMail, type SmtpEnv } from "./mailer.ts";
 
-export type SessionRuntimeEnv = {
+export type SessionRuntimeEnv = SmtpEnv & {
   DB?: Database;
   AUTH_SECRET?: string;
   AUTH_ORIGIN?: string;
@@ -139,14 +140,19 @@ function getRuntimeSessionAuth(runtimeEnv: SessionRuntimeEnv, requestOrigin?: st
           .run();
       }
     : undefined;
-  const key = `${config.baseURL}:${config.secret}:${isLocalLoopback ? "local" : "prod"}`;
+  // Local loopback always uses the local mail box (tests read it); real SMTP is used
+  // only on a configured public origin. Without SMTP there, email routes fail closed (503).
+  const smtp = isLocalLoopback ? undefined : smtpConfigFromEnv(runtimeEnv);
+  const mailKey = smtp ? [smtp.host, smtp.port, smtp.user, smtp.pass, smtp.from].join(":") : "nomail";
+  const key = `${config.baseURL}:${config.secret}:${isLocalLoopback ? "local" : "prod"}:${mailKey}`;
   if (!cachedAuth || cachedAuth.key !== key) {
+    const send = smtp ? createSmtpSender(smtp) : undefined;
     cachedAuth = {
       key,
       instance: createSessionAuth({
         ...config,
-        sendVerificationEmail: localMailSink,
-        sendResetPassword: localMailSink,
+        sendVerificationEmail: send ? ({ user, url }) => send(verificationMail(user.email, url)) : localMailSink,
+        sendResetPassword: send ? ({ user, url }) => send(resetPasswordMail(user.email, url)) : localMailSink,
       }),
     };
   }

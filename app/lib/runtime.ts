@@ -218,6 +218,11 @@ export type AvluRuntimeEnv = {
   RATE_LIMIT_SALT?: string;
   AUTH_SECRET?: string;
   AUTH_ORIGIN?: string;
+  SMTP_HOST?: string;
+  SMTP_PORT?: string;
+  SMTP_USER?: string;
+  SMTP_PASS?: string;
+  MAIL_FROM?: string;
 };
 
 export function runtimeEnv(): AvluRuntimeEnv {
@@ -230,5 +235,10 @@ export function runtimeEnv(): AvluRuntimeEnv {
     RATE_LIMIT_SALT: process.env.RATE_LIMIT_SALT,
     AUTH_SECRET: process.env.AUTH_SECRET,
     AUTH_ORIGIN: process.env.AUTH_ORIGIN,
+    SMTP_HOST: process.env.SMTP_HOST,
+    SMTP_PORT: process.env.SMTP_PORT,
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS,
+    MAIL_FROM: process.env.MAIL_FROM,
   };
 }
