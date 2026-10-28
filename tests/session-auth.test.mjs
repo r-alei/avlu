@@ -47,7 +47,7 @@ test("0002 auth migration provisions an empty SQLite database for Better Auth wi
   sqlite.exec("PRAGMA foreign_keys = ON;");
   try {
     const database = createDatabase(sqlite);
-    for (const file of ["0000_happy_butterfly.sql", "0001_windy_wallop.sql", "0002_omniscient_blue_marvel.sql"]) {
+    for (const file of ["0000_happy_butterfly.sql", "0001_windy_wallop.sql", "0002_omniscient_blue_marvel.sql", "0003_stored_files.sql", "0004_auth_limits.sql"]) {
       const sql = await readFile(path.resolve("drizzle", file), "utf8");
       for (const statement of sql.split(";").filter(value => value.trim())) {
         await database.prepare(statement).run();

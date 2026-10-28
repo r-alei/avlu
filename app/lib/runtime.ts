@@ -38,6 +38,7 @@ export const MIGRATIONS: Array<[table: string, file: string]> = [
   ["organizations", "drizzle/0001_windy_wallop.sql"],
   ["auth_users", "drizzle/0002_omniscient_blue_marvel.sql"],
   ["files", "drizzle/0003_stored_files.sql"],
+  ["auth_email_sends", "drizzle/0004_auth_limits.sql"],
 ];
 
 let envLoaded = false;

@@ -13,7 +13,7 @@ async function freshDatabase() {
 
 test("libSQL adapter migrates an empty database once", async () => {
   const { database, applied } = await freshDatabase();
-  assert.equal(applied.length, 4);
+  assert.equal(applied.length, 5);
   assert.deepEqual(await migrateDatabase(database, file => readFileSync(file, "utf8")), []);
   const tables = (await database.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results.map(r => r.name);
   for (const table of ["feedback", "organizations", "auth_users", "files"]) assert.ok(tables.includes(table), table);

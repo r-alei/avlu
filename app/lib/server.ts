@@ -1,3 +1,4 @@
+import { clientIp } from "./client-ip";
 import { runtimeEnv,type Database } from "./runtime";
 import { AppError } from "./domain";
 
@@ -27,7 +28,7 @@ export async function readBody(request:Request):Promise<Record<string,unknown>>{
  try{const body=JSON.parse(new TextDecoder().decode(bytes));if(!body||Array.isArray(body)||typeof body!=="object")throw new Error();return body;}catch{throw new AppError("İstek okunamadı.");}
 }
 export async function rateLimit(request:Request){
- const ip=request.headers.get("cf-connecting-ip")||"unavailable";
+ const ip=clientIp(request.headers);
  const now=Date.now();const bucket=Math.floor(now/600000);
  const env=runtimeEnv();const key=await sha256(`${env.RATE_LIMIT_SALT||"local-preview"}:${ip}:${bucket}`);
  const row=await db().prepare("INSERT INTO rate_limits (key,hits,expires_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET hits=hits+1 RETURNING hits").bind(key,now+600000).first<{hits:number}>();

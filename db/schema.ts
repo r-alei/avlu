@@ -110,3 +110,14 @@ export const files = sqliteTable("files", {
   etag: text("etag").notNull(), body: blob("body", { mode: "buffer" }).notNull(),
   createdAt: integer("created_at").notNull(),
 });
+
+// Verification/reset emails sent per address (hashed), for per-address resend limits.
+export const authEmailSends = sqliteTable("auth_email_sends", {
+  id: integer("id").primaryKey({ autoIncrement: true }), emailHash: text("email_hash").notNull(),
+  sentAt: integer("sent_at").notNull(),
+}, t => [index("auth_email_sends_hash_sent").on(t.emailHash, t.sentAt)]);
+// Better Auth IP rate limits (rateLimit.storage = "database"): shared across serverless instances.
+export const authRateLimits = sqliteTable("auth_rate_limits", {
+  id: text("id").primaryKey(), key: text("key").notNull().unique(),
+  count: integer("count").notNull(), lastRequest: integer("lastRequest").notNull(),
+});

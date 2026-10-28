@@ -10,7 +10,7 @@
     "build": "npm run db:migrate && node ./node_modules/next/dist/bin/next build",
     "start": "node ./node_modules/next/dist/bin/next start",
     "lint": "eslint . --ignore-pattern .next",
-    "test": "node --experimental-transform-types --test tests/domain.test.mjs tests/branding.test.mjs tests/legacy-backfill.test.mjs tests/auth-links.test.mjs tests/auth-form.test.mjs tests/session-auth.test.mjs tests/backup.test.mjs tests/mailer.test.mjs tests/libsql.test.mjs tests/notify.test.mjs",
+    "test": "node --experimental-transform-types --test tests/domain.test.mjs tests/branding.test.mjs tests/legacy-backfill.test.mjs tests/auth-links.test.mjs tests/auth-form.test.mjs tests/session-auth.test.mjs tests/backup.test.mjs tests/mailer.test.mjs tests/libsql.test.mjs tests/notify.test.mjs tests/email-limit.test.mjs",
     "test:api": "node tests/api-flow.mjs && node tests/tenancy-api.mjs",
     "test:auth-ui": "node tests/auth-ui.mjs",
     "mail:test": "node --env-file-if-exists=.env.local --experimental-transform-types scripts/mail-test.mjs",

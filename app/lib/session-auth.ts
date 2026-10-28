@@ -3,10 +3,12 @@ import type { AuthenticatedUser } from "./auth-user.ts";
 import { AppError } from "./domain.ts";
 import { applicationUser, type ProviderSession } from "./session-user.ts";
 import type { Database } from "./runtime.ts";
+import { consumeEmailSend, emailHash, emailLimitResponse } from "./email-limit.ts";
 import { createSmtpSender, resetPasswordMail, smtpConfigFromEnv, verificationMail, type SmtpEnv } from "./mailer.ts";
 
 export type SessionRuntimeEnv = SmtpEnv & {
   DB?: Database;
+  RATE_LIMIT_SALT?: string;
   AUTH_SECRET?: string;
   AUTH_ORIGIN?: string;
 };
@@ -21,6 +23,10 @@ export type SessionAuthConfig = {
   secret: string;
   baseURL: string;
   cookiePrefix?: string;
+  /** Salt for hashing addresses in the per-address email limit. */
+  rateLimitSalt?: string;
+  /** Defaults to on for public origins and off on local loopback (tests resend immediately). */
+  limitEmails?: boolean;
   sendVerificationEmail?: (payload: VerificationEmailPayload) => Promise<void>;
   sendResetPassword?: (payload: VerificationEmailPayload) => Promise<void>;
 };
@@ -58,6 +64,8 @@ export function createSessionAuth({
   secret,
   baseURL,
   cookiePrefix = "avlu",
+  rateLimitSalt = "",
+  limitEmails,
   sendVerificationEmail,
   sendResetPassword,
 }: SessionAuthConfig): SessionAuthInstance {
@@ -72,6 +80,15 @@ export function createSessionAuth({
     trustedOrigins: [origin],
     rateLimit: {
       enabled: !isLoopback,
+      // Stored in the database: in-memory counters do not survive across serverless instances.
+      storage: "database",
+      modelName: "auth_rate_limits",
+      // Per-IP ceilings for email-sending routes; the per-address limit is applied in handler().
+      customRules: {
+        "/sign-up/email": { window: 3600, max: 10 },
+        "/send-verification-email": { window: 3600, max: 10 },
+        "/request-password-reset": { window: 3600, max: 10 },
+      },
     },
     user: { modelName: "auth_users" },
     session: { modelName: "auth_sessions", expiresIn: 3600, updateAge: 3600, cookieCache: { enabled: false } },
@@ -121,10 +138,21 @@ export function createSessionAuth({
       if (!sendVerificationEmail && (pathname.endsWith("/sign-up/email") || pathname.endsWith("/send-verification-email"))) {
         return Response.json({ code: "EMAIL_PROVIDER_UNCONFIGURED", error: "E-posta doğrulama gönderimi henüz yapılandırılmadı." }, { status: 503 });
       }
+      if ((limitEmails ?? !isLoopback) && request.method === "POST" && EMAIL_ROUTES.some(route => pathname.endsWith(route))) {
+        const body: unknown = await request.clone().json().catch(() => null);
+        const email = body && typeof body === "object" && "email" in body && typeof body.email === "string" ? body.email : "";
+        if (email.trim()) {
+          const result = await consumeEmailSend(database, emailHash(email, rateLimitSalt));
+          if (!result.allowed) return emailLimitResponse(result.retryAfter);
+        }
+      }
       return instance.handler(request);
     },
   };
 }
+
+// Routes that send an email to the address in the request body.
+const EMAIL_ROUTES = ["/sign-up/email", "/send-verification-email", "/request-password-reset"];
 
 let cachedAuth: { key: string; instance: SessionAuthInstance } | undefined;
 
@@ -151,6 +179,7 @@ function getRuntimeSessionAuth(runtimeEnv: SessionRuntimeEnv, requestOrigin?: st
       key,
       instance: createSessionAuth({
         ...config,
+        rateLimitSalt: runtimeEnv.RATE_LIMIT_SALT ?? "",
         sendVerificationEmail: send ? ({ user, url }) => send(verificationMail(user.email, url)) : localMailSink,
         sendResetPassword: send ? ({ user, url }) => send(resetPasswordMail(user.email, url)) : localMailSink,
       }),

@@ -77,6 +77,9 @@ try{
  await page.getByRole('link',{name:'E-postanı doğrula',exact:true}).click();
  await page.getByRole('button',{name:'Bağlantıyı yeniden gönder',exact:true}).click();
  await page.getByRole('status').filter({hasText:'E-postanı kontrol et.'}).waitFor();
+ const cooldownButton=page.getByRole('button',{name:/Tekrar göndermek için \d+ sn/});
+ await cooldownButton.waitFor();
+ assert.ok(await cooldownButton.isDisabled(),'resend button must wait before the next email');
  const mail=sql('SELECT url FROM local_mail WHERE email='+quote(email));
  assert.equal(mail.length,1);
  verificationURL=mail[0].url;

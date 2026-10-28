@@ -124,3 +124,11 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - `scripts/db-migrate.mjs` + `npm run db:migrate`; `npm run build` önce bunu çalıştırır (Turso yoksa atlar). `vercel.json`: `fra1`.
 - `tests/libsql.test.mjs`: migration, satır eşleme, `INSERT OR IGNORE` değişiklik sayısı, atomik batch + `changes()`, logo deposu ve Better Auth kayıt→doğrulama→giriş→parola sıfırlama.
 - Doğrulama: `npm run check` (25 test, build) yerel modda; ayrıca geliştirme veritabanının kopyası libSQL modunda (`TURSO_DATABASE_URL=file:...`, port 5180) `test:api` ve `test:auth-ui` geçti. Geçici veritabanı silindi; kullanıcının 5173'teki sunucusuna dokunulmadı.
+
+## 2026-10-28 - E-posta tekrar sınırı ve IP düzeltmesi
+
+- Adres başına sınır (`app/lib/email-limit.ts`, `auth_email_sends`): aynı adrese 60 sn'de 1, kayan bir saatte en fazla 5 doğrulama/parola sıfırlama e-postası; tek SQL ifadesiyle atomik, 429 + `retryAfter`. Yerel loopback'te kapalı (testler hemen tekrar gönderir).
+- Better Auth IP sınırı bellekten veritabanına (`auth_rate_limits`): Vercel'de örnekler arasında paylaşılır; e-posta gönderen rotalara IP başına saatte 10.
+- Ekran: gönderimden sonra `Tekrar göndermek için N sn` geri sayımı; kayıttan sonra doğrulama sayfası geri sayımla açılır (`sent=1`).
+- Hata düzeltmesi: müşteri bildirim sınırlayıcısı IP'yi yalnızca Cloudflare başlığından okuyordu; Vercel'de bütün müşteriler tek kovayı (10 dk'da 50) paylaşıyordu. `app/lib/client-ip.ts`: `x-real-ip` → `cf-connecting-ip` → `x-forwarded-for`.
+- Doğrulama: 32 test + build; geliştirme DB kopyasında `test:api` ve `test:auth-ui` (geri sayım kontrolü dahil) geçti.

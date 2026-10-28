@@ -1,12 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Brand } from "./shared";
-import { authErrorMessage } from "../lib/auth-form";
+import { authErrorMessage, waitText } from "../lib/auth-form";
 import { safeReturnPath } from "../lib/auth-links";
 
 type Mode = "login" | "register" | "verify" | "logout" | "reset";
-export default function AuthScreen({ mode, returnTo = "/isletme", email = "", verified = false, reset = false, resetToken, resetError = false }: {
-  mode: Mode; returnTo?: string; email?: string; verified?: boolean; reset?: boolean; resetToken?: string; resetError?: boolean;
+// Seconds between two verification / reset emails; the server enforces the same limit.
+const RESEND_SECONDS = 60;
+
+export default function AuthScreen({ mode, returnTo = "/isletme", email = "", verified = false, reset = false, resetToken, resetError = false, sent = false }: {
+  mode: Mode; returnTo?: string; email?: string; verified?: boolean; reset?: boolean; resetToken?: string; resetError?: boolean; sent?: boolean;
 }) {
   const destination = safeReturnPath(returnTo);
   const [address, setAddress] = useState(email.slice(0, 254));
@@ -14,15 +17,24 @@ export default function AuthScreen({ mode, returnTo = "/isletme", email = "", ve
   const [error, setError] = useState(resetError ? "Sıfırlama bağlantısı geçersiz veya süresi dolmuş." : "");
   const [notice, setNotice] = useState(verified ? "E-posta adresin doğrulandı." : reset ? "Parolan güncellendi. Giriş yapabilirsin." : "");
   const [needsVerification, setNeedsVerification] = useState(false);
+  // Just signed up: the verification email was sent a moment ago.
+  const [cooldown, setCooldown] = useState(mode === "verify" && sent ? RESEND_SECONDS : 0);
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown(value => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
   const query = `return_to=${encodeURIComponent(destination)}&email=${encodeURIComponent(address)}`;
   const login = `/giris?${query}`;
   const verification = `/eposta-dogrulama?${query}`;
   const hasResetToken = mode === "reset" && Boolean(resetToken);
+  const sendsEmail = mode === "verify" || (mode === "reset" && !hasResetToken);
+  const waiting = sendsEmail && cooldown > 0;
   const title = mode === "register" ? "Hesap oluştur" : mode === "verify" ? "E-postanı doğrula" : mode === "logout" ? "Çıkış yap" : mode === "reset" ? (hasResetToken ? "Yeni parola belirle" : "Parola sıfırla") : "Giriş yap";
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || waiting) return;
     const form = new FormData(event.currentTarget);
     setBusy(true); setError(""); setNotice(""); setNeedsVerification(false);
     const callbackURL = `${location.origin}/giris?${query}&verified=1`;
@@ -40,12 +52,15 @@ export default function AuthScreen({ mode, returnTo = "/isletme", email = "", ve
       if (!response.ok) {
         setNeedsVerification(Boolean(payload && typeof payload === "object" && "code" in payload && payload.code === "EMAIL_NOT_VERIFIED"));
         setError(authErrorMessage(payload, response.status));
+        const retryAfter = payload && typeof payload === "object" && "retryAfter" in payload && typeof payload.retryAfter === "number" ? payload.retryAfter : 0;
+        if (response.status === 429 && sendsEmail) setCooldown(Math.max(retryAfter, 1));
         return;
       }
+      if (sendsEmail) setCooldown(RESEND_SECONDS);
       if (mode === "verify") setNotice("E-postanı kontrol et.");
       else if (mode === "reset" && !hasResetToken) setNotice("Sıfırlama bağlantısı için e-postanı kontrol et.");
       else if (hasResetToken) location.assign(`${login}&reset=1`);
-      else location.assign(mode === "register" ? verification : destination);
+      else location.assign(mode === "register" ? `${verification}&sent=1` : destination);
     } catch {
       setError("Bağlantı kurulamadı. Tekrar dene.");
     } finally {
@@ -66,7 +81,7 @@ export default function AuthScreen({ mode, returnTo = "/isletme", email = "", ve
         {mode !== "logout" && !hasResetToken && <label htmlFor="auth-email">E-posta<input id="auth-email" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} value={address} onChange={event => setAddress(event.target.value)}/></label>}
         {(mode === "login" || mode === "register" || hasResetToken) && <label htmlFor="auth-password">Parola<input id="auth-password" name="password" type="password" autoComplete={mode === "register" || hasResetToken ? "new-password" : "current-password"} required minLength={mode === "register" || hasResetToken ? 12 : undefined} maxLength={128} aria-describedby={mode === "register" || hasResetToken ? "auth-password-hint" : undefined}/></label>}
         {(mode === "register" || hasResetToken) && <p className="auth-hint" id="auth-password-hint">En az 12 karakter.</p>}
-        <button type="submit" className="primary full">{busy ? "Gönderiliyor…" : mode === "verify" ? "Bağlantıyı yeniden gönder" : mode === "reset" && !hasResetToken ? "Sıfırlama bağlantısı gönder" : hasResetToken ? "Parolayı güncelle" : title}</button>
+        <button type="submit" className="primary full" disabled={waiting}>{busy ? "Gönderiliyor…" : waiting ? `Tekrar göndermek için ${waitText(cooldown)}` : mode === "verify" ? "Bağlantıyı yeniden gönder" : mode === "reset" && !hasResetToken ? "Sıfırlama bağlantısı gönder" : hasResetToken ? "Parolayı güncelle" : title}</button>
       </fieldset>
     </form>
     {needsVerification && <a className="text-link" href={verification}>E-postanı doğrula</a>}

@@ -2,7 +2,15 @@ export function singleQueryValue(value: string | string[] | undefined): string |
   return typeof value === "string" ? value : undefined;
 }
 
+export function waitText(seconds: number): string {
+  return seconds > 90 ? `${Math.ceil(seconds / 60)} dk` : `${Math.max(1, Math.ceil(seconds))} sn`;
+}
+
 export function authErrorMessage(payload: unknown, status?: number): string {
+  if (status === 429 && payload && typeof payload === "object" && "code" in payload && payload.code === "EMAIL_RATE_LIMITED") {
+    const seconds = "retryAfter" in payload && typeof payload.retryAfter === "number" ? payload.retryAfter : 60;
+    return `Yeni e-posta için ${waitText(seconds)} bekle.`;
+  }
   if (status === 429) return "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.";
   // 503 = server configuration problem (email sender, origin, secret); show the server's reason.
   if (status === 503 && payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string") return payload.error;
