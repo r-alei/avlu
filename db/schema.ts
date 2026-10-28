@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index, uniqueIndex, primaryKey } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, blob, index, uniqueIndex, primaryKey } from "drizzle-orm/sqlite-core";
 
 export const feedback = sqliteTable("feedback", {
   id: text("id").primaryKey(), cafeId: text("cafe_id").notNull(),
@@ -103,3 +103,10 @@ export const authVerifications = sqliteTable("auth_verifications", {
   createdAt: integer("createdAt", { mode: "timestamp_ms" }).notNull(),
   updatedAt: integer("updatedAt", { mode: "timestamp_ms" }).notNull(),
 }, t => [index("auth_verifications_identifier_idx").on(t.identifier)]);
+
+// Small uploaded files (logos). Stored in the database because serverless hosts have no persistent disk.
+export const files = sqliteTable("files", {
+  key: text("key").primaryKey(), contentType: text("content_type").notNull(),
+  etag: text("etag").notNull(), body: blob("body", { mode: "buffer" }).notNull(),
+  createdAt: integer("created_at").notNull(),
+});

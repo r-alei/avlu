@@ -115,3 +115,12 @@ Günlükteki tamamlanma bilgisi, proje beyni dosyalarının oluşturulmasını a
 - `render.yaml`: `SMTP_HOST=mail.spacemail.com`, `SMTP_PORT=465`; `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` panelden (`sync: false`). `.env.example` güncellendi.
 - `npm run mail:test -- alici@ornek.com`: `.env.local` değerleriyle gerçek test e-postası gönderir. `tests/mailer.test.mjs` eklendi; `npm run check` geçti.
 - Karar notu: QR kartları `onrender.com` adresiyle basılmaz; basımdan önce kontrolümüzde kalıcı bir adres (ör. `avlu.repetion.com`) bağlanır.
+
+## 2026-10-28 - Ücretsiz yayın: Vercel + Turso
+
+- Kullanıcı Render'ın aylık ücretini istemedi; Vercel + Turso onaylandı.
+- `app/lib/runtime.ts`: aynı `Database` arayüzü için ikinci uygulama `createLibsqlDatabase` (`@libsql/client` 0.18.0, üretimde HTTP istemcisi). `TURSO_DATABASE_URL` varsa Turso, yoksa yerel `node:sqlite`. `file:` adresi yerel libSQL dosyasıyla tam test yapmaya izin verir.
+- Logolar `files` tablosuna taşındı (`drizzle/0003_stored_files.sql`, `db/schema.ts`); yerel eski dosyalar yedek okuma yolu olarak korunur.
+- `scripts/db-migrate.mjs` + `npm run db:migrate`; `npm run build` önce bunu çalıştırır (Turso yoksa atlar). `vercel.json`: `fra1`.
+- `tests/libsql.test.mjs`: migration, satır eşleme, `INSERT OR IGNORE` değişiklik sayısı, atomik batch + `changes()`, logo deposu ve Better Auth kayıt→doğrulama→giriş→parola sıfırlama.
+- Doğrulama: `npm run check` (25 test, build) yerel modda; ayrıca geliştirme veritabanının kopyası libSQL modunda (`TURSO_DATABASE_URL=file:...`, port 5180) `test:api` ve `test:auth-ui` geçti. Geçici veritabanı silindi; kullanıcının 5173'teki sunucusuna dokunulmadı.

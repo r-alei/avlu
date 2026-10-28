@@ -16,7 +16,7 @@ tags: [avlu, merkez]
 **Başlangıç:** [[12 - Devir Metni]] · [[18 - Is Modeli ve Altyapi Kararlari]] · [[03 - Mevcut Durum]] · [[10 - Yol Haritasi]]
 
 > [!note] Durum — 2026-10-28
-> İş modeli netleşti: **satışla açılan abonelik**; kafeyi platform yöneticisi gizli panelden kurar, sahip davetle katılır. Yayın hedefi **Render** (kalıcı disk + SQLite, günlük yedek). E-posta gönderimi **Spacemail SMTP** (`help@repetion.com`, `mail.spacemail.com:465`) ile kodda hazır; şifre yalnızca `.env.local` ve Render paneline girilir. Sıradaki: push → Render'a ilk yayın → QR basmadan önce kalıcı adres (ör. `avlu.repetion.com`). Ayrıntı ve gerekçeler: [[18 - Is Modeli ve Altyapi Kararlari]]. Aşamalar [[12 - Devir Metni]], kanıtlar [[14 - Calisma Gunlugu]].
+> İş modeli netleşti: **satışla açılan abonelik**; kafeyi platform yöneticisi gizli panelden kurar, sahip davetle katılır. Yayın hedefi **Vercel (ücretsiz) + Turso (bulut SQLite, ücretsiz)**; kullanıcı aylık ücret istemedi. Vercel ücretsiz planı ticari kullanıma kapalı: ilk ödeme yapan kafede Vercel Pro'ya veya Render'a (`render.yaml` duruyor) geçilir. E-posta gönderimi **Spacemail SMTP** (`help@repetion.com`, `mail.spacemail.com:465`) ile kodda hazır; şifre yalnızca `.env.local` ve Render paneline girilir. Sıradaki: Turso + Vercel hesapları → ilk yayın → QR basmadan önce kalıcı adres (ör. `avlu.repetion.com`). Ayrıntı ve gerekçeler: [[18 - Is Modeli ve Altyapi Kararlari]]. Aşamalar [[12 - Devir Metni]], kanıtlar [[14 - Calisma Gunlugu]].
 
 ## Ürün
 

@@ -106,3 +106,17 @@ Teknik karar: gönderim **SMTP** ile yazılacak (Repetion'daki `nodemailer` yakl
 3. Abonelik durumu alanları ve askıya alma.
 4. Kapalı panel için anlık uyarı.
 5. Alan adı + profesyonel gönderici.
+
+## 8. Güncelleme (2026-10-28): Render yerine Vercel + Turso
+
+Kullanıcı aylık ~8 $ ödemek istemedi. Ücretsiz sunucularda kalıcı disk olmadığı için veritabanı **Turso**'ya (bulut SQLite) taşındı; SQL kuralları (`INSERT OR IGNORE`, `changes()`, atomik batch) aynen çalışıyor.
+
+| Konu | Karar |
+| --- | --- |
+| Uygulama | Vercel Hobby, bölge `fra1` (`vercel.json`) |
+| Veritabanı | Turso (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`); yerelde yine `data/avlu.sqlite` |
+| Şema | `npm run build` önce `db:migrate` çalıştırır; Turso'ya eksik migration'ları uygular |
+| Logolar | Diske değil veritabanındaki `files` tablosuna (`0003_stored_files.sql`); eski yerel logolar okunmaya devam eder |
+| Yedek | Turso'nun kendi geri yükleme özelliği; `VACUUM INTO` yedeği yalnızca Render/disk modunda |
+| Ticari sınır | Vercel Hobby ticari kullanıma kapalı. Pilot ücretsizken uygun; ilk ödeme alındığında Vercel Pro veya Render'a geçilir (kod iki yolu da destekler) |
+| Uyumak | Vercel uyumaz; QR anında açılır (Render ücretsiz plan 15 dk sonra uyuyordu, bu yüzden seçilmedi) |

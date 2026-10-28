@@ -1,0 +1,93 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createClient } from "@libsql/client";
+import { createDatabaseFileStore, createLibsqlDatabase, migrateDatabase } from "../app/lib/runtime.ts";
+
+async function freshDatabase() {
+  const client = createClient({ url: ":memory:" });
+  const database = createLibsqlDatabase(client);
+  const applied = await migrateDatabase(database, file => readFileSync(file, "utf8"));
+  return { client, database, applied };
+}
+
+test("libSQL adapter migrates an empty database once", async () => {
+  const { database, applied } = await freshDatabase();
+  assert.equal(applied.length, 4);
+  assert.deepEqual(await migrateDatabase(database, file => readFileSync(file, "utf8")), []);
+  const tables = (await database.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results.map(r => r.name);
+  for (const table of ["feedback", "organizations", "auth_users", "files"]) assert.ok(tables.includes(table), table);
+});
+
+test("libSQL adapter maps rows, first(), raw() and change counts", async () => {
+  const { database } = await freshDatabase();
+  const insert = database.prepare("INSERT OR IGNORE INTO rate_limits (key,hits,expires_at) VALUES (?,?,?)");
+  assert.equal((await insert.bind("k", 1, 10).run()).meta.changes, 1);
+  assert.equal((await insert.bind("k", 1, 10).run()).meta.changes, 0, "INSERT OR IGNORE reports no change");
+  assert.deepEqual(await database.prepare("SELECT key,hits FROM rate_limits WHERE key=?").bind("k").first(), { key: "k", hits: 1 });
+  assert.equal(await database.prepare("SELECT hits FROM rate_limits").first("hits"), 1);
+  assert.deepEqual(await database.prepare("SELECT key,hits FROM rate_limits").raw(), [["k", 1]]);
+  assert.equal(await database.prepare("SELECT * FROM rate_limits WHERE key=?").bind("none").first(), null);
+});
+
+test("libSQL batch is atomic and changes() works across its statements", async () => {
+  const { database } = await freshDatabase();
+  const put = (key, count) => database.prepare("INSERT INTO rate_limits (key,hits,expires_at) VALUES (?,?,0)").bind(key, count);
+  await assert.rejects(database.batch([put("a", 1), put("a", 2)]));
+  assert.equal(await database.prepare("SELECT COUNT(*) AS n FROM rate_limits").first("n"), 0, "failed batch rolls back");
+  await database.batch([
+    database.prepare("INSERT OR IGNORE INTO rate_limits (key,hits,expires_at) VALUES ('b',1,0)"),
+    database.prepare("INSERT INTO rate_limits (key,hits,expires_at) SELECT 'c',1,0 WHERE changes()=1"),
+    database.prepare("INSERT OR IGNORE INTO rate_limits (key,hits,expires_at) VALUES ('b',1,0)"),
+    database.prepare("INSERT INTO rate_limits (key,hits,expires_at) SELECT 'd',1,0 WHERE changes()=1"),
+  ]);
+  const keys = (await database.prepare("SELECT key FROM rate_limits ORDER BY key").all()).results.map(r => r.key);
+  assert.deepEqual(keys, ["b", "c"]);
+});
+
+test("database file store round-trips binary logos", async () => {
+  const { database } = await freshDatabase();
+  const files = createDatabaseFileStore(database);
+  const bytes = new Uint8Array([137, 80, 78, 71, 0, 255]);
+  await files.put("logos/org/x", bytes, "image/png");
+  const stored = await files.get("logos/org/x");
+  assert.ok(stored);
+  assert.deepEqual([...stored.body], [...bytes]);
+  assert.equal(stored.contentType, "image/png");
+  assert.match(stored.etag, /^"[0-9a-f]{32}"$/);
+  await files.delete("logos/org/x");
+  assert.equal(await files.get("logos/org/x"), null);
+});
+
+test("Better Auth sign-up, verification, sign-in and password reset work on the libSQL adapter", async () => {
+  const { randomBytes } = await import("node:crypto");
+  const { createSessionAuth } = await import("../app/lib/session-auth.ts");
+  const { applicationUser } = await import("../app/lib/session-user.ts");
+  const { database } = await freshDatabase();
+  const origin = "http://127.0.0.1:5173";
+  let verificationURL = "", resetURL = "";
+  const auth = createSessionAuth({
+    database, baseURL: origin, secret: randomBytes(32).toString("hex"),
+    async sendVerificationEmail({ url }) { verificationURL = url; },
+    async sendResetPassword({ url }) { resetURL = url; },
+  });
+  const post = (route, body, headers = {}) => auth.handler(new Request(`${origin}/api/auth/${route}`, {
+    method: "POST", headers: { Origin: origin, "Content-Type": "application/json", ...headers }, body: JSON.stringify(body),
+  }));
+  const email = "owner@example.test", password = randomBytes(18).toString("hex");
+  assert.equal((await post("sign-up/email", { name: "Kafe Sahibi", email, password })).status, 200);
+  assert.equal((await post("sign-in/email", { email, password })).status, 403, "unverified sign-in is refused");
+  assert.ok([200, 302].includes((await auth.handler(new Request(verificationURL))).status));
+  const signIn = await post("sign-in/email", { email, password });
+  assert.equal(signIn.status, 200);
+  const cookie = (signIn.headers.get("set-cookie") || "").split(";")[0];
+  assert.equal(applicationUser(await auth.api.getSession({ headers: new Headers({ Cookie: cookie }) }))?.email, email);
+
+  assert.equal((await post("request-password-reset", { email, redirectTo: `${origin}/parola-sifirla` })).status, 200);
+  const callback = await auth.handler(new Request(resetURL));
+  const token = new URL(callback.headers.get("location") || "", origin).searchParams.get("token");
+  const newPassword = randomBytes(18).toString("hex");
+  assert.equal((await post("reset-password", { token, newPassword })).status, 200);
+  assert.equal(applicationUser(await auth.api.getSession({ headers: new Headers({ Cookie: cookie }) })), null, "reset revokes sessions");
+  assert.equal((await post("sign-in/email", { email, password: newPassword })).status, 200);
+});
