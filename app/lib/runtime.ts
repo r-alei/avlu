@@ -343,6 +343,10 @@ function getOrCreateRuntime(): { db: Database; files: FileStore } {
     const db = createTursoDatabase(turso);
     runtime = { source, db, files: createDatabaseFileStore(db) };
   } else {
+    if (process.env.VERCEL) {
+      // Serverless file systems are read-only and ephemeral; a local SQLite file would fail or lose data.
+      throw new Error("TURSO_DATABASE_URL tanımlı değil: Vercel'de veritabanı olarak Turso gerekir (Settings → Environment Variables, Production).");
+    }
     const dbPath = sqliteDatabasePath();
     const resolved = dbPath === ":memory:" ? ":memory:" : path.resolve(/*turbopackIgnore: true*/ process.cwd(), dbPath);
     if (resolved !== ":memory:") mkdirSync(path.dirname(resolved), { recursive: true });

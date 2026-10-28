@@ -7,6 +7,10 @@ import { createTursoDatabase, migrateDatabase, tursoConfig } from "../app/lib/ru
 
 const config = tursoConfig();
 if (!config) {
+  if (process.env.VERCEL) {
+    console.error("[db:migrate] TURSO_DATABASE_URL tanımlı değil. Vercel → Settings → Environment Variables içinde Production için ekleyip yeniden deploy et.");
+    process.exit(1);
+  }
   console.log("[db:migrate] TURSO_DATABASE_URL yok; yerel SQLite kullanılıyor, atlandı.");
   process.exit(0);
 }
