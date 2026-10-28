@@ -91,3 +91,13 @@ test("Better Auth sign-up, verification, sign-in and password reset work on the 
   assert.equal(applicationUser(await auth.api.getSession({ headers: new Headers({ Cookie: cookie }) })), null, "reset revokes sessions");
   assert.equal((await post("sign-in/email", { email, password: newPassword })).status, 200);
 });
+
+test("publicOrigin normalizes AUTH_ORIGIN and falls back to the Vercel production domain", async () => {
+  const { publicOrigin } = await import("../app/lib/runtime.ts");
+  assert.equal(publicOrigin({}), undefined, "local runs stay on loopback mode");
+  assert.equal(publicOrigin({ AUTH_ORIGIN: "https://avlu.example.com/" }), "https://avlu.example.com");
+  assert.equal(publicOrigin({ AUTH_ORIGIN: " avlu.example.com " }), "https://avlu.example.com");
+  assert.equal(publicOrigin({ AUTH_ORIGIN: "https://Avlu.Example.com/giris" }), "https://avlu.example.com");
+  assert.equal(publicOrigin({ VERCEL_PROJECT_PRODUCTION_URL: "avlu-abc.vercel.app" }), "https://avlu-abc.vercel.app");
+  assert.equal(publicOrigin({ AUTH_ORIGIN: "https://avlu.repetion.com", VERCEL_PROJECT_PRODUCTION_URL: "avlu-abc.vercel.app" }), "https://avlu.repetion.com");
+});

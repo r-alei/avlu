@@ -374,6 +374,21 @@ export type AvluRuntimeEnv = {
   MAIL_FROM?: string;
 };
 
+// Public HTTPS origin used for auth cookies, email links and CSRF checks. Explicit AUTH_ORIGIN wins;
+// on Vercel it falls back to the project's production domain (set by Vercel, never by the request).
+// "avlu.example.com", "https://avlu.example.com/" and "https://avlu.example.com" all normalize alike.
+export function publicOrigin(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  const vercelDomain = env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  const raw = env.AUTH_ORIGIN?.trim() || (vercelDomain ? vercelDomain : "");
+  if (!raw) return undefined;
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(withScheme).origin;
+  } catch {
+    return raw; // left invalid on purpose: session-auth rejects it with a clear 503
+  }
+}
+
 export function runtimeEnv(): AvluRuntimeEnv {
   loadEnvOnce();
   const { db, files } = getOrCreateRuntime();
@@ -383,8 +398,7 @@ export function runtimeEnv(): AvluRuntimeEnv {
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
     RATE_LIMIT_SALT: process.env.RATE_LIMIT_SALT,
     AUTH_SECRET: process.env.AUTH_SECRET,
-    // Tolerate a trailing slash ("https://x.vercel.app/"); an origin never has one.
-    AUTH_ORIGIN: process.env.AUTH_ORIGIN?.trim().replace(/\/+$/, ""),
+    AUTH_ORIGIN: publicOrigin(),
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: process.env.SMTP_PORT,
     SMTP_USER: process.env.SMTP_USER,
