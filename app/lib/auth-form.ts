@@ -4,6 +4,8 @@ export function singleQueryValue(value: string | string[] | undefined): string |
 
 export function authErrorMessage(payload: unknown, status?: number): string {
   if (status === 429) return "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.";
+  // 503 = server configuration problem (email sender, origin, secret); show the server's reason.
+  if (status === 503 && payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string") return payload.error;
   const code = payload && typeof payload === "object" && "code" in payload ? payload.code : null;
   switch (code) {
     case "INVALID_EMAIL_OR_PASSWORD": return "E-posta veya parola hatalı.";

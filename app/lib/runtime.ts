@@ -383,7 +383,8 @@ export function runtimeEnv(): AvluRuntimeEnv {
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
     RATE_LIMIT_SALT: process.env.RATE_LIMIT_SALT,
     AUTH_SECRET: process.env.AUTH_SECRET,
-    AUTH_ORIGIN: process.env.AUTH_ORIGIN,
+    // Tolerate a trailing slash ("https://x.vercel.app/"); an origin never has one.
+    AUTH_ORIGIN: process.env.AUTH_ORIGIN?.trim().replace(/\/+$/, ""),
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: process.env.SMTP_PORT,
     SMTP_USER: process.env.SMTP_USER,
