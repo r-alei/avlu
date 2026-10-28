@@ -77,6 +77,29 @@ export function verificationMail(to: string, url: string): MailMessage {
   );
 }
 
+export type NewFeedbackMail = {
+  organization: string;
+  branch: string;
+  category: string;
+  message: string;
+  tableNumber: number | null;
+  url: string;
+};
+
+export function newFeedbackMail(to: string, item: NewFeedbackMail): MailMessage {
+  const where = item.tableNumber ? `Masa ${item.tableNumber}` : "Masa paylaşılmadı";
+  const place = `${item.organization} · ${item.branch}`;
+  const text = `${place}\nYeni bildirim (${item.category}, ${where}):\n\n${item.message}\n\nYanıtlamak için: ${item.url}`;
+  const html = `<!doctype html><html lang="tr"><body style="margin:0;padding:24px;background:#f6efe6;font-family:Arial,sans-serif;color:#2b1a1f">
+<div style="max-width:480px;margin:0 auto;background:#fffaf3;border-radius:12px;padding:28px">
+<p style="margin:0 0 4px;font-size:13px;color:#6b5a5e">${escapeHtml(place)}</p>
+<p style="margin:0 0 16px;font-size:18px;font-weight:bold">Yeni bildirim · ${escapeHtml(item.category)} · ${escapeHtml(where)}</p>
+<p style="margin:0 0 24px;padding:14px 16px;background:#f6efe6;border-radius:8px;font-size:15px;line-height:1.5;white-space:pre-wrap">${escapeHtml(item.message)}</p>
+<p style="margin:0"><a href="${escapeHtml(item.url)}" style="display:inline-block;background:#7a1f35;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Bildirimi aç</a></p>
+</div></body></html>`;
+  return { to, subject: `Yeni bildirim · ${item.branch} · ${item.category}`, text, html };
+}
+
 export function resetPasswordMail(to: string, url: string): MailMessage {
   return actionMail(
     to,

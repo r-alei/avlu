@@ -1,6 +1,9 @@
 import { AppError,persistSubmission,type StoredSubmission,validateSubmission } from "../../lib/domain";
 import {db,sha256,randomToken,feedbackColumns,rateLimit,readBody,json,failure} from "../../lib/server";
 import { branchContext,publicContext } from "../../lib/tenancy";
+import { after } from "next/server";
+import { runtimeEnv } from "../../lib/runtime";
+import { feedbackNotifier } from "../../lib/notify";
 export async function POST(request:Request){try{
  const body=await readBody(request),input=validateSubmission(body);
  if(body.branchId!==undefined&&(typeof body.branchId!=="string"||!body.branchId))throw new AppError("Şube bilgisi geçersiz.");
@@ -13,7 +16,13 @@ export async function POST(request:Request){try{
   insertNew:async()=>{
    const now=Date.now();
    const result=await db().prepare("INSERT OR IGNORE INTO feedback (id,cafe_id,token_hash,category,message,table_number,status,reply,created_at,updated_at) VALUES (?,?,?,?,?,?,0,'',?,?)").bind(randomToken(),cafe.id,tokenHash,input.category,input.message,expected.table_number,now,now).run();
-   return Boolean(result.meta.changes);
+   const created=Boolean(result.meta.changes);
+   if(created){
+    // Alert the branch team after the customer already has the response.
+    const notify=feedbackNotifier(runtimeEnv());
+    if(notify)after(()=>notify(db(),{organizationId:cafe.organizationId,organization:cafe.name,branchId:cafe.id,branch:cafe.branch,category:input.category,message:input.message,tableNumber:expected.table_number}).catch(error=>console.error("[notify] failed",error)));
+   }
+   return created;
   },
  });
  return json({ok:true},status);
