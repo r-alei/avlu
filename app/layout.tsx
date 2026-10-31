@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./sky.css";
+import "./feedback.css";
+import "./status.css";
+import "./inbox.css";
+import "./home.css";
+import "./console.css";
 
 export const metadata: Metadata = {
   title: "Avlu — Sizi dinliyoruz",

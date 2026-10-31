@@ -10,6 +10,7 @@
     "build:web": "vite build",
     "dev:rust": "cargo run --manifest-path server/Cargo.toml",
     "build:rust": "cargo build --release --manifest-path server/Cargo.toml",
+    "build:vercel": "npm run db:migrate && node ./node_modules/next/dist/bin/next build",
     "test:rust": "node tests/isolated.mjs --rust",
     "dev": "npm run build:web && node --env-file-if-exists=.env.rust scripts/run-rust.mjs dev",
     "build": "npm run build:web && cargo build --release --locked --manifest-path server/Cargo.toml",
