@@ -97,7 +97,7 @@ export function createSessionAuth({
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
-      minPasswordLength: 12,
+      minPasswordLength: 6,
       autoSignIn: false,
       revokeSessionsOnPasswordReset: true,
       ...(sendResetPassword

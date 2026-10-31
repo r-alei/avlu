@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+server/target
+.git
+.env*
+data
+outputs
+.codex
+.agents
+work

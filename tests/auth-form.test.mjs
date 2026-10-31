@@ -18,6 +18,9 @@ test('auth forms translate expected provider errors without exposing server inte
  assert.equal(authErrorMessage({code:'INVALID_EMAIL_OR_PASSWORD'}),'E-posta veya parola hatalı.');
  assert.equal(authErrorMessage({code:'EMAIL_NOT_VERIFIED'}),'Önce e-posta adresini doğrula.');
  assert.equal(authErrorMessage({code:'INVALID_TOKEN'}),'Sıfırlama bağlantısı geçersiz veya süresi dolmuş.');
+ assert.equal(authErrorMessage({code:'PASSWORD_TOO_SHORT'}),'Parola en az 6 karakter olmalı.');
  assert.equal(authErrorMessage({message:'SQL failed: private internal detail'}),'İşlem tamamlanamadı. Tekrar dene.');
  assert.equal(authErrorMessage(null),'İşlem tamamlanamadı. Tekrar dene.');
+ assert.match(authErrorMessage({error:'Bu isteğe izin verilmiyor.'},403),/Bu adresten girişe izin verilmiyor/);
+ assert.equal(authErrorMessage({error:'private internal detail'},403),'İşlem tamamlanamadı. Tekrar dene.');
 });

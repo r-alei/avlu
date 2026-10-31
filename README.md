@@ -1,73 +1,71 @@
 # Avlu — müşterinin sesi
 
-Kafelerde yüz yüze söylenemeyen sorunları müşteriden QR ile isimsiz alıp işletme ekibine ulaştıran çok işletmeli uygulama. Proje beyni [doc/00 - Proje Beyni.md](<doc/00 - Proje Beyni.md>), devir metni [doc/12 - Devir Metni.md](<doc/12 - Devir Metni.md>); `doc` klasörünü Obsidian'da kasa olarak açın.
+QR üzerinden anonim müşteri bildirimi, işletme ekibinin yanıtı ve özel bağlantıyla durum takibi. Sunucu artık **Rust / Axum**, arayüz **React / Vite**. Çalışan sunucu Node.js gerektirmez; Node yalnız arayüz derleme ve test araçlarında kullanılır.
 
-Teknoloji: Next.js 16 (App Router), React 19, TypeScript, yerleşik `node:sqlite`, Drizzle şema/migration, Better Auth 1.7.14 (e-posta + parola).
+## Yerel çalıştırma
 
-## Ekranlar
+Rust/Cargo ve Node 22.13+ gerekir.
 
-| Adres | İşlev |
-| --- | --- |
-| `/` | Kısa tanıtım sayfası ve işletme girişi bağlantısı |
-| `/q/{kod}` ve eski `/?qr={kod}` | Masaya özel 32 haneli QR ile müşteri bildirimi |
-| `/takip#anahtar` | Müşterinin özel takip bağlantısı |
-| `/isletme?sube={id}` | Üyeliği olan kullanıcının şube paneli |
-| `/davet#anahtar` | Yedi günlük, tek kullanımlık davet |
-| `/giris`, `/kayit`, `/eposta-dogrulama`, `/parola-sifirla`, `/cikis` | Oturum ekranları |
-| `PLATFORM_PATH` (`app/lib/platform-path.ts`) | Platform yönetimi. Rastgele, listelenmeyen adres; hiçbir sayfadan bağlantı verilmez (işletme panelindeki bağlantı yalnızca platform yöneticisine gönderilir). Yönetici dışındaki herkes (oturumsuz dahil) 404 görür. Giriş: `/giris?return_to=<PLATFORM_PATH>` |
-
-## Yetkiler
-
-- Platform yöneticisi kafeleri kurar ve sahip davetini üretir. Bu rol müşteri mesajlarına erişim vermez; mesajlar için ayrıca işletme/şube üyeliği gerekir.
-- İşletme sahibi tüm şubelerinin mesajlarını, QR'larını, markasını ve ekibini yönetir.
-- Şube yöneticisi kendi şubesinin mesaj ve QR'larını yönetir, personel davet eder/kaldırır.
-- Personel yalnızca atanmış şubesindeki mesajları görür ve durumlarını günceller.
-- Davet doğrulanmış e-postayla eşleşmelidir; anahtarın yalnızca SHA-256 özeti saklanır, kabul atomiktir.
-- Herkes `/kayit` ile hesap açabilir, ancak hesap tek başına hiçbir kafeye erişim vermez. Kafe yalnızca platform yöneticisi tarafından oluşturulur.
-
-## Veri
-
-| Ne | Varsayılan yer | Değiştirmek için |
-| --- | --- | --- |
-| SQLite veritabanı | `data/avlu.sqlite` | `AVLU_DB_PATH` |
-| Yüklenen logolar | `data/uploads/` | `AVLU_UPLOADS_PATH` |
-| Günlük yedekler | kapalı | `AVLU_BACKUP_DIR` |
-
-`AVLU_BACKUP_DIR` ayarlıysa sunucu açılışta ve saatte bir kontrol ederek her gün (UTC) bir tutarlı kopya alır (`VACUUM INTO`, `avlu-YYYY-AA-GG.sqlite`) ve son 14 kopyayı tutar (`app/lib/backup.ts`, `instrumentation.ts`).
-
-`data/` git'e girmez. Veritabanı yoksa ilk açılışta `drizzle/0000..0002` migration'larıyla kurulur. Uygulanmış migration dosyalarını değiştirmeyin. `app/lib/legacy-backfill.ts` eski Avlu pilot kayıtlarını (`org-avlu`, `avlu-moda`) bir kez eşler.
-
-## Yerel geliştirme
-
-Node 22.13+ gerekir. `.env.example` dosyasını `.env.local` olarak kopyalayın: `ADMIN_EMAIL` (ilk platform yöneticisinin e-postası; yalnızca tablo boşken bir kez işler), rastgele `RATE_LIMIT_SALT`, en az 32 karakter `AUTH_SECRET`.
-
-```
-npm install
-npm run dev        # http://127.0.0.1:5173
+```powershell
+npm ci
+Copy-Item .env.example .env.rust
+# .env.rust: ADMIN_EMAIL ve en az 32 karakter AUTH_SECRET ayarlayın.
+npm run dev
 ```
 
-Yerelde (`AUTH_ORIGIN` boş, loopback) doğrulama ve parola sıfırlama bağlantıları e-posta yerine veritabanındaki `local_mail` tablosuna yazılır. Canlı ortamda gerçek e-posta sağlayıcısı bağlanmadan bu akışlar 503 döner.
+Adres: http://127.0.0.1:5174. Geliştirme komutu arayüzü derler, Rust sunucusunu başlatır. AUTH_SECRET boş bırakılırsa geliştirmede geçici bir anahtar üretilir; yeniden başlatmada eski oturumlar kapanır. Yerelde gerçek e-posta gönderilmez. Doğrulama/sıfırlama bağlantıları SQLite içindeki `local_mail` tablosuna yazılır ve ilgili hesap ekranında “Yerel e-postadaki bağlantıyı aç” ile kullanılabilir. Bu geliştirme kutusu public origin ve SMTP modunda kapalıdır.
 
-## Yayın (Render)
+Varsayılan Rust veritabanı `data/avlu-rust.sqlite`; eski uygulamanın `data/avlu.sqlite` dosyasına kendiliğinden bağlanmaz. `.env.local` okunmaz. Mevcut veriye geçmek için yedek aldıktan sonra `.env.rust` içinde AVLU_DB_PATH veya TURSO_DATABASE_URL açıkça verilmelidir.
 
-`render.yaml` Render Blueprint'idir: Frankfurt bölgesinde tek Node web servisi (`0.5c-512mb`, ücretli plan) ve `/var/data` altına bağlı 1 GB kalıcı disk. Veritabanı, logolar ve yedekler bu disktedir. `AUTH_SECRET` ve `RATE_LIMIT_SALT` Render tarafından üretilir; `AUTH_ORIGIN` (ör. `https://avlu-xxxx.onrender.com`) ve `ADMIN_EMAIL` ilk kurulumda panelden girilir.
+Canlı geliştirme için iki terminalde `npm run dev:rust` ve `npm run dev:web` kullanılabilir; her iki süreçte AUTH_ORIGIN aynı dış adresi göstermelidir. En basit geliştirme yolu `npm run dev` komutudur.
 
-Sınırlar: disk tek sunucuya bağlıdır (ölçekleme yok) ve her deploy'da servis birkaç saniye kapalı kalır. Render diski günde bir kez kopyalar; veritabanını bu disk kopyasından değil `backups/` içindeki dosyalardan geri yükleyin.
+## Derleme ve çalıştırma
 
-Canlıda kayıt, e-posta doğrulama ve parola sıfırlama için e-posta gönderimi gereklidir; bağlanmadan bu akışlar 503 döner.
-
-## Doğrulama
-
-```
-npm run check      # TypeScript, ESLint, birim testleri, next build
-npm run test:api   # çalışan yerel sunucuya karşı API/çok işletme testleri
-npm run test:auth-ui  # Playwright ile gerçek tarayıcı akışı
+```powershell
+npm run build
+npm start
 ```
 
-`test:api` ve `test:auth-ui` yalnızca loopback sunucusunda çalışır ve sunucunun kullandığı veritabanına yazar; oluşturdukları test kafelerini sonunda temizler.
+Üretimde binary doğrudan çalıştırılabilir: `server/target/release/avlu-server` (Windows: `.exe`). Çalışma dizininde `dist/` bulunmalıdır. Ortam değişkenleri doğrudan süreçten alınır; `npm start` ek olarak `.env.rust` dosyasını okur.
 
-## Gizlilik ve sınırlar
+Build veritabanına bağlanmaz. Eksik migration'lar sunucu başlangıcında mevcut beş SQL dosyasından uygulanır; eski dosyalar değiştirilmedi.
 
-Müşterinin ismi/e-postası kaydedilmez. Takip ve davet anahtarları URL fragment'inde taşınır, veritabanında yalnızca özetleri tutulur. Bildirim en fazla 500 karakter, JSON istekleri en fazla 8 KB. Honeypot, aynı origin kontrolü, tuzlanmış IP özetiyle gönderim sınırı ve idempotent gönderim uygulanır. Sabit QR fiziksel varlığı kanıtlamaz.
+## Akışlar ve erişim
 
-Panel ve takip yaklaşık beş saniyede bir yenilenir; kapalı panel için push yoktur. Abonelik/ödeme, otomatik saklama/silme ve gelişmiş raporlar henüz yoktur.
+- `/q/{kod}`: masanın QR bağlantısıyla anonim bildirim. Eski `/?qr={kod}` bağlantısı korunur.
+- `/takip#anahtar`: özel takip; ham anahtar veritabanına yazılmaz.
+- `/isletme`: işletme/şube paneli, mesajlar, QR, ekip ve marka.
+- `/davet#anahtar`: yedi günlük tek kullanımlık davet; doğrulanmış e-posta eşleşir.
+- `/giris`, `/kayit`, `/eposta-dogrulama`, `/parola-sifirla`, `/cikis`: hesap akışları.
+- Platform panelinin adresi yalnız yöneticiye döner; diğer kullanıcılar ve anonim istekler 404 alır. İlk yönetici ADMIN_EMAIL ile bir kez oluşturulur.
+
+Platform yöneticiliği tek başına müşteri mesajlarına erişim vermez. İşletme sahibi bütün şubelerini; manager kendi şubesini ve staff ekibini; staff yalnız kendi şubesinin mesajlarını yönetir. Son işletme sahibi kaldırılamaz.
+
+Mevcut kullanıcı kimlikleri, NFKC + scrypt parola özetleri, işletmeler, QR ve takip bağlantıları korunur. AUTH_SECRET aynı tutulursa mevcut imzalı oturum çerezleri de okunabilir. Varsayılan oturum bir saat; rememberMe=false durumunda tarayıcı oturum çerezi ve 24 saatlik veritabanı kaydı kullanılır.
+
+## Veri ve e-posta
+
+Yerelde SQLite; TURSO_DATABASE_URL ve TURSO_AUTH_TOKEN ayarlıysa uzak libSQL/Turso kullanılır. Yeni logolar `files` tablosundadır; eski disk logoları AVLU_UPLOADS_PATH altından okunur. AVLU_BACKUP_DIR ayarlanırsa yerel SQLite için günde bir tutarlı kopya ve son 14 kopyanın tutulması uygulanır. Turso için sağlayıcının yedek/geri yükleme sistemi kullanılmalıdır.
+
+Public origin'de kayıt/doğrulama/sıfırlama için SMTP gerekir. 465 implicit TLS, diğer portlarda zorunlu STARTTLS uygulanır. Yeni bildirim e-postaları yalnız ilgili şubenin üyelerine ayrı ayrı gönderilir. Gönderim başarısızlığı müşteri kaydını geri almaz; mevcut sürümde kalıcı mail kuyruğu yoktur.
+
+Güvenilir hosting proxy'si arkasında TRUST_PROXY=1 ayarlayın. Proxy IP başlıklarını değiştirip güvenilir değerleri sağlamalıdır. Doğrudan erişimde bu seçeneği kapalı tutun.
+
+## Kontroller
+
+```powershell
+npm run test:rust    # İzole DB, Rust binary, Vite build, mevcut API ve tarayıcı akışları
+cargo test --manifest-path server/Cargo.toml
+npm run typecheck
+npm run lint
+```
+
+`npm run check` bunları Rust format/clippy kontrolleriyle birleştirir. Testler geçici veritabanı kullanır, SMTP/Turso/yedekleri kapatır ve sonunda geçici verileri temizler. Gerçek Turso hesabı, SMTP teslimi ve hosting bu yerel testlerle doğrulanmış sayılmaz.
+
+## Yayın
+
+Dockerfile React'ı Node ile, sunucuyu Rust ile derler; son imajda yalnız Rust binary, arayüz ve sertifikalar bulunur. Render Blueprint Docker servisine güncellendi. Kalıcı disk veya Turso, HTTPS AUTH_ORIGIN, AUTH_SECRET, RATE_LIMIT_SALT ve SMTP ayarları gerekir. Canlıya deploy bu çalışma sırasında yapılmadı.
+
+Eski Next kaynakları geri dönüş ve davranış referansı olarak tutuluyor; `npm run dev:legacy` eski sunucuyu başlatır. Varsayılan dev/build/start komutları Rust kullanır. Eski Vercel yapılandırması Rust binary'yi kendiliğinden yayınlamaz.
+
+Geçiş durumu: [doc/20 - Rust Gecis Durumu.md](<doc/20 - Rust Gecis Durumu.md>). Faz 0 belgesi eski Node davranışının referansıdır; `doc/00..18` içindeki eski teknoloji/yayın notları tarihsel bağlamdır, güncel çalıştırma için bu README esas alınmalıdır.

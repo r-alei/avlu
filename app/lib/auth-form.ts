@@ -1,3 +1,5 @@
+export const PASSWORD_MIN_LENGTH = 6;
+
 export function singleQueryValue(value: string | string[] | undefined): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
@@ -12,6 +14,7 @@ export function authErrorMessage(payload: unknown, status?: number): string {
     return `Yeni e-posta için ${waitText(seconds)} bekle.`;
   }
   if (status === 429) return "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.";
+  if (status === 403 && payload && typeof payload === "object" && "error" in payload && payload.error === "Bu isteğe izin verilmiyor.") return "Bu adresten girişe izin verilmiyor. Uygulamanın doğru adresini kullanarak tekrar dene.";
   // 503 = server configuration problem (email sender, origin, secret); show the server's reason.
   if (status === 503 && payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string") return payload.error;
   const code = payload && typeof payload === "object" && "code" in payload ? payload.code : null;
@@ -19,7 +22,7 @@ export function authErrorMessage(payload: unknown, status?: number): string {
     case "INVALID_EMAIL_OR_PASSWORD": return "E-posta veya parola hatalı.";
     case "EMAIL_NOT_VERIFIED": return "Önce e-posta adresini doğrula.";
     case "INVALID_TOKEN": return "Sıfırlama bağlantısı geçersiz veya süresi dolmuş.";
-    case "PASSWORD_TOO_SHORT": return "Parola en az 12 karakter olmalı.";
+    case "PASSWORD_TOO_SHORT": return `Parola en az ${PASSWORD_MIN_LENGTH} karakter olmalı.`;
     case "PASSWORD_TOO_LONG": return "Parola çok uzun.";
     case "USER_ALREADY_EXISTS":
     case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": return "Bu adresle hesabın varsa giriş yapabilirsin.";

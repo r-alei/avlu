@@ -7,7 +7,7 @@ export type CafeContext = {id:string;organizationId:string;name:string;branch:st
 export type BranchAccess = CafeContext & {role:Role};
 export type OrganizationRecord={id:string;name:string;slug:string;primaryColor:string;backgroundColor:string;logoUrl:string|null};
 export type BranchRecord={id:string;organizationId:string;name:string;slug:string;tableCount:number;customerPath?:string|null};
-export const DEFAULT_THEME={primaryColor:"#a52d51",backgroundColor:"#3f1d31"};
+export const DEFAULT_THEME={primaryColor:"#162620",backgroundColor:"#c5e3ef"};
 export class AppError extends Error { constructor(message: string, public status = 400) {super(message);} }
 
 export function validateSubmission(input: Record<string, unknown>) {
@@ -58,5 +58,5 @@ function luminance(hex:string){const values=hex.slice(1).match(/../g)!.map(x=>pa
 export function contrast(a:string,b:string){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
 export function colorValue(value:unknown){if(typeof value!=="string"||!/^#[a-f0-9]{6}$/i.test(value))throw new AppError("Geçerli bir renk seçin.");return value.toLowerCase();}
 export function validateTheme(primary:unknown,background:unknown){const primaryColor=colorValue(primary),backgroundColor=colorValue(background);if(contrast(primaryColor,"#ffffff")<4.5)throw new AppError("Buton rengi daha koyu olmalı; beyaz yazı yeterince okunmuyor.");return {primaryColor,backgroundColor};}
-export function headerColors(background:string){const foreground=contrast(background,"#fff0df")>=4.5?"#fff0df":"#301721";const heading=contrast(background,"#edbd93")>=4.5?"#edbd93":foreground;return {foreground,heading};}
+export function headerColors(background:string){const foreground=contrast(background,"#fffdf5")>=4.5?"#fffdf5":"#162620";return {foreground,heading:foreground};}
 export function allowsRole(role:Role,manage=false){return !manage||role==="owner"||role==="manager";}

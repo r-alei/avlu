@@ -6,6 +6,8 @@ tags: [avlu, devir]
 ---
 # Yeni sohbet için devir metni
 
+> 2026-10-31 güncellemesi: Rust + React geçişi yerelde tamamlandı. Önce [[20 - Rust Gecis Durumu]] ve kök README'yi okuyun; aşağıdaki eski Next devir metni tarihsel referanstır. Varsayılan sunucu Rust; canlı deploy/veri taşıması yapılmadı.
+
 Üst: [[00 - Proje Beyni]]
 
 Aşağıdaki bölümü yeni sohbete yapıştırabilirsin. Dosya yolları bu bilgisayara aittir.
@@ -95,3 +97,43 @@ Sıradaki adımlar (canlıya çıkış):
 ---
 
 Bağlantılı notlar: [[05 - Mimari]] · [[06 - Veri Modeli ve Erisim]] · [[09 - Gelistirme ve Dogrulama]] · [[13 - Acik Sorular ve Riskler]]
+
+## Bildirim kartından işlem — 2026-10-31
+
+Sağdaki ayrı bildirim paneli kaldırıldı. Bir bildirim kartına tıklamak durum seçeneklerini aynı kartta açar/kapatır; kartlar başlangıçta kapalıdır. Yeni → İlgileniliyor doğrudan kaydedilir. Çözüldü seçeneği, müşteriye iletilecek mesajı düzenleyip onaylamak için alttan açılan native dialog kullanır; Escape/Vazgeç durum değiştirmez. Başarı mesajları altta beş saniyelik toast olarak gösterilir. Otomatik beş saniyelik yenileme korunur; manuel yenileme canlı akış yanında küçük simgeye dönüştürüldü. Klavye, mobil taşma, iptal ve müşteriye ulaşan çözüm mesajı tarayıcı testinde doğrulandı.
+
+## Sınırlı panel ve bildirim sayfalaması — 2026-10-31
+
+Panel ekran yüksekliğini aşmaz; masaüstü sol menü ekran boyunda kalır. Bildirim alanının yüksekliğine göre sayfa başına 1–6 kayıt gösterilir. Önceki/sonraki kontrolleri ve kayıt aralığı altta sabittir; filtre değişimi ilk sayfaya döner. Açılan uzun bir kart yalnız bildirim alanında kayar. Gereksiz Canlı akış/Güncellemeler açık yazıları kaldırıldı; arka planda otomatik yenileme ve küçük manuel yenileme simgesi korundu. Mevcut API son 500 kayıt sınırı değişmedi. İzole tarayıcı testinde sayfa geçişleri, filtre sıfırlaması, masaüstü/mobil ekran sınırı ve önceki durum/çözüm akışları geçti.
+
+## Altılı sayfa, masa yönetimi ve görsel yön — 2026-10-31
+
+Sayfa başına kayıt sayısı kullanıcının isteğiyle sabit 6 oldu; geniş ekranda 2 sütun × 3 satır, telefonda tek sütun. Yenile simgesi kaldırıldı, otomatik güncelleme sürüyor. Çıkış yap bağlantısı belirgin buton görünümüne alındı ve yinelenen menü çıkışı kaldırıldı. Üst bölümün dikey boşlukları azaltıldı.
+
+12 masa mevcut şubenin başlangıç ayarıydı. QR ekranında toplam masa sayısı 200’e kadar artırılabiliyor. POST /api/admin/qr isteği isteğe bağlı tableCount alır; sayı değişimi ve yeni kodlar aynı transaction içinde yazılır. Mevcut kodlar değişmez; mevcut masaları kaldıran azaltmalar reddedilir. QR yetkisi aynı kaldı. İzole tarayıcı testinde 16 masaya artış, eski kodun korunması, tekrarda idempotency, sınır ve personel yetkisi kontrolleri geçti. Gerçek şubenin masa sayısı kendiliğinden artırılmadı.
+
+Müşteri ekranı masaüstünde iki sütuna açıldı, telefon formunda dış boşluk azaltılıp metin alanı büyütüldü; kodla çizilen özgün not illüstrasyonu eklendi. Nano Banana için 5 kopyalanabilir prompt doc/21 dosyasında; mockup ve gerçek asset işleri ayrıldı. Gerçek hesap veya müşteri verisi görsel modele gönderilmedi.
+
+## Seçilen üç görsel — 2026-10-31
+
+Yalnız kullanıcının masaüstünden seçtiği ffc05680, 1dfb3c12 ve aba07524 görselleri uygulamaya alındı. Orijinal JPG dosyaları frontend/assets altında korunur; Vite bunları sürümlü /assets URL’leriyle sunar. Eski SVG not çizimi kaldırıldı. Not müşteri ekranında, boş kutu boş bildirim listesinde kullanılır. JPG beyaz zemini CSS multiply ile sayfaya karışır; dosyada piksel değişikliği yapılmadı.
+
+Masa kartı seçilen görselin CSS ile kadrajlanmış hali; masa numarası ve gerçek QR ayrı katmanlarla yerleştirilir. Yazdırma A4 yatayda iki A6 boy kart olarak ayarlandı. Geçici verilerle basılı kart görüntüsündeki QR OpenCV ile okundu ve müşteri yoluna gittiği doğrulandı. Diğer önerilen tasarım görselleri kullanılmadı.
+
+## Tek sütun ve çözüm sonrası otomatik kapanma — 2026-10-31
+
+Kullanıcı iki sütunu istemedi; bildirimler bütün ekran boyutlarında tek sütunda, sayfa başına 6 kayıt olarak gösteriliyor. Sorun metni 16 px ve 1.6 satır aralığına çıkarıldı; kapalı kartta iki satır, açılan kartta tam metin var. Zemin sıcak açık kâğıt; durum rengi yalnız sol kenar ve etikette. Başarılı çözüm gönderimi hem alttaki pencereyi hem açılmış kartı kapatır; klavye odağı kartın ana düğmesine döner. Hata/iptal kartı otomatik kapatmaz. İzole testler tek sütun, altılı sayfalama, metin boyutu ve otomatik kapanmayı doğruluyor.
+
+## Sade bildirim kuyruğu — 2026-10-31
+
+Durum sayaçları ve Tümü/Yeni filtreleri kaldırıldı. Kayıtlar durum önceliğiyle (yeni, ilgileniliyor, çözüldü), kendi durumları içinde tarihe göre sıralanır. Eski bir yeni bildirim, daha yeni ilgilenilen bildirimden önce gelir. Sayfa başına 6, tek sütun ve yüksekliği sınırlandırılmış satırlar kullanılır; liste kaydırma yapmaz. Kategori listede gösterilmez, yalnız ayrıntıda küçük metindir.
+
+Yeni kayıtların yeşil noktasında 2.8 saniyelik yumuşak opacity/halo animasyonu var; diğer durumlar saat/onay simgeleri ve kısa geçişlerle gösterilir. prefers-reduced-motion tüm hareketleri kapatır. Mesaj 16 px; dar ekranda kısa önizleme, tıklanınca alttaki native dialog içinde tam mesaj ve yalnız sıradaki işlem görünür. Detay artık kartı genişletmez; bu değişim altılı listenin taşmasını engeller. Çözüm aynı pencerede düzenlenir, başarılı gönderim pencereyi kapatır.
+
+İzole kontroller: 34 birim testi, iki API akışı ve tarayıcı akışları geçti. 390×844, 390×667, 1280×900 ve 1280×720 boyutlarında altı satırın ekran içinde kaldığı ve liste scrollHeight/clientHeight değerlerinin taşmadığı doğrulandı. Sıralama, hareket azaltma ve müşteri takip ekranına ulaşan çözüm de test edildi.
+
+## Üç görsel referansın uygulanması — 2026-10-31
+
+Kullanıcının yeni üç örneği doc/design-references altında orijinal haliyle saklandı. 01: telefon arayüzünde 32 px ana başlık, 16 px gövde, 42–48 px dokunma hedefleri ve 24–26 px kart köşeleri; müşteri formuna uygulandı. 02: 12 px dış boşluklu, en fazla 440 px genişlikte, 32 px köşeli alttan açılan pencere; çözüm işlemi ve başarı onayında kullanılır. Başarı simgesi 88 px, başlık 26 px, düğme 44 px; onay 2.6 saniyede kendiliğinden kapanır, Tamam düğmesi isteğe bağlıdır. 03: ayrı kartlar yerine 28 px köşeli tek bildirim yüzeyi, 48 px (telefonda 44 px) masa numarası simgeleri ve ince satır ayraçları. Anonim müşteriye fotoğraf/kimlik uydurulmadı.
+
+Altı kayıt tek sütunda ve kaydırmasız kalır; liste en fazla 576 px, kısa telefonlarda satırlar uyarlanır. Tek Avlu / Bildirimler başlığı korunur. Renk paleti önceki haoqi/Gökyüzü yönünde kaldı; örneklerdeki turuncu ve pembe yüzeyler aktarılmadı. Kullanıcının seçtiği üç illüstrasyon kullanımı korunur. 34 birim, iki API ve tarayıcı akışları; dört ekran boyutunda taşma, sıralama, otomatik başarı kapanması ve hareket azaltma doğrulaması geçti.

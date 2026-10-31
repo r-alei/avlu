@@ -18,6 +18,8 @@ export function localSql(command) {
 export async function localAuthSession(base) {
   const email = "seedy@sites.test";
   const password = randomBytes(24).toString("hex");
+  const bootstrap = await fetch(`${base}/api/context?qr=invalid`);
+  assert.equal(bootstrap.status, 404, "Legacy tenant bootstrap failed");
   localSql("DELETE FROM auth_users WHERE email='seedy@sites.test'");
   const signUp = await fetch(`${base}/api/auth/sign-up/email`, {
     method: "POST",

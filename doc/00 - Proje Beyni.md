@@ -1,10 +1,14 @@
 ---
 type: moc
 status: current
-updated: 2026-10-28
+updated: 2026-10-31
 tags: [avlu, merkez]
 ---
 # Avlu — Proje Beyni
+
+> Güncel teknik durum — 2026-10-31: Sunucu Rust/Axum'a, mevcut React arayüzü Vite'a taşındı. Varsayılan çalıştırma komutları Rust kullanır. Güncel bilgi için [[20 - Rust Gecis Durumu]] ve kök README esas alınmalıdır. Aşağıdaki eski Next/yayın notları tarihsel bağlamdır; canlıya deploy yapılmadı.
+
+> Güncel tasarım — 2026-10-31: Kullanıcı Gökyüzü paletini seçti: açık mavi, krem, koyu yazı ve limon vurgu. Tema uygulandı; parola alt sınırı 6 karakter. [[04 - Kararlar ve Tasarim Ilkeleri]] ve [[20 - Rust Gecis Durumu]].
 
 > [!important] Projenin güncel yönü
 > Kullanıcı hazır bir site teslimi istemiyor. Kendi ürününü geliştirip kendi hesapları, kod deposu, alan adı ve altyapısıyla siteleştirmek istiyor. Mevcut uygulama, bu ürün için değerlendirilecek çalışan prototiptir.

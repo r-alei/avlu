@@ -1,22 +1,23 @@
-# Render Blueprint: one Node web service with a persistent disk for SQLite and uploads.
+# Render Blueprint: Rust binary + React assets, with persistent SQLite storage.
 # The disk allows a single instance only and makes deploys stop-then-start (a few seconds offline).
 services:
   - type: web
-    runtime: node
+    runtime: docker
     name: avlu
     region: frankfurt
     plan: 0.5c-512mb
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
-    healthCheckPath: /
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
     autoDeployTrigger: commit
     disk:
       name: avlu-data
       mountPath: /var/data
       sizeGB: 1
     envVars:
-      - key: NODE_VERSION
-        value: "24"
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
       - key: AVLU_DB_PATH
         value: /var/data/avlu.sqlite
       - key: AVLU_UPLOADS_PATH
