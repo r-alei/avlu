@@ -1,0 +1,76 @@
+.avlu-home{background:var(--paper);color:var(--ink);overflow:clip}
+.avlu-hero{min-height:100svh;padding:29px 4.5% 35px;display:grid;grid-template-rows:auto minmax(440px,1fr) auto;background-color:#c5e3ef;background-image:linear-gradient(90deg,#16262012 1px,transparent 1px),linear-gradient(0deg,#1626200c 1px,transparent 1px),radial-gradient(ellipse at 34% 40%,#fffdf5d9 0,transparent 36%),radial-gradient(ellipse at 74% 69%,#fffdf5c9 0,transparent 36%);background-size:25% 100%,100% 33.333%,100% 100%,100% 100%;background-position:center;position:relative}
+.avlu-home-header{display:flex;align-items:center;justify-content:space-between;gap:30px;position:relative;z-index:3}
+.avlu-home-header .brand{font-size:31px;letter-spacing:-1.8px}
+.avlu-home-signature,.avlu-overline{font:400 10px/1.6 ui-monospace,monospace;letter-spacing:.09em}
+.avlu-home-header nav{display:flex;align-items:center;gap:32px;font-size:12px}
+.avlu-home-header nav a{display:inline-flex;gap:6px;align-items:center;min-height:40px}
+.avlu-home-header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.avlu-scene{min-height:440px;position:relative;isolation:isolate;--scene-x:0;--scene-y:0}
+.avlu-scene-index,.avlu-scene-caption{position:absolute;top:35px;font:400 10px/1.7 ui-monospace,monospace;letter-spacing:.06em;z-index:1}
+.avlu-scene-index{left:0}.avlu-scene-caption{right:0;text-align:right}
+.avlu-sculpture{position:absolute;left:50%;top:46%;width:max-content;font:italic 500 clamp(180px,25vw,410px)/1 Georgia,'Times New Roman',serif;letter-spacing:-.075em;transform:translate(-50%,-50%) perspective(1100px) rotateX(calc(var(--scene-y)*-9deg)) rotateY(calc(var(--scene-x)*12deg)) rotate(-9deg);transition:transform .4s ease-out;user-select:none;pointer-events:none}
+.avlu-word-depth{display:block;color:#94bfd4;text-shadow:1px 2px 0 #8bb6cc,2px 4px 0 #86b1c7,3px 6px 0 #81acc3,4px 8px 0 #7da7be,5px 10px 0 #79a3b9,6px 12px 0 #75a0b6,7px 14px 0 #729db3,8px 16px 0 #6e99af,12px 24px 29px #33596d35,25px 45px 60px #52728422}
+.avlu-word-face{position:absolute;inset:0;color:transparent;background:linear-gradient(155deg,#f8fcfc 12%,#d1eaf4 26%,#8fbbd2 43%,#edf7f9 59%,#9ec8db 77%,#eaf4f7 90%);background-clip:text;-webkit-background-clip:text;-webkit-text-stroke:1px #d7eaf188;filter:drop-shadow(-2px -2px 1px #fff9)}
+.avlu-note{position:absolute;z-index:2;width:248px;padding:18px 20px;box-shadow:0 12px 30px #25445712;border-radius:3px}
+.avlu-note-meta{display:block;font:400 9px/1.5 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;margin-bottom:9px}
+.avlu-note p{font-size:15px;line-height:1.5;margin:0}
+.avlu-note-foot{display:block;font-size:10px;margin-top:13px;color:#526a63}
+.avlu-note-customer{left:8%;top:15%;background:var(--paper);transform:rotate(-7deg)}
+.avlu-note-team{right:6%;bottom:8%;width:276px;background:var(--status-color);color:#fff;transform:rotate(5deg);box-shadow:0 12px 35px #2458d328}
+.avlu-note-team p{font-size:16px;line-height:1.4}
+.avlu-scene-link{position:absolute;bottom:25px;left:16%;width:54px;height:54px;display:grid;place-items:center;background:var(--accent);border-radius:4px;transform:rotate(-10deg);transition:transform .2s}
+.avlu-scene-link:hover{transform:rotate(0)}
+.avlu-hero-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:70px;border-top:1px solid #16262024;padding-top:24px;position:relative;z-index:2}
+.avlu-hero-bottom h1{font:500 clamp(28px,3.1vw,45px)/1.08 Arial,Helvetica,sans-serif;letter-spacing:-1.6px;margin:0}
+.avlu-hero-bottom h1 em{font-family:Georgia,serif;font-size:1.13em;font-weight:500}
+.avlu-hero-about{max-width:390px;padding-right:2%}
+.avlu-hero-about p{font-size:17px;line-height:1.5;margin-bottom:10px}
+.avlu-hero-about>span{font:400 11px/1.6 ui-monospace,monospace;color:#425b58}
+.avlu-hero-about>a{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:12px;text-decoration:underline;text-underline-offset:4px}
+.avlu-story{padding:90px 7% 0;scroll-margin-top:20px}
+.avlu-story-header{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:40px;align-items:end;margin-bottom:70px}
+.avlu-story-header>.avlu-overline{align-self:start;padding-top:8px}
+.avlu-story-header h2{font:500 clamp(36px,4vw,60px)/1.03 Arial,sans-serif;letter-spacing:-2px}
+.avlu-story-header h2 em{font-family:Georgia,serif;font-weight:500}
+.avlu-story-header>p{font-size:15px;line-height:1.65;padding-bottom:4px;color:#526a63}
+.avlu-demo{display:grid;grid-template-columns:1fr 2fr;gap:70px;border-top:1px solid var(--line);padding:40px 0 65px}
+.avlu-demo-topics{display:flex;flex-direction:column;align-items:stretch;gap:5px;max-width:260px}
+.avlu-demo-topics>.avlu-overline{margin-bottom:20px}
+.avlu-demo-topic{display:flex;gap:16px;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0;background:transparent;color:#6c7a72;font:400 22px/1.4 Arial,sans-serif;text-align:left}
+.avlu-demo-topic>span{font:400 10px/1.5 ui-monospace,monospace}
+.avlu-demo-topic>svg{margin-left:auto;opacity:0}
+.avlu-demo-topic[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
+.avlu-demo-topic[aria-pressed="true"]>svg{opacity:1}
+.avlu-demo-message blockquote{font:400 clamp(25px,2.7vw,40px)/1.25 Georgia,serif;letter-spacing:-.7px;margin:0 0 30px;max-width:740px}
+.avlu-demo-statuses{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.avlu-demo-statuses button{padding:9px 15px;min-height:40px;border:1px solid var(--status-color);border-radius:5px;background:transparent;color:var(--status-color);font:500 12px/1.5 Arial,sans-serif}
+.avlu-demo-statuses button[aria-pressed="true"]{background:var(--status-color);color:#fff}
+.avlu-demo-statuses button:hover{background:var(--status-soft);color:var(--status-color)}
+.avlu-demo-response{padding:17px 21px;border-left:3px solid var(--status-color);background:var(--status-soft);max-width:680px;min-height:94px}
+.avlu-demo-response>span{font:400 9px/1.6 ui-monospace,monospace;letter-spacing:.07em;color:var(--status-color)}
+.avlu-demo-response p{font-size:16px;line-height:1.5;margin-top:7px}
+.avlu-demo-disclaimer{font-size:10px;color:#64766c;margin-top:12px}
+.avlu-story-footer{display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--line);padding:25px 0;font-size:14px}
+.avlu-home-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:35px;padding:60px 7%;background:#dce9e5;border-top:1px solid var(--line)}
+.avlu-home-footer .brand{font-size:44px;letter-spacing:-2px}
+.avlu-home-footer p{font:400 26px/1.2 Georgia,serif;letter-spacing:-.5px}
+.avlu-home-footer>a:not(.brand){display:flex;align-items:center;gap:16px;font-size:15px;padding-bottom:8px;border-bottom:1px solid currentColor}
+@media(min-width:1500px){.avlu-hero{padding-inline:5%}.avlu-note-customer{left:13%}.avlu-note-team{right:10%}}
+@media(max-width:1000px){.avlu-home-signature{display:none}.avlu-hero{min-height:900px}.avlu-note-customer{left:3%;top:16%;width:225px}.avlu-note-team{right:1%;bottom:6%;width:235px}.avlu-sculpture{font-size:28vw}.avlu-story-header{grid-template-columns:1fr 1.6fr}.avlu-story-header>p{grid-column:2}.avlu-demo{gap:40px;grid-template-columns:1fr 1.7fr}.avlu-home-footer p{font-size:22px}}
+@media(max-width:600px){
+  .avlu-hero{padding:19px 22px 28px;min-height:850px;grid-template-rows:auto 510px auto;background-size:50% 100%,100% 33.333%,100% 100%,100% 100%}
+  .avlu-home-header{gap:15px}.avlu-home-header .brand{font-size:27px}.avlu-home-header nav{gap:0;font-size:11px}.avlu-home-header nav>a:first-child{display:none}
+  .avlu-scene{min-height:510px;margin-inline:-3px}.avlu-scene-index,.avlu-scene-caption{top:23px;font-size:9px}.avlu-scene-caption{max-width:110px}
+  .avlu-sculpture{font-size:clamp(155px,41vw,230px);top:44%;letter-spacing:-.08em;transform:translate(-50%,-50%) rotate(-12deg)}
+  .avlu-note{padding:13px 15px}.avlu-note p{font-size:13px}.avlu-note-meta{font-size:8px;margin-bottom:7px}.avlu-note-foot{font-size:9px;margin-top:9px}
+  .avlu-note-customer{width:190px;left:0;top:80px;transform:rotate(-6deg)}
+  .avlu-note-team{width:202px;right:0;bottom:48px;transform:rotate(6deg)}.avlu-note-team p{font-size:14px}
+  .avlu-scene-link{left:10px;bottom:51px;width:44px;height:44px}.avlu-scene-link svg{width:24px}
+  .avlu-hero-bottom{display:block;padding-top:22px}.avlu-hero-bottom h1{font-size:33px;letter-spacing:-1.2px}.avlu-hero-about{margin-top:23px;padding:0;max-width:none}.avlu-hero-about p{font-size:14px;margin-bottom:8px}.avlu-hero-about>span{font-size:10px}
+  .avlu-story{padding:55px 22px 0}.avlu-story-header{display:block;margin-bottom:32px}.avlu-story-header h2{font-size:41px;margin:22px 0 16px;letter-spacing:-1.3px}.avlu-story-header>p{font-size:14px}.avlu-story-header>p br{display:none}
+  .avlu-demo{display:block;padding:24px 0 35px}.avlu-demo-topics{display:flex;flex-direction:row;gap:22px;flex-wrap:wrap;max-width:none;margin-bottom:28px}.avlu-demo-topics>.avlu-overline{flex-basis:100%;margin:0}.avlu-demo-topic{font-size:16px;padding:5px 0;gap:7px}.avlu-demo-topic>svg{display:none}.avlu-demo-topic>span{font-size:9px}
+  .avlu-demo-message blockquote{font-size:28px;line-height:1.3;margin-bottom:23px}.avlu-demo-statuses{gap:6px}.avlu-demo-statuses button{font-size:11px;min-height:42px;padding:8px 11px}.avlu-demo-response{padding:14px 16px}.avlu-demo-response p{font-size:14px}
+  .avlu-story-footer{gap:12px;flex-direction:column;font-size:13px;padding:22px 0}.avlu-home-footer{padding:35px 22px;flex-wrap:wrap;gap:27px}.avlu-home-footer .brand{font-size:35px}.avlu-home-footer p{font-size:22px}.avlu-home-footer>a:not(.brand){font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.avlu-sculpture{transition:none;transform:translate(-50%,-50%) rotate(-9deg)}.avlu-scene-link{transition:none}}

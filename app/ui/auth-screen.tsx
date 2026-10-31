@@ -1,12 +1,25 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Brand } from "./shared";
-import { authErrorMessage, waitText } from "../lib/auth-form";
+import { authErrorMessage, waitText, PASSWORD_MIN_LENGTH } from "../lib/auth-form";
 import { safeReturnPath } from "../lib/auth-links";
 
 type Mode = "login" | "register" | "verify" | "logout" | "reset";
 // Seconds between two verification / reset emails; the server enforces the same limit.
 const RESEND_SECONDS = 60;
+
+async function readLocalMail(target: string, mode: Mode): Promise<{url: string | null} | null> {
+  if (!["localhost", "127.0.0.1"].includes(location.hostname)) return null;
+  try {
+    const response = await fetch("/api/auth/local-mail", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: target.trim(), kind: mode === "reset" ? "reset" : "verify" }) });
+    if (!response.ok) return null;
+    const payload = await response.json();
+    if (payload.local !== true) return null;
+    const url = typeof payload.url === "string" ? new URL(payload.url, location.origin) : null;
+    const safe = url && ["localhost", "127.0.0.1"].includes(url.hostname) && url.port === location.port && url.protocol === location.protocol && url.pathname.startsWith("/api/auth/");
+    return {url: safe ? url!.href : null};
+  } catch { return null; }
+}
 
 export default function AuthScreen({ mode, returnTo = "/isletme", email = "", verified = false, reset = false, resetToken, resetError = false, sent = false }: {
   mode: Mode; returnTo?: string; email?: string; verified?: boolean; reset?: boolean; resetToken?: string; resetError?: boolean; sent?: boolean;
@@ -17,6 +30,14 @@ export default function AuthScreen({ mode, returnTo = "/isletme", email = "", ve
   const [error, setError] = useState(resetError ? "Sıfırlama bağlantısı geçersiz veya süresi dolmuş." : "");
   const [notice, setNotice] = useState(verified ? "E-posta adresin doğrulandı." : reset ? "Parolan güncellendi. Giriş yapabilirsin." : "");
   const [needsVerification, setNeedsVerification] = useState(false);
+  const [localMail, setLocalMail] = useState<{url: string | null} | null>(null);
+  useEffect(() => {
+    let active = true;
+    if (mode === "verify" || (mode === "reset" && !resetToken)) {
+      void readLocalMail(address, mode).then(mail => { if (active) setLocalMail(mail); });
+    }
+    return () => { active = false; };
+  }, [mode, address, resetToken]);
   // Just signed up: the verification email was sent a moment ago.
   const [cooldown, setCooldown] = useState(mode === "verify" && sent ? RESEND_SECONDS : 0);
   useEffect(() => {
@@ -57,6 +78,7 @@ export default function AuthScreen({ mode, returnTo = "/isletme", email = "", ve
         return;
       }
       if (sendsEmail) setCooldown(RESEND_SECONDS);
+      if (sendsEmail) setLocalMail(await readLocalMail(address, mode));
       if (mode === "verify") setNotice("E-postanı kontrol et.");
       else if (mode === "reset" && !hasResetToken) setNotice("Sıfırlama bağlantısı için e-postanı kontrol et.");
       else if (hasResetToken) location.assign(`${login}&reset=1`);
@@ -74,13 +96,14 @@ export default function AuthScreen({ mode, returnTo = "/isletme", email = "", ve
     {mode === "verify" && <p className="auth-description">E-postandaki bağlantıyı aç, ardından giriş yap.</p>}
     {mode === "logout" && <p className="auth-description">Oturumunu kapatmak istiyor musun?</p>}
     {notice && <p className="auth-notice" role="status">{notice}</p>}
+    {localMail && <aside className="auth-notice" aria-label="Yerel e-posta"><p>Bu bilgisayarda e-posta gönderilmez. Doğrulama ve parola sıfırlama bağlantını buradan açabilirsin.</p>{localMail.url ? <a className="text-link" href={localMail.url}>Yerel e-postadaki bağlantıyı aç</a> : <p>Henüz bir bağlantı yok. Aşağıdaki düğmeyle yeni bağlantı oluştur.</p>}</aside>}
     {error && <p className="error" role="alert">{error}</p>}
     <form className="auth-form" onSubmit={submit} aria-busy={busy}>
       <fieldset disabled={busy}>
         {mode === "register" && <label htmlFor="auth-name">Ad<input id="auth-name" name="name" autoComplete="name" required maxLength={80}/></label>}
         {mode !== "logout" && !hasResetToken && <label htmlFor="auth-email">E-posta<input id="auth-email" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} value={address} onChange={event => setAddress(event.target.value)}/></label>}
-        {(mode === "login" || mode === "register" || hasResetToken) && <label htmlFor="auth-password">Parola<input id="auth-password" name="password" type="password" autoComplete={mode === "register" || hasResetToken ? "new-password" : "current-password"} required minLength={mode === "register" || hasResetToken ? 12 : undefined} maxLength={128} aria-describedby={mode === "register" || hasResetToken ? "auth-password-hint" : undefined}/></label>}
-        {(mode === "register" || hasResetToken) && <p className="auth-hint" id="auth-password-hint">En az 12 karakter.</p>}
+        {(mode === "login" || mode === "register" || hasResetToken) && <label htmlFor="auth-password">Parola<input id="auth-password" name="password" type="password" autoComplete={mode === "register" || hasResetToken ? "new-password" : "current-password"} required minLength={mode === "register" || hasResetToken ? PASSWORD_MIN_LENGTH : undefined} maxLength={128} aria-describedby={mode === "register" || hasResetToken ? "auth-password-hint" : undefined}/></label>}
+        {(mode === "register" || hasResetToken) && <p className="auth-hint" id="auth-password-hint">En az {PASSWORD_MIN_LENGTH} karakter.</p>}
         <button type="submit" className="primary full" disabled={waiting}>{busy ? "Gönderiliyor…" : waiting ? `Tekrar göndermek için ${waitText(cooldown)}` : mode === "verify" ? "Bağlantıyı yeniden gönder" : mode === "reset" && !hasResetToken ? "Sıfırlama bağlantısı gönder" : hasResetToken ? "Parolayı güncelle" : title}</button>
       </fieldset>
     </form>

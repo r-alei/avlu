@@ -1,0 +1,69 @@
+/* One quiet queue. Six bounded rows; reading and actions live in a dialog. */
+.admin-topbar .panel-breadcrumb{margin:0;font-size:14px;line-height:1.5;font-weight:500;letter-spacing:0}
+.admin-inbox .inbox-grid{overflow:hidden;scrollbar-gutter:auto;padding:0}
+.admin-inbox .message-list{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(6,minmax(0,1fr));height:100%;max-height:576px;min-height:0;gap:0;border:1px solid #ffffffb8;border-radius:28px;background:var(--paper);overflow:hidden}
+.admin-inbox .feedback-card{min-height:0;border:0;border-radius:0;background:transparent;overflow:hidden;animation:queue-arrive .25s ease-out}
+.admin-inbox .feedback-card+.feedback-card{border-top:1px solid #1626200d}
+.admin-inbox .feedback-card .message-row{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 64px;align-items:center;gap:16px;width:100%;height:100%;min-height:0;margin:0;padding:14px 20px;border:0;background:transparent;overflow:hidden;text-align:left;transition:background .2s ease}
+.admin-inbox .feedback-card .message-row:hover,.admin-inbox .feedback-card .message-row[aria-expanded="true"]{background:#f4f5ed}
+.admin-inbox .feedback-card .message-row:focus-visible{outline-offset:-3px}
+.message-row-copy{display:flex;flex-direction:column;gap:7px;min-width:0;overflow:hidden}
+.message-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#162620;font-size:16px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
+.message-table{font-size:12px;line-height:1.4;color:#53645c}
+.message-time{font-size:13px;line-height:1.5;text-align:right;color:#53645c;font-variant-numeric:tabular-nums}
+.message-time small{display:block;font-size:11px;font-weight:400;margin-top:3px}
+.feedback-identity{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#e9eee6;color:var(--ink);font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+.activity-mark{position:absolute;left:55px;top:calc(50% + 6px);display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--paper);border-radius:50%;background:var(--paper);color:#56748c;transition:color .2s ease}
+.activity-mark[data-status="2"]{color:#7b8c80;animation:queue-settle .3s ease-out}
+.activity-mark[data-status="1"]{animation:queue-settle .3s ease-out}
+.new-signal{width:10px;height:10px;border-radius:50%;background:#16834b;box-shadow:0 0 0 5px #16834b14;animation:new-note-pulse 2.8s ease-in-out infinite}
+.feedback-card[data-status="0"] .message-preview{font-weight:500}
+.message-list>.empty{grid-row:1/-1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;padding:16px}
+.message-list>.empty .inbox-empty-art{width:220px;max-height:170px;object-fit:contain}
+.review-meta{font-size:12px;line-height:1.7;color:#53645c;margin-bottom:16px}
+.review-message{font-size:18px;line-height:1.7;color:#162620;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:20px}
+.review-reply{padding:15px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-reply>span{display:block;font-size:11px;color:#53645c;margin-bottom:7px}
+.feedback-panel .resolution-content h2{margin:0}
+@keyframes new-note-pulse{0%,100%{opacity:1;box-shadow:0 0 0 4px #16834b14}50%{opacity:.55;box-shadow:0 0 0 7px #16834b06}}
+@keyframes queue-arrive{from{opacity:.65;translate:0 4px}to{opacity:1;translate:0 0}}
+@keyframes queue-settle{from{opacity:.5;scale:.9}to{opacity:1;scale:1}}
+@media(max-width:800px){
+  .admin-topbar .panel-breadcrumb{font-size:12px}
+  .admin-inbox .message-list{border-radius:26px}
+  .admin-inbox .feedback-card .message-row{grid-template-columns:44px minmax(0,1fr) 44px;gap:13px;padding:10px 16px}
+  .feedback-identity{width:44px;height:44px;font-size:17px}
+  .activity-mark{left:47px;top:calc(50% + 5px);width:21px;height:21px}
+  .message-preview{-webkit-line-clamp:1;line-height:1.5}
+  .message-row-copy{gap:4px}
+  .message-table{font-size:11px}
+  .message-time{font-size:12px}
+  .message-time small{font-size:10px;margin-top:2px}
+}
+@media(max-height:740px){
+  .admin-inbox .message-list{gap:0}
+  .admin-inbox .feedback-card .message-row{padding-top:4px;padding-bottom:4px}
+  .feedback-identity{width:40px;height:40px;font-size:16px}
+  .message-preview{-webkit-line-clamp:1;line-height:1.4}
+  .message-row-copy{gap:2px}
+  .admin-inbox .inbox-pagination{margin-top:8px;padding-top:8px}
+}
+@media(prefers-reduced-motion:reduce){.admin-inbox .feedback-card,.activity-mark[data-status],.new-signal{animation:none}.admin-inbox .feedback-card .message-row{transition:none}}
+
+/* Reference 2: a compact, inset bottom panel with one clear action. */
+.resolution-sheet.feedback-panel,.resolution-sheet.success-sheet{width:min(440px,calc(100% - 24px));bottom:12px;max-height:calc(100dvh - 36px);border:1px solid #ffffffa3;border-radius:32px;background:var(--paper);box-shadow:0 16px 60px #1626201a}
+.resolution-sheet.feedback-panel::backdrop,.resolution-sheet.success-sheet::backdrop{background:#16262033;backdrop-filter:blur(5px)}
+.feedback-panel .resolution-content{padding:12px 24px 24px}
+.feedback-panel .resolution-content h2{font-size:26px;line-height:1.2;letter-spacing:-.7px}
+.feedback-panel .sheet-handle{margin-bottom:22px}
+.feedback-panel .review-message{font-size:17px;line-height:1.6}
+.feedback-panel .sheet-actions{display:flex;gap:10px;margin-top:24px}
+.feedback-panel .sheet-actions>button{flex:1;min-height:46px;border-radius:12px;font-size:14px}
+.feedback-panel .resolve-confirm{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.feedback-panel .resolve-confirm:hover:not(:disabled){background:#294238}
+.feedback-panel textarea{border-radius:16px;padding:14px;font-size:16px;line-height:1.6}
+.success-content{display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px 28px 24px}
+.success-seal{display:grid;place-items:center;width:88px;height:88px;margin:0 0 22px;background:var(--accent);color:var(--ink);clip-path:polygon(50% 0,64% 6%,79% 5%,85% 20%,97% 30%,94% 46%,100% 61%,87% 73%,82% 89%,65% 90%,50% 100%,35% 90%,18% 89%,13% 73%,0 61%,6% 46%,3% 30%,15% 20%,21% 5%,36% 6%)}
+.success-content h2{font-size:26px;line-height:1.2;font-weight:500;letter-spacing:-.7px;margin-bottom:10px}
+.success-content p{font-size:13px;line-height:1.6;max-width:250px;color:#53645c}
+.success-content>button{width:100%;min-height:44px;margin-top:30px;padding:11px 18px;background:var(--ink);border:1px solid var(--ink);border-radius:10px;color:var(--paper);font-size:14px}

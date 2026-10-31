@@ -1,0 +1,94 @@
+/* Avlu / Gökyüzü: ink actions, paper surfaces and restrained lime accents. */
+:root{--accent:#d3ff40;--sky:#c5e3ef;--paper:#fffdf5;--ink:#162620;--focus:#27749c}
+::selection{background:var(--accent);color:var(--ink)}
+.landing-hero-section,.login-page,.customer-surface[data-avlu-theme="sky"]{
+  background-color:var(--sky);
+  background-image:linear-gradient(90deg,transparent calc(100% - 1px),#1626200b 0),linear-gradient(0deg,transparent calc(100% - 1px),#16262008 0),linear-gradient(120deg,transparent 12%,#fffdf57a 34%,transparent 51%,#fffdf570 76%,transparent 94%);
+  background-size:320px 100%,100% 340px,100% 100%;
+  background-position:center;
+}
+.landing-hero-section{--customer-foreground:var(--ink);--customer-heading:var(--ink)}
+.landing-header>.brand,.landing-nav,.landing-nav a:hover,.landing-nav-login,.landing-copy h1,.landing-track,.landing-flow-body p{color:var(--ink)}
+.landing-header .brand-dot{color:#7c9c22}
+.landing-nav-login{background:var(--paper);padding:10px 16px;border:1px solid #1626201c;border-radius:24px}
+.landing-copy h1{font-family:Arial,Helvetica,sans-serif;font-size:clamp(42px,5.1vw,68px);font-weight:500;line-height:1.08;letter-spacing:-2.8px}
+.landing-copy h1 em,.customer-surface[data-avlu-theme="sky"] .intro h1 em{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:1.1em;letter-spacing:-2.5px}
+.landing-lead,.landing-note,.landing-flow-meta,.landing-flow-body p.landing-flow-status{color:#435f5b}
+.landing-note svg{color:var(--ink);background:var(--accent);box-sizing:content-box;padding:7px;border-radius:7px;transform:rotate(-4deg)}
+.landing-flow{padding:30px;background:var(--paper);border:1px solid #16262016;border-radius:24px;box-shadow:0 18px 50px #16262006;gap:32px}
+.landing-flow-item:not(:last-child)::after{background:#16262026}
+.landing-flow-dot{background:#e6eeea;color:var(--ink)}
+.landing-flow-dot.active,.landing-flow-dot.resolved{background:var(--accent);color:var(--ink)}
+.landing-sand-section{background:#e8f0ec}
+.landing-row-num{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#e7efd9;color:var(--ink)}
+.landing-bottom{background:var(--paper)}
+.login-card{box-shadow:0 20px 70px #1626200a;border-color:#1626201a;border-radius:24px}
+.auth-form input{background:var(--paper)}
+.customer-surface[data-avlu-theme="sky"] .customer-header{border-color:#1626201a}
+.customer-surface[data-avlu-theme="sky"] .branch{max-width:50%;background:var(--accent);color:var(--ink);border-radius:5px;padding:7px 10px;font:11px/1.4 ui-monospace,monospace;transform:rotate(-3deg)}
+.customer-surface[data-avlu-theme="sky"] .branch .live-dot{background:var(--ink)}
+.customer-surface[data-avlu-theme="sky"] .intro h1{font-family:Arial,Helvetica,sans-serif;font-weight:500;font-size:clamp(38px,4.7vw,64px);line-height:1.1;letter-spacing:-2.4px;color:var(--ink)}
+.customer-surface[data-avlu-theme="sky"] .intro>p{font-size:15px;line-height:1.65;max-width:310px;color:#435f5b}
+.customer-surface[data-avlu-theme="sky"] .customer-card{border:1px solid #16262016;border-radius:24px}
+.customer-surface[data-avlu-theme="sky"] .category{border-radius:22px;background:transparent}
+.customer-surface[data-avlu-theme="sky"] .category.selected{background:var(--accent)!important;color:var(--ink)!important;border-color:transparent!important}
+.customer-surface[data-avlu-theme="sky"] textarea{background:var(--paper)}
+.customer-surface[data-avlu-theme="sky"] .primary{border-radius:12px;background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.customer-surface[data-avlu-theme="sky"] .primary:hover:not(:disabled){background:#294238}
+.sidebar{background:var(--paper)}
+.admin-topbar{background:#fffdf5b8}
+.admin-layout .nav-count,.filter-tabs button.active{color:var(--ink)}
+.stat,.message-detail,.message-row,.manage-section,.organization-card{box-shadow:0 4px 16px #16262003}
+@media(max-width:920px){.landing-flow{padding:25px}.landing-main{gap:35px}}
+@media(max-width:800px){
+  .customer-surface[data-avlu-theme="sky"] .customer-main>.intro{display:block}
+  .customer-surface[data-avlu-theme="sky"] .customer-main{padding-top:23px;gap:25px}
+  .customer-surface[data-avlu-theme="sky"] .intro h1{margin:0 0 12px;font-size:clamp(34px,8.8vw,45px);letter-spacing:-1.7px}
+  .customer-surface[data-avlu-theme="sky"] .intro h1 br{display:block}
+  .customer-surface[data-avlu-theme="sky"] .intro>p{max-width:295px;font-size:14px}
+  .customer-surface[data-avlu-theme="sky"] .customer-card{padding:23px}
+}
+@media(max-width:600px){
+  .landing-copy h1{font-size:clamp(34px,9.3vw,46px);letter-spacing:-1.6px;line-height:1.12}
+  .landing-copy h1 em,.customer-surface[data-avlu-theme="sky"] .intro h1 em{letter-spacing:-1.5px}
+  .landing-nav-login{padding:9px 12px;font-size:12px}
+  .landing-flow{padding:22px;border-radius:20px}
+  .customer-surface[data-avlu-theme="sky"] .customer-header{min-height:82px;padding:17px 0;gap:12px}
+}
+@media print{.admin-topbar{background:none}.stat,.message-detail,.message-row,.manage-section,.organization-card{box-shadow:none}}
+
+/* Shared proportions: wordmarks, quiet navigation and compact real controls. */
+.brand{font-weight:500;font-size:27px;letter-spacing:-1.5px;gap:8px}
+.brand-logo{width:32px;height:32px;border-radius:4px}
+.primary,.secondary{font-size:13px;font-weight:500;min-height:44px;box-shadow:none}
+.landing-nav-login{display:inline-flex;align-items:center;min-height:44px;padding:0;background:transparent;border:0;border-radius:0;font-weight:500}
+.landing-copy h1{font-size:clamp(40px,4.4vw,58px);font-weight:500}
+.landing-cta{font-size:14px;font-weight:500;min-height:44px;padding:12px 17px;border-radius:10px}
+.landing-note svg{background:none;padding:0;width:14px;height:14px;border-radius:0;transform:none}
+.landing-flow{padding:0 0 0 28px;border:0;border-left:1px solid #16262026;border-radius:0;background:transparent;box-shadow:none}
+.landing-flow-dot,.landing-flow-dot.active,.landing-flow-dot.resolved{width:17px;height:25px;background:transparent;color:var(--ink);border-radius:0;font:400 11px/1.4 ui-monospace,monospace}
+.landing-flow-item{gap:13px}
+.landing-flow-item:not(:last-child)::after{display:none}
+.landing-flow-body p{font-family:Arial,Helvetica,sans-serif;font-size:15px}
+.landing-flow-meta{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:0}
+.login-card{padding:28px;border-radius:16px;box-shadow:none}
+.auth-card>.brand{font-size:27px;font-weight:500}
+.admin-layout{background:#edf3f1}
+.admin-topbar{background:transparent}
+.stat-grid{display:flex;gap:0;margin-bottom:28px;padding:20px 0;border-block:1px solid var(--line)}
+.stat{flex:1;min-width:0;padding:0 24px;background:transparent;border:0;border-radius:0;box-shadow:none}
+.stat:first-child{padding-left:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat>div{justify-content:flex-start}
+.stat>div svg{display:none}
+.stat strong{font-size:26px;margin:8px 0 0}
+.message-row,.message-detail,.manage-section,.organization-card{box-shadow:none;border-radius:12px}
+.message-row.selected{border-color:#7f9d96;box-shadow:none}
+@media(max-width:920px){.landing-flow{padding:0 0 0 22px}}
+@media(max-width:600px){
+  .landing-copy h1{font-size:clamp(34px,9.3vw,44px)}
+  .landing-nav-login{padding:0;font-size:12px}
+  .landing-cta{width:auto}
+  .stat{padding:0 15px}
+  .stat strong{font-size:24px}
+}
