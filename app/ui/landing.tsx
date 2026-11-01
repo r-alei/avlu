@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ArrowDown, QrCode, Check } from "lucide-react";
 import { STATUS } from "../lib/domain";
 import { Brand } from "./shared";
+import SiteHeader from "./site-header";
 
 const EXAMPLES = [
   { table: "04", message: "Müzik biraz yüksek, sohbet etmekte zorlanıyoruz.", progress: "Ekibimiz ses seviyesini kontrol ediyor.", solution: "Sesi biraz kıstık. Haber verdiğiniz için teşekkürler." },
@@ -15,7 +16,6 @@ const FEATURES = ["Tek gelen kutusu", "Okunmamış ve çözülmemiş filtreleri"
 const STEP_MS = 2800;
 
 export function Landing({ signedIn = false }: { signedIn?: boolean } = {}) {
-  const [lastToken, setLastToken] = useState("");
   const [clock, setClock] = useState("");
   const progressRef = useRef<HTMLSpanElement>(null);
   // One clock drives the hero: every tick advances the team's answer, and after "Çözüldü" the next table writes in.
@@ -24,14 +24,8 @@ export function Landing({ signedIn = false }: { signedIn?: boolean } = {}) {
   const stage = tick % STATUS.length;
   const current = EXAMPLES[example];
   const response = stage === 0 ? "Notunuz işletme ekibine ulaştı." : stage === 1 ? current.progress : current.solution;
-  const destination = signedIn ? "/isletme" : "/giris";
+  const start = signedIn ? "/isletme" : "/kayit?return_to=%2Fisletme";
   const statementWords = STATEMENT.split(" ");
-  useEffect(() => {
-    try {
-      const token = sessionStorage.getItem("avlu.last-token") || "";
-      if (/^[a-f0-9]{64}$/.test(token)) queueMicrotask(() => setLastToken(token));
-    } catch {}
-  }, []);
   useEffect(() => {
     const format = () => setClock(new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" }).format(Date.now()));
     format();
@@ -55,7 +49,6 @@ export function Landing({ signedIn = false }: { signedIn?: boolean } = {}) {
       }
       const total = Math.max(1, root.scrollHeight - height);
       if (progressRef.current) progressRef.current.textContent = String(Math.round(scrollY / total * 100)).padStart(3, "0");
-      root.classList.toggle("avlu-scrolled", scrollY > 40);
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(update); }
     update();
@@ -63,19 +56,11 @@ export function Landing({ signedIn = false }: { signedIn?: boolean } = {}) {
     addEventListener("resize", schedule);
     const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.setAttribute("data-in", ""); observer.unobserve(entry.target); } }), { rootMargin: "0px 0px -12% 0px" });
     document.querySelectorAll("[data-reveal]").forEach(node => observer.observe(node));
-    return () => { removeEventListener("scroll", schedule); removeEventListener("resize", schedule); cancelAnimationFrame(frame); observer.disconnect(); root.classList.remove("avlu-scrolled"); };
+    return () => { removeEventListener("scroll", schedule); removeEventListener("resize", schedule); cancelAnimationFrame(frame); observer.disconnect(); };
   }, []);
 
   return <div className="avlu-home">
-    <header className="avlu-home-header">
-      <Brand />
-      <nav aria-label="Ana sayfa">
-        <a className="avlu-nav-text" href="#nasil">Misafirler için</a>
-        <a className="avlu-nav-text" href="#isletmeler">İşletmeler için</a>
-        {lastToken && <a className="avlu-track-link" href={`/takip#${lastToken}`}>Notumun durumu</a>}
-        <a className="avlu-login-link" href={destination}>{signedIn ? "Panelime git" : "Panele giriş"} <ArrowUpRight size={15} aria-hidden="true" /></a>
-      </nav>
-    </header>
+    <SiteHeader signedIn={signedIn} />
 
     <section className="avlu-hero">
       <div className="avlu-scene" onPointerMove={event => {
@@ -138,7 +123,7 @@ export function Landing({ signedIn = false }: { signedIn?: boolean } = {}) {
 
     <section className="avlu-cta" data-reveal>
       <h2>Masalarınız<br /><em>konuşmaya hazır.</em></h2>
-      <a href={destination}>{signedIn ? "İşletme paneline geç" : "İşletme girişi"} <ArrowUpRight size={20} aria-hidden="true" /></a>
+      <a href={start}>{signedIn ? "Panelime git" : "Ücretsiz başla"} <ArrowUpRight size={20} aria-hidden="true" /></a>
     </section>
 
     <footer className="avlu-home-footer">

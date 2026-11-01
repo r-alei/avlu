@@ -8,7 +8,8 @@ import Invite from "../app/ui/invite";
 import Admin from "../app/ui/admin";
 import Account from "../app/ui/account";
 import Platform from "../app/ui/platform";
-import { signOutPath } from "../app/lib/auth-links";
+import Onboarding from "../app/ui/onboarding";
+import Pricing from "../app/ui/pricing";
 import type { BranchAccess, CafeContext } from "../app/lib/domain";
 import "../app/globals.css";
 import "../app/sky.css";
@@ -57,12 +58,13 @@ function App() {
   if (!bootstrap) return <main className="login-page"><p role="status">Yükleniyor…</p></main>;
   const user = bootstrap.user?.emailVerified ? bootstrap.user : null;
   if (path === "/") return <Landing signedIn={Boolean(user)} />;
+  if (path === "/fiyatlar") return <Pricing signedIn={Boolean(user)} />;
   if (path === "/davet") return <Invite email={user?.email || null} />;
   if (path === "/isletme") {
     if (!user) return <Account title="İşletme girişi" returnTo={"/isletme" + (single("sube") ? "?sube=" + encodeURIComponent(single("sube")!) : "")} />;
     const cafe = single("sube") ? bootstrap.branches.find(branch => branch.id === single("sube")) : bootstrap.branches[0];
     if (cafe) return <Admin key={cafe.id} displayName={user.name} cafe={cafe} branches={bootstrap.branches} platformPath={bootstrap.platformPath} />;
-    return <main className="login-page"><div className="login-card"><h1>{bootstrap.branches.length ? "Bu şubeye erişiminiz yok." : "Henüz bir ekibe bağlı değilsiniz."}</h1><p>Davet bağlantınızla katılabilirsiniz.</p>{bootstrap.platformPath && <a className="primary full" href={bootstrap.platformPath}>Platform yönetimi</a>}{bootstrap.branches.length > 0 && <a className="text-link" href="/isletme">Şubelerime dön</a>}<a className="text-link" href={signOutPath("/isletme")}>Farklı hesap kullan</a></div></main>;
+    return <Onboarding platformPath={bootstrap.platformPath} hasBranches={bootstrap.branches.length > 0} />;
   }
   if (data.page === "platform" || (bootstrap.platformPath && path === bootstrap.platformPath)) return <Platform />;
   return <main className="login-page"><h1>Sayfa bulunamadı.</h1></main>;

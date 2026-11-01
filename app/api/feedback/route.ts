@@ -1,6 +1,6 @@
 import { AppError,persistSubmission,type StoredSubmission,validateSubmission } from "../../lib/domain";
 import {db,sha256,randomToken,feedbackColumns,rateLimit,readBody,json,failure} from "../../lib/server";
-import { branchContext,publicContext } from "../../lib/tenancy";
+import { branchContext,publicContext,organizationPlan } from "../../lib/tenancy";
 import { after } from "next/server";
 import { runtimeEnv } from "../../lib/runtime";
 import { feedbackNotifier } from "../../lib/notify";
@@ -20,7 +20,7 @@ export async function POST(request:Request){try{
    if(created){
     // Alert the branch team after the customer already has the response.
     const notify=feedbackNotifier(runtimeEnv());
-    if(notify)after(()=>notify(db(),{organizationId:cafe.organizationId,organization:cafe.name,branchId:cafe.id,branch:cafe.branch,category:input.category,message:input.message,tableNumber:expected.table_number}).catch(error=>console.error("[notify] failed",error)));
+    if(notify&&await organizationPlan(cafe.organizationId)==="premium")after(()=>notify(db(),{organizationId:cafe.organizationId,organization:cafe.name,branchId:cafe.id,branch:cafe.branch,category:input.category,message:input.message,tableNumber:expected.table_number}).catch(error=>console.error("[notify] failed",error)));
    }
    return created;
   },

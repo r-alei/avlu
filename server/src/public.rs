@@ -182,7 +182,12 @@ pub async fn submit(State(state): State<AppState>, request: Request) -> AppResul
         matches(&previous, &expected)?;
     }
     drop(connection);
-    if created {
+    let premium = crate::management::is_premium(
+        &state,
+        context["cafe"]["organizationId"].as_str().unwrap_or(""),
+    )
+    .await?;
+    if created && premium {
         tokio::spawn(crate::mail::notify_feedback(
             state.clone(),
             context["cafe"].clone(),

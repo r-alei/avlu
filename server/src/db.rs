@@ -23,6 +23,10 @@ const MIGRATIONS: &[(&str, &str)] = &[
         "auth_email_sends",
         include_str!("../../drizzle/0004_auth_limits.sql"),
     ),
+    (
+        "organization_plans",
+        include_str!("../../drizzle/0005_organization_plans.sql"),
+    ),
 ];
 
 #[derive(Clone)]
@@ -103,6 +107,8 @@ impl Db {
         tx.execute("INSERT OR IGNORE INTO organizations (id,name,slug,created_at) VALUES ('org-avlu','Avlu','avlu',?)", [timestamp]).await?;
         tx.execute("INSERT OR IGNORE INTO branches (id,organization_id,name,slug,table_count,created_at) SELECT 'avlu-moda','org-avlu','Moda şubesi','moda',MAX(12,COALESCE((SELECT MAX(table_number) FROM qr_links WHERE cafe_id='avlu-moda'),0)),?", [timestamp]).await?;
         tx.execute("INSERT OR IGNORE INTO branding (organization_id,primary_color,background_color,updated_at) VALUES ('org-avlu','#162620','#c5e3ef',?)", [timestamp]).await?;
+        // The original pilot business keeps every feature, like other businesses that predate plans.
+        tx.execute("INSERT OR IGNORE INTO organization_plans (organization_id,plan,plan_until,updated_at) VALUES ('org-avlu','premium',NULL,?)", [timestamp]).await?;
         tx.execute("INSERT OR IGNORE INTO memberships (user_id,organization_id,scope,role,email,created_at) SELECT user_id,'org-avlu','*','owner','',created_at FROM admin_members WHERE cafe_id='avlu-moda'", ()).await?;
         tx.execute(
             "INSERT OR IGNORE INTO data_migrations (id,completed_at) VALUES ('legacy-avlu-v1',?)",

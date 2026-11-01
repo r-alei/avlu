@@ -4,8 +4,15 @@ export type Feedback = { id: string; category: string; message: string; tableNum
 export type QRLink = {code:string; tableNumber:number};
 export type Role = "owner"|"manager"|"staff";
 export type CafeContext = {id:string;organizationId:string;name:string;branch:string;organizationSlug:string;branchSlug:string;tableCount:number;primaryColor:string;backgroundColor:string;logoUrl:string|null;customerPath:string};
-export type BranchAccess = CafeContext & {role:Role};
-export type OrganizationRecord={id:string;name:string;slug:string;primaryColor:string;backgroundColor:string;logoUrl:string|null};
+export type Plan = "free"|"premium";
+// Free covers one small venue; premium lifts the limits. Price is shown on the landing page and the upgrade prompts.
+export const PLAN_LIMITS={free:{branches:1,tables:10,members:2,historyDays:30},premium:{branches:Infinity,tables:200,members:Infinity,historyDays:Infinity}} as const;
+export const PREMIUM_PRICE="499 ₺";
+// Where premium requests go (e.g. "mailto:satis@ornek.com"). Empty: the premium card sends people to the free sign-up.
+export const PREMIUM_CONTACT="";
+export const UPGRADE_HINT="Premium'a geçerek bu sınırı kaldırabilirsiniz.";
+export type BranchAccess = CafeContext & {role:Role;plan:Plan};
+export type OrganizationRecord={id:string;name:string;slug:string;primaryColor:string;backgroundColor:string;logoUrl:string|null;plan?:Plan;storedPlan?:Plan;planUntil?:number|null};
 export type BranchRecord={id:string;organizationId:string;name:string;slug:string;tableCount:number;customerPath?:string|null};
 export const DEFAULT_THEME={primaryColor:"#162620",backgroundColor:"#c5e3ef"};
 export class AppError extends Error { constructor(message: string, public status = 400) {super(message);} }
@@ -52,6 +59,8 @@ export function validateTransition(current:number, target:unknown, reply:unknown
 
 export function textValue(value:unknown,label:string,max=80){if(typeof value!=="string"||!value.trim()||value.trim().length>max)throw new AppError(`${label}: 1–${max} karakter girin.`);return value.trim();}
 export function slugValue(value:unknown){const slug=textValue(value,"Adres",60).toLowerCase();if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw new AppError("Adres yalnızca küçük İngilizce harf, rakam ve kısa çizgi içerebilir.");return slug;}
+// Turkish names become ASCII addresses: "Kahve Durağı" -> "kahve-duragi".
+export function slugify(value:string){return value.toLocaleLowerCase("tr").replace(/[çğıöşü]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u"})[c]!).normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40).replace(/-+$/,"");}
 export function emailValue(value:unknown){const email=textValue(value,"E-posta",254).toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new AppError("Geçerli bir e-posta girin.");return email;}
 export function tableCountValue(value:unknown){if(typeof value!=="number"||!Number.isInteger(value)||value<1||value>200)throw new AppError("Masa sayısı 1–200 arasında olmalı.");return value;}
 function luminance(hex:string){const values=hex.slice(1).match(/../g)!.map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return values[0]*.2126+values[1]*.7152+values[2]*.0722;}

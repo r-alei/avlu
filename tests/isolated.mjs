@@ -150,6 +150,7 @@ try{
  console.log(`${rust?'Rust':'Next.js'} application server is ready.`);
  await run('api-flow',process.execPath,[...typeRuntimeArgs,'tests/api-flow.mjs']);
  await run('tenancy-api',process.execPath,[...typeRuntimeArgs,'tests/tenancy-api.mjs']);
+ await run('plans-api',process.execPath,[...typeRuntimeArgs,'tests/plans-api.mjs']);
  await run('browser',process.execPath,[...typeRuntimeArgs,'tests/auth-ui.mjs']);
 }catch(error){
  console.error(`\nIsolated test run failed: ${error instanceof Error?error.message:error}`);

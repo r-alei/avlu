@@ -134,6 +134,14 @@ pub fn router(state: AppState) -> Router {
             axum::routing::post(management::handle),
         )
         .route(
+            "/api/platform/plan",
+            axum::routing::patch(management::handle),
+        )
+        .route(
+            "/api/organizations",
+            axum::routing::post(management::handle),
+        )
+        .route(
             "/api/invitations",
             axum::routing::post(management::handle).patch(management::handle),
         )

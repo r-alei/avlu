@@ -41,6 +41,7 @@ pub async fn page(State(state): State<AppState>, request: Request) -> AppResult<
         data = json!({"qr":qr,"context":public::qr_context(&state,qr,None).await?,"bootstrap":{"user":null,"branches":[],"platformPath":null}});
     } else if ![
         "/",
+        "/fiyatlar",
         "/takip",
         "/isletme",
         "/davet",

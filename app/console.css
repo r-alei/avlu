@@ -143,3 +143,23 @@
 }
 @media(prefers-reduced-motion:reduce){.inbox-detail,.inbox-split .feedback-card,.console .admin-toast{animation:none}}
 @media print{.console{display:block;height:auto;overflow:visible;background:#fff}.console-bar{display:none!important}.console-main{overflow:visible}.console-main>.admin-content{padding:0;overflow:visible}}
+/* Plans: badge in the bar, notes where a free limit applies, the onboarding card and the platform plan control. */
+.plan-chip{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.01em;white-space:nowrap;background:var(--soft-strong,#d3e7ef);color:var(--ink);transition:background .15s}
+.plan-chip[data-plan="premium"]{background:var(--ink);color:var(--accent,#d3ff40)}
+.plan-chip[data-plan="free"]:hover{background:var(--accent,#d3ff40)}
+.plan-note{margin:10px 0 16px;padding:12px 14px;border-radius:12px;background:#e4f0f4;color:#2c4640;font-size:13px;line-height:1.5}
+.onboarding-card{max-width:520px}
+.onboarding-card h1{margin:12px 0 4px}
+.onboarding-card .primary.full{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:6px}
+.onboarding-note{margin:18px 0 6px!important;font-size:13px!important}
+.plan-control{margin:14px 0;padding:12px;border-radius:14px;background:#e4f0f4}
+.plan-control[data-plan="premium"]{background:#16262010}
+.plan-control-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;font-size:12px;color:#435f5b}
+.plan-control-head b{color:var(--ink);font-size:14px}
+.plan-control-head small{color:#be481f}
+.plan-control-fields{display:flex;flex-wrap:wrap;gap:6px}
+.plan-control-fields select{flex:1 1 100%}
+.plan-control-fields select,.plan-control-fields input{min-width:0;min-height:38px;padding:6px 10px;border:1px solid var(--line,#c3d9e1);border-radius:10px;background:var(--paper);font-size:13px}
+.plan-control-fields input{flex:1 1 0}
+.plan-control-fields .secondary{flex:0 0 auto;min-height:38px}
+@media(max-width:420px){.console-account .plan-chip{min-height:28px;padding:0 10px;font-size:11px}}

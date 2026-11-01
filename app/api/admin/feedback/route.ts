@@ -1,7 +1,8 @@
-import { AppError,validateTransition } from "../../../lib/domain";
+import { AppError,PLAN_LIMITS,validateTransition } from "../../../lib/domain";
 import { db,feedbackColumns,randomToken,readBody,json,failure } from "../../../lib/server";
 import { requireAccess } from "../../../lib/tenancy";
-export async function GET(request:Request){try{const {cafe}=await requireAccess(new URL(request.url).searchParams.get("branchId"));const {results}=await db().prepare(`SELECT ${feedbackColumns} FROM feedback WHERE cafe_id=? ORDER BY created_at DESC LIMIT 500`).bind(cafe.id).all();return json({items:results});}catch(e){return failure(e);}}
+export async function GET(request:Request){try{const {cafe}=await requireAccess(new URL(request.url).searchParams.get("branchId"));// Free plans see the last 30 days; older messages stay stored and reappear after an upgrade.
+ const since=cafe.plan==="premium"?0:Date.now()-PLAN_LIMITS.free.historyDays*86400000;const {results}=await db().prepare(`SELECT ${feedbackColumns} FROM feedback WHERE cafe_id=? AND created_at>=? ORDER BY created_at DESC LIMIT 500`).bind(cafe.id,since).all();return json({items:results});}catch(e){return failure(e);}}
 export async function PATCH(request:Request){try{
  // Authorization precedes object lookup; a platform role alone grants no message access.
  const {user,cafe}=await requireAccess(new URL(request.url).searchParams.get("branchId"));const body=await readBody(request);

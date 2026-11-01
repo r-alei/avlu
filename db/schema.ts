@@ -42,6 +42,11 @@ export const branding = sqliteTable("branding", {
   primaryColor:text("primary_color").notNull(),backgroundColor:text("background_color").notNull(),
   logoKey:text("logo_key"),logoType:text("logo_type"),updatedAt:integer("updated_at").notNull(),
 });
+export const organizationPlans = sqliteTable("organization_plans", {
+  // 'free' or 'premium'; a premium plan with a past plan_until counts as free. A missing row is free.
+  organizationId:text("organization_id").primaryKey().references(()=>organizations.id),
+  plan:text("plan").notNull().default("free"),planUntil:integer("plan_until"),updatedAt:integer("updated_at").notNull(),
+});
 export const memberships = sqliteTable("memberships", {
   userId:text("user_id").notNull(),organizationId:text("organization_id").notNull().references(()=>organizations.id),
   // '*' is an organization-wide owner; other scopes are validated branch IDs.

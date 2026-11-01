@@ -1,7 +1,7 @@
 import { type AuthenticatedUser } from "./auth-user";
 import { AppError,emailValue,textValue,type Role } from "./domain";
 import { db,randomToken,sha256 } from "./server";
-import { canManageOrganization } from "./tenancy";
+import { canManageOrganization,assertPlanAllows } from "./tenancy";
 export const INVITE_TTL=7*24*60*60*1000;
 export async function makeInvitation(user:AuthenticatedUser,body:Record<string,unknown>){
  const organizationId=textValue(body.organizationId,"İşletme",80),email=emailValue(body.email);
@@ -13,6 +13,7 @@ export async function makeInvitation(user:AuthenticatedUser,body:Record<string,u
   const manager=scope!=="*"&&role==="staff"&&await db().prepare("SELECT user_id FROM memberships WHERE user_id=? AND organization_id=? AND scope=? AND role='manager'").bind(user.userId,organizationId,scope).first();
   if(!manager)throw new AppError("Bu daveti oluşturma yetkiniz yok.",403);
  }
+ await assertPlanAllows(organizationId,{members:true});
  const token=randomToken(32),id=randomToken(),now=Date.now();
  await db().prepare("INSERT INTO invitations (id,token_hash,organization_id,scope,role,email,created_by,created_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?)").bind(id,await sha256(token),organizationId,scope,role,email,user.userId,now,now+INVITE_TTL).run();
  return {id,token,expiresAt:now+INVITE_TTL};
