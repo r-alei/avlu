@@ -126,3 +126,9 @@ export const authRateLimits = sqliteTable("auth_rate_limits", {
   id: text("id").primaryKey(), key: text("key").notNull().unique(),
   count: integer("count").notNull(), lastRequest: integer("lastRequest").notNull(),
 });
+
+// Usernames are canonical lowercase ASCII; existing users retain email login.
+export const authUsernames = sqliteTable("auth_usernames", {
+  username: text("username").primaryKey(),
+  userId: text("user_id").notNull().unique().references(() => authUsers.id, { onDelete: "cascade" }),
+});

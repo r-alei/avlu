@@ -40,6 +40,7 @@ export const MIGRATIONS: Array<[table: string, file: string]> = [
   ["files", "drizzle/0003_stored_files.sql"],
   ["auth_email_sends", "drizzle/0004_auth_limits.sql"],
   ["organization_plans", "drizzle/0005_organization_plans.sql"],
+  ["auth_usernames", "drizzle/0006_auth_usernames.sql"],
 ];
 
 let envLoaded = false;

@@ -24,7 +24,7 @@ export async function localAuthSession(base) {
   const signUp = await fetch(`${base}/api/auth/sign-up/email`, {
     method: "POST",
     headers: { Origin: base, "Content-Type": "application/json" },
-    body: JSON.stringify({ name: "Local Admin", email, password }),
+    body: JSON.stringify({ name: "Local Admin", username: "local_admin", email, password }),
   });
   assert.equal(signUp.status, 200, "Local test user sign-up failed");
   const { user } = await signUp.json();

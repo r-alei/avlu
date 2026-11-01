@@ -30,6 +30,13 @@ fn provider_error(status: u16, code: &str, message: &str) -> Response {
     )
 }
 
+fn valid_username(username: &str) -> bool {
+    (3..=30).contains(&username.len())
+        && username
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'.')
+}
+
 fn password_policy_error(password: &str) -> Option<Response> {
     match password.encode_utf16().count() {
         0..=5 => Some(provider_error(
@@ -224,7 +231,7 @@ pub async fn session(state: &AppState, headers: &HeaderMap) -> AppResult<Option<
     }
     let Some(user) = db::first(
         &connection,
-        "SELECT * FROM auth_users WHERE id=?",
+        "SELECT u.*, n.username FROM auth_users u LEFT JOIN auth_usernames n ON n.user_id=u.id WHERE u.id=?",
         vec![row["userId"].clone()],
     )
     .await?
@@ -502,6 +509,14 @@ pub async fn post(
             if let Some(response) = password_policy_error(password) {
                 return Ok(response);
             }
+            let username = body["username"]
+                .as_str()
+                .unwrap_or("")
+                .trim()
+                .to_ascii_lowercase();
+            if !valid_username(&username) {
+                return Ok(provider_error(400, "INVALID_USERNAME", "Invalid username"));
+            }
             let name = body["name"].as_str().unwrap_or("").trim();
             if name.is_empty() || name.encode_utf16().count() > 80 {
                 return Err(AppError::new(400, "Ad: 1–80 karakter girin."));
@@ -529,8 +544,26 @@ pub async fn post(
             let timestamp = now();
             {
                 let c = state.db.lock().await;
-                let tx = c.transaction().await?;
+                let tx = c
+                    .transaction_with_behavior(libsql::TransactionBehavior::Immediate)
+                    .await?;
+                if db::first(
+                    &tx,
+                    "SELECT user_id FROM auth_usernames WHERE username=?",
+                    vec![json!(username)],
+                )
+                .await?
+                .is_some()
+                {
+                    tx.rollback().await?;
+                    return Ok(provider_error(400, "USERNAME_TAKEN", "Username is taken"));
+                }
                 tx.execute("INSERT INTO auth_users (id,name,email,emailVerified,createdAt,updatedAt) VALUES (?,?,?,0,?,?)",libsql::params![id.clone(),name,email.clone(),timestamp,timestamp]).await?;
+                tx.execute(
+                    "INSERT INTO auth_usernames (username,user_id) VALUES (?,?)",
+                    libsql::params![username, id.clone()],
+                )
+                .await?;
                 tx.execute("INSERT INTO auth_accounts (id,accountId,providerId,userId,password,createdAt,updatedAt) VALUES (?,?,'credential',?,?,?,?)",libsql::params![random_token(16)?,id.clone(),id.clone(),encoded,timestamp,timestamp]).await?;
                 tx.commit().await?;
             }
@@ -546,7 +579,16 @@ pub async fn post(
                 StatusCode::OK,
             ))
         }
-        "sign-in/email" => {
+        "sign-in/email" | "sign-in/username" => {
+            let identifier = if route == "sign-in/username" {
+                body["username"]
+                    .as_str()
+                    .unwrap_or("")
+                    .trim()
+                    .to_ascii_lowercase()
+            } else {
+                email.clone()
+            };
             if password.len() > 512 {
                 return Ok(provider_error(
                     401,
@@ -556,7 +598,7 @@ pub async fn post(
             }
             let row = {
                 let c = state.db.lock().await;
-                db::first(&c,"SELECT a.password,u.* FROM auth_users u JOIN auth_accounts a ON a.userId=u.id AND a.providerId='credential' WHERE u.email=?",vec![json!(email)]).await?
+                db::first(&c,"SELECT a.password,u.*,n.username FROM auth_users u JOIN auth_accounts a ON a.userId=u.id AND a.providerId='credential' LEFT JOIN auth_usernames n ON n.user_id=u.id WHERE (u.email=? AND ?='sign-in/email') OR (u.id=(SELECT user_id FROM auth_usernames WHERE username=?) AND ?='sign-in/username')",vec![json!(identifier),json!(route),json!(identifier),json!(route)]).await?
             };
             let stored = row
                 .as_ref()
@@ -609,6 +651,53 @@ pub async fn post(
                 set_cookie(&state, &mut response, "dont_remember", "", Some(0));
             }
             Ok(response)
+        }
+        "set-username" => {
+            let user = require_user(&state, &headers).await?;
+            let username = body["username"]
+                .as_str()
+                .unwrap_or("")
+                .trim()
+                .to_ascii_lowercase();
+            if !valid_username(&username) {
+                return Ok(provider_error(400, "INVALID_USERNAME", "Invalid username"));
+            }
+            let c = state.db.lock().await;
+            let tx = c
+                .transaction_with_behavior(libsql::TransactionBehavior::Immediate)
+                .await?;
+            if let Some(existing) = db::first(
+                &tx,
+                "SELECT username FROM auth_usernames WHERE user_id=?",
+                vec![user["id"].clone()],
+            )
+            .await?
+            {
+                tx.rollback().await?;
+                return Ok(if existing["username"] == username {
+                    json_response(json!({"username":username}), StatusCode::OK)
+                } else {
+                    provider_error(400, "USERNAME_ALREADY_SET", "Username already set")
+                });
+            }
+            if db::first(
+                &tx,
+                "SELECT user_id FROM auth_usernames WHERE username=?",
+                vec![json!(username)],
+            )
+            .await?
+            .is_some()
+            {
+                tx.rollback().await?;
+                return Ok(provider_error(400, "USERNAME_TAKEN", "Username is taken"));
+            }
+            tx.execute(
+                "INSERT INTO auth_usernames (username,user_id) VALUES (?,?)",
+                libsql::params![username.clone(), user["id"].as_str().unwrap_or("")],
+            )
+            .await?;
+            tx.commit().await?;
+            Ok(json_response(json!({"username":username}), StatusCode::OK))
         }
         "sign-out" => {
             if let Some(token) = signed_cookie(&state, &headers, "session_token") {

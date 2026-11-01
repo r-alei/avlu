@@ -19,7 +19,10 @@ export function authErrorMessage(payload: unknown, status?: number): string {
   if (status === 503 && payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string") return payload.error;
   const code = payload && typeof payload === "object" && "code" in payload ? payload.code : null;
   switch (code) {
-    case "INVALID_EMAIL_OR_PASSWORD": return "E-posta veya parola hatalı.";
+    case "INVALID_EMAIL_OR_PASSWORD": return "E-posta, kullanıcı adı veya parola hatalı.";
+    case "INVALID_USERNAME": return "Kullanıcı adı 3–30 karakter olmalı; yalnızca harf (a–z), rakam, nokta ve alt çizgi kullan.";
+    case "USERNAME_ALREADY_SET": return "Hesabının kullanıcı adı zaten belirlenmiş. Giriş yapabilirsin.";
+    case "USERNAME_TAKEN": return "Bu kullanıcı adı kullanılıyor. Başka bir kullanıcı adı seç.";
     case "EMAIL_NOT_VERIFIED": return "Önce e-posta adresini doğrula.";
     case "INVALID_TOKEN": return "Sıfırlama bağlantısı geçersiz veya süresi dolmuş.";
     case "PASSWORD_TOO_SHORT": return `Parola en az ${PASSWORD_MIN_LENGTH} karakter olmalı.`;

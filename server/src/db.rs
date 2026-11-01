@@ -27,6 +27,10 @@ const MIGRATIONS: &[(&str, &str)] = &[
         "organization_plans",
         include_str!("../../drizzle/0005_organization_plans.sql"),
     ),
+    (
+        "auth_usernames",
+        include_str!("../../drizzle/0006_auth_usernames.sql"),
+    ),
 ];
 
 #[derive(Clone)]

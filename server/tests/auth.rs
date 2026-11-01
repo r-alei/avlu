@@ -76,7 +76,7 @@ async fn local_mailbox_exposes_only_recent_links_in_local_mode() {
         post(
             &app,
             "sign-up/email",
-            json!({"name":"Mailbox","email":email,"password":"Cafe26"}),
+            json!({"name":"Mailbox","username":"mailbox","email":email,"password":"Cafe26"}),
             None
         )
         .await
@@ -217,7 +217,7 @@ async fn registration_verification_login_reset_and_logout() {
     let (state, app) = setup().await;
     let email = "owner@example.test";
     let password = "Cafe26";
-    let body = json!({"name":"Owner","email":email,"password":password,"callbackURL":"http://localhost:5174/giris?verified=1"});
+    let body = json!({"name":"Owner","username":"owner","email":email,"password":password,"callbackURL":"http://localhost:5174/giris?verified=1"});
     let mut too_short = body.clone();
     too_short["password"] = json!("Cafe2");
     let rejected = post(&app, "sign-up/email", too_short, None).await;
@@ -379,4 +379,179 @@ async fn registration_verification_login_reset_and_logout() {
     )
     .await;
     assert_eq!(forged.0, 403);
+}
+
+#[tokio::test]
+async fn usernames_are_unique_and_require_email_verification() {
+    let (state, app) = setup().await;
+    for username in [
+        "",
+        "ab",
+        "has space",
+        "a@b",
+        "türkçe",
+        "abcdefghijklmnopqrstuvwxyz12345",
+    ] {
+        let result = post(&app, "sign-up/email", json!({"name":"Test","username":username,"email":format!("invalid{}@example.test", username.len()),"password":"Cafe26"}), None).await;
+        assert_eq!(result.1["code"], "INVALID_USERNAME");
+    }
+    let signup = post(&app, "sign-up/email", json!({"name":"Test","username":" Cafe.Owner_1 ","email":"username@example.test","password":"Cafe26"}), None).await;
+    assert_eq!(signup.0, 200);
+    // A second migration run preserves the username and existing user.
+    state.db.migrate().await.unwrap();
+    let duplicate = post(&app, "sign-up/email", json!({"name":"Other","username":"CAFE.OWNER_1","email":"other@example.test","password":"Cafe26"}), None).await;
+    assert_eq!(duplicate.1["code"], "USERNAME_TAKEN");
+    let credentials = json!({"username":"CAFE.OWNER_1","password":"Cafe26"});
+    let unverified = post(&app, "sign-in/username", credentials.clone(), None).await;
+    assert_eq!(unverified.1["code"], "EMAIL_NOT_VERIFIED");
+    open(&app, &mail_url(&state, "username@example.test").await).await;
+    let login = post(&app, "sign-in/username", credentials, None).await;
+    assert_eq!(login.0, 200);
+    assert_eq!(login.1["user"]["id"], signup.1["user"]["id"]);
+    assert!(!login.2.is_empty());
+    for username in ["missing", "cafe.owner_1"] {
+        let rejected = post(
+            &app,
+            "sign-in/username",
+            json!({"username":username,"password":"wrong"}),
+            None,
+        )
+        .await;
+        assert_eq!(rejected.0, 401);
+        assert_eq!(rejected.1["code"], "INVALID_EMAIL_OR_PASSWORD");
+    }
+    // Accounts created before usernames remain usable by email.
+    {
+        let c = state.db.lock().await;
+        c.execute("DELETE FROM auth_usernames", ()).await.unwrap();
+    }
+    assert_eq!(
+        post(
+            &app,
+            "sign-in/email",
+            json!({"email":"username@example.test","password":"Cafe26"}),
+            None
+        )
+        .await
+        .0,
+        200
+    );
+}
+
+#[tokio::test]
+async fn legacy_users_can_claim_a_username_only_for_their_own_verified_account() {
+    let (state, app) = setup().await;
+    assert_eq!(
+        post(&app, "set-username", json!({"username":"legacy"}), None)
+            .await
+            .0,
+        401
+    );
+    let signup = post(&app, "sign-up/email", json!({"name":"Legacy","username":"initial","email":"legacy@example.test","password":"Cafe26"}), None).await;
+    assert_eq!(signup.0, 200);
+    {
+        let c = state.db.lock().await;
+        c.execute("DELETE FROM auth_usernames", ()).await.unwrap();
+    }
+    open(&app, &mail_url(&state, "legacy@example.test").await).await;
+    let login = post(
+        &app,
+        "sign-in/email",
+        json!({"email":"legacy@example.test","password":"Cafe26"}),
+        None,
+    )
+    .await;
+    assert_eq!(login.0, 200);
+    assert!(login.1["user"]["username"].is_null());
+    let cookie = login.2[0].split(';').next().unwrap();
+    assert_eq!(
+        post(
+            &app,
+            "set-username",
+            json!({"username":"bad name"}),
+            Some(cookie)
+        )
+        .await
+        .1["code"],
+        "INVALID_USERNAME"
+    );
+    let other = post(
+        &app,
+        "sign-up/email",
+        json!({"name":"Other","username":"taken","email":"taken@example.test","password":"Cafe26"}),
+        None,
+    )
+    .await;
+    assert_eq!(other.0, 200);
+    assert_eq!(
+        post(
+            &app,
+            "set-username",
+            json!({"username":"TAKEN"}),
+            Some(cookie)
+        )
+        .await
+        .1["code"],
+        "USERNAME_TAKEN"
+    );
+    let claim = post(
+        &app,
+        "set-username",
+        json!({"username":" Legacy ","userId":other.1["user"]["id"]}),
+        Some(cookie),
+    )
+    .await;
+    assert_eq!(claim.0, 200);
+    assert_eq!(claim.1["username"], "legacy");
+    assert_eq!(
+        post(
+            &app,
+            "set-username",
+            json!({"username":"LEGACY"}),
+            Some(cookie)
+        )
+        .await
+        .0,
+        200
+    );
+    assert_eq!(
+        post(
+            &app,
+            "set-username",
+            json!({"username":"different"}),
+            Some(cookie)
+        )
+        .await
+        .1["code"],
+        "USERNAME_ALREADY_SET"
+    );
+    let username_login = post(
+        &app,
+        "sign-in/username",
+        json!({"username":"legacy","password":"Cafe26"}),
+        None,
+    )
+    .await;
+    assert_eq!(username_login.0, 200);
+    assert_eq!(username_login.1["user"]["id"], signup.1["user"]["id"]);
+    {
+        let c = state.db.lock().await;
+        c.execute(
+            "UPDATE auth_users SET emailVerified=0 WHERE email='legacy@example.test'",
+            (),
+        )
+        .await
+        .unwrap();
+    }
+    assert_eq!(
+        post(
+            &app,
+            "set-username",
+            json!({"username":"legacy"}),
+            Some(cookie)
+        )
+        .await
+        .0,
+        401
+    );
 }

@@ -41,7 +41,7 @@ try{
    const response=await page.goto(base+'/'+route+'?'+query);
    assert.equal(response.status(),200,'Repeated query parameters must render '+route);
    await page.getByRole('heading',{level:1,name:title,exact:true}).waitFor();
-   const emailInput=page.getByLabel('E-posta',{exact:true});
+   const emailInput=page.getByLabel(/^(E-posta|E-posta veya kullanıcı adı)$/);
    if(route==='cikis') assert.equal(await emailInput.count(),0,'Logout has no email field');
    else assert.equal(await emailInput.inputValue(),'','Repeated email values must not prefill '+route);
    assert.deepEqual(errors,[],'Repeated query parameters must not cause browser errors on '+route);
@@ -52,7 +52,7 @@ try{
  await page.getByRole('heading',{name:'Giriş yap',exact:true}).waitFor();
  await mkdir(output,{recursive:true});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile horizontal overflow');
- await page.getByLabel('E-posta',{exact:true}).focus();
+ await page.getByLabel(/^(E-posta|E-posta veya kullanıcı adı)$/).focus();
  await page.keyboard.press('Tab');
  assert.ok(await page.getByLabel('Parola',{exact:true}).evaluate(element=>document.activeElement===element),'Keyboard order: email -> password');
  await page.screenshot({path:path.join(output,'login-mobile.png'),fullPage:true});
@@ -66,7 +66,8 @@ try{
  await page.getByRole('link',{name:'Hesap oluştur',exact:true}).click();
  await page.waitForURL(url=>url.pathname==='/kayit');
  await page.getByLabel('Ad',{exact:true}).fill('Deneme Kullanıcısı');
- await page.getByLabel('E-posta',{exact:true}).fill(email);
+ await page.getByLabel('Kullanıcı adı',{exact:true}).fill('ui_'+suffix);
+ await page.getByLabel(/^(E-posta|E-posta veya kullanıcı adı)$/).fill(email);
  await page.getByLabel('Parola',{exact:true}).fill(password);
  await page.getByRole('button',{name:'Hesap oluştur',exact:true}).click();
  await page.waitForURL(url=>url.pathname==='/eposta-dogrulama');
@@ -87,10 +88,11 @@ try{
  await page.goto(verificationURL);
  await page.waitForURL(url=>url.pathname==='/giris');
  await page.getByRole('status').filter({hasText:'E-posta adresin doğrulandı.'}).waitFor();
- await page.getByLabel('E-posta',{exact:true}).fill(email);
+ await page.getByLabel(/^(E-posta|E-posta veya kullanıcı adı)$/).fill(email);
  await page.getByLabel('Parola',{exact:true}).fill(randomBytes(24).toString('hex'));
  await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
- await page.getByRole('alert').filter({hasText:'E-posta veya parola hatalı.'}).waitFor();
+ await page.getByRole('alert').filter({hasText:'E-posta, kullanıcı adı veya parola hatalı.'}).waitFor();
+ await page.getByLabel('E-posta veya kullanıcı adı',{exact:true}).fill('UI_'+suffix);
  await page.getByLabel('Parola',{exact:true}).fill(password);
  await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
  await page.waitForURL(url=>url.pathname==='/davet');
@@ -118,7 +120,7 @@ try{
  await page.getByRole('link',{name:'Parolamı unuttum',exact:true}).click();
  await page.waitForURL(url=>url.pathname==='/parola-sifirla');
  await page.getByRole('heading',{name:'Parola sıfırla',exact:true}).waitFor();
- await page.getByLabel('E-posta',{exact:true}).fill(email);
+ await page.getByLabel(/^(E-posta|E-posta veya kullanıcı adı)$/).fill(email);
  await page.getByRole('button',{name:'Sıfırlama bağlantısı gönder',exact:true}).click();
  await page.getByRole('status').filter({hasText:'Sıfırlama bağlantısı için e-postanı kontrol et.'}).waitFor();
  const resetMail=sql('SELECT url FROM local_mail WHERE email='+quote(email));
@@ -132,7 +134,7 @@ try{
  await page.getByRole('button',{name:'Parolayı güncelle',exact:true}).click();
  await page.waitForURL(url=>url.pathname==='/giris');
  await page.getByRole('status').filter({hasText:'Parolan güncellendi. Giriş yapabilirsin.'}).waitFor();
- await page.getByLabel('E-posta',{exact:true}).fill(email);
+ await page.getByLabel(/^(E-posta|E-posta veya kullanıcı adı)$/).fill(email);
  await page.getByLabel('Parola',{exact:true}).fill(nextPassword);
  await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
  await page.waitForURL(url=>url.pathname==='/isletme');
@@ -143,7 +145,7 @@ try{
  for(const unsafeReturn of ['https://foreign.test','/a/..//example.org']){
   await page.goto(base+'/giris?return_to='+encodeURIComponent(unsafeReturn));
   assert.equal(new URL(await page.getByRole('link',{name:'Hesap oluştur',exact:true}).getAttribute('href'),base).searchParams.get('return_to'),'/');
-  await page.getByLabel('E-posta',{exact:true}).fill(email);
+  await page.getByLabel(/^(E-posta|E-posta veya kullanıcı adı)$/).fill(email);
   await page.getByLabel('Parola',{exact:true}).fill(password);
   await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
   await page.waitForURL(url=>url.origin===base&&url.pathname==='/');
@@ -293,6 +295,37 @@ try{
  }
 
 
+ if(process.env.AVLU_TEST_RUST==='1') {
+   sql(`DELETE FROM auth_usernames WHERE user_id IN (SELECT id FROM auth_users WHERE email=${quote(email)})`);
+   for(const skip of [true,false]) {
+     await page.goto(base+'/cikis');
+     await page.getByRole('button',{name:'Çıkış yap',exact:true}).click();
+     await page.waitForURL(url=>url.pathname==='/isletme');
+     await page.goto(base+'/giris');
+     await page.getByLabel('E-posta veya kullanıcı adı',{exact:true}).fill(email);
+     await page.getByLabel('Parola',{exact:true}).fill(password);
+     await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
+     await page.getByRole('heading',{name:'Kullanıcı adını seç',exact:true}).waitFor();
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Username setup has no horizontal overflow');
+     if(skip) await page.getByRole('link',{name:'Şimdilik e-postayla devam et',exact:true}).click();
+     else {
+       await page.getByLabel('Kullanıcı adı',{exact:true}).fill('legacy_'+suffix);
+       await page.getByRole('button',{name:'Kaydet ve devam et',exact:true}).click();
+     }
+     await page.waitForURL(url=>url.pathname==='/isletme');
+     await page.getByRole('heading',{name:/\/ Bildirimler$/}).waitFor();
+   }
+   await page.goto(base+'/cikis');
+   await page.getByRole('button',{name:'Çıkış yap',exact:true}).click();
+   await page.waitForURL(url=>url.pathname==='/isletme');
+   await page.goto(base+'/giris');
+   await page.getByLabel('E-posta veya kullanıcı adı',{exact:true}).fill('LEGACY_'+suffix);
+   await page.getByLabel('Parola',{exact:true}).fill(password);
+   await page.getByRole('button',{name:'Giriş yap',exact:true}).click();
+   await page.waitForURL(url=>url.pathname==='/isletme');
+   await page.getByRole('heading',{name:/\/ Bildirimler$/}).waitFor();
+   console.log('PASS: legacy email login, optional username setup, preserved cafe access and subsequent username login.');
+ }
  assert.deepEqual(errors,[],'Uncaught browser JavaScript errors');
  await writeFile(path.join(output,'report.json'),JSON.stringify({passed:true,browser:'Chromium/Edge',scope:['repeated query parameters','mobile form','keyboard order','signup','verification-required','resend','verified login','wrong password','invite continuity','logout','redirect safety','customer access-link absence','submission 409 recovery','concurrent token conflict','direct status selection','status color distinction'],pageErrors:errors,screenshots:['login-mobile.png','invited-cafe-panel.png'],limitations:['verification delivery is private local sink, not real email','no production migration or account transfer']},null,2));
  console.log('PASS: unsafe destination stays on-site; customer 409 recovery and concurrent token race verified; no uncaught browser errors.');
