@@ -42,12 +42,12 @@ test("resolveSessionAuthConfig enforces database, secret length, and origin boun
   );
 });
 
-test("0002 auth migration provisions an empty SQLite database for Better Auth without local_mail", async () => {
+test("Auth migrations provision an empty SQLite database for Better Auth without local_mail", async () => {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON;");
   try {
     const database = createDatabase(sqlite);
-    for (const file of ["0000_happy_butterfly.sql", "0001_windy_wallop.sql", "0002_omniscient_blue_marvel.sql", "0003_stored_files.sql", "0004_auth_limits.sql"]) {
+    for (const file of ["0000_happy_butterfly.sql", "0001_windy_wallop.sql", "0002_omniscient_blue_marvel.sql", "0003_stored_files.sql", "0004_auth_limits.sql", "0006_auth_usernames.sql", "0007_shared_username.sql"]) {
       const sql = await readFile(path.resolve("drizzle", file), "utf8");
       for (const statement of sql.split(";").filter(value => value.trim())) {
         await database.prepare(statement).run();

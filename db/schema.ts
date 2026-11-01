@@ -69,6 +69,7 @@ export const dataMigrations = sqliteTable("data_migrations", {
 export const authUsers = sqliteTable("auth_users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
+  username: text("username").unique(),
   email: text("email").notNull().unique(),
   emailVerified: integer("emailVerified", { mode: "boolean" }).notNull(),
   image: text("image"),
@@ -127,7 +128,7 @@ export const authRateLimits = sqliteTable("auth_rate_limits", {
   count: integer("count").notNull(), lastRequest: integer("lastRequest").notNull(),
 });
 
-// Usernames are canonical lowercase ASCII; existing users retain email login.
+// Historical Rust username table; migration 0007 copies it to auth_users.username.
 export const authUsernames = sqliteTable("auth_usernames", {
   username: text("username").primaryKey(),
   userId: text("user_id").notNull().unique().references(() => authUsers.id, { onDelete: "cascade" }),

@@ -13,7 +13,7 @@ async function freshDatabase() {
 
 test("libSQL adapter migrates an empty database once", async () => {
   const { database, applied } = await freshDatabase();
-  assert.equal(applied.length, 7);
+  assert.equal(applied.length, 8);
   assert.deepEqual(await migrateDatabase(database, file => readFileSync(file, "utf8")), []);
   const tables = (await database.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results.map(r => r.name);
   for (const table of ["feedback", "organizations", "auth_users", "files", "organization_plans", "auth_usernames"]) assert.ok(tables.includes(table), table);
@@ -75,11 +75,20 @@ test("Better Auth sign-up, verification, sign-in and password reset work on the 
     method: "POST", headers: { Origin: origin, "Content-Type": "application/json", ...headers }, body: JSON.stringify(body),
   }));
   const email = "owner@example.test", password = randomBytes(18).toString("hex");
-  assert.equal((await post("sign-up/email", { name: "Kafe Sahibi", email, password })).status, 200);
+  assert.equal((await post("sign-up/email", { name: "Kafe Sahibi", username: "Cafe.Owner", email, password })).status, 200);
   assert.equal((await post("sign-in/email", { email, password })).status, 403, "unverified sign-in is refused");
+  assert.equal((await post("sign-in/username", { username: "CAFE.OWNER", password })).status, 403);
   assert.ok([200, 302].includes((await auth.handler(new Request(verificationURL))).status));
   const signIn = await post("sign-in/email", { email, password });
   assert.equal(signIn.status, 200);
+  const user = (await signIn.clone().json()).user;
+  assert.equal(user.username, "cafe.owner", "Email login returns the username chosen at signup");
+  const usernameLogin = await post("sign-in/username", { username: "CAFE.OWNER", password });
+  assert.equal(usernameLogin.status, 200);
+  assert.equal((await usernameLogin.json()).user.id, user.id);
+  assert.equal((await post("sign-in/username", { username: "cafe.owner", password: "wrong-password" })).status, 401);
+  const duplicate = await post("sign-up/email", { name: "Other", username: "CAFE.OWNER", email: "other@example.test", password });
+  assert.equal((await duplicate.json()).code, "USERNAME_IS_ALREADY_TAKEN");
   const cookie = (signIn.headers.get("set-cookie") || "").split(";")[0];
   assert.equal(applicationUser(await auth.api.getSession({ headers: new Headers({ Cookie: cookie }) }))?.email, email);
 
@@ -100,4 +109,18 @@ test("publicOrigin normalizes AUTH_ORIGIN and falls back to the Vercel productio
   assert.equal(publicOrigin({ AUTH_ORIGIN: "https://Avlu.Example.com/giris" }), "https://avlu.example.com");
   assert.equal(publicOrigin({ VERCEL_PROJECT_PRODUCTION_URL: "avlu-abc.vercel.app" }), "https://avlu-abc.vercel.app");
   assert.equal(publicOrigin({ AUTH_ORIGIN: "https://avlu.repetion.com", VERCEL_PROJECT_PRODUCTION_URL: "avlu-abc.vercel.app" }), "https://avlu.repetion.com");
+});
+
+
+test("shared username migration preserves Rust usernames and existing accounts", async () => {
+  const database = createLibsqlDatabase(createClient({ url: ":memory:" }));
+  for (const file of ["0000_happy_butterfly.sql", "0001_windy_wallop.sql", "0002_omniscient_blue_marvel.sql", "0003_stored_files.sql", "0004_auth_limits.sql", "0005_organization_plans.sql", "0006_auth_usernames.sql"]) {
+    await database.exec(readFileSync("drizzle/" + file, "utf8"));
+  }
+  await database.prepare("INSERT INTO auth_users (id,name,email,emailVerified,createdAt,updatedAt) VALUES ('existing','Existing','existing@example.test',1,1,1),('legacy','Legacy','legacy@example.test',1,1,1)").run();
+  await database.prepare("INSERT INTO auth_usernames (username,user_id) VALUES ('existing.name','existing')").run();
+  assert.deepEqual(await migrateDatabase(database, file => readFileSync(file, "utf8")), ["drizzle/0007_shared_username.sql"]);
+  assert.equal((await database.prepare("SELECT username FROM auth_users WHERE id='existing'").first()).username, "existing.name");
+  assert.equal((await database.prepare("SELECT username FROM auth_users WHERE id='legacy'").first()).username, null);
+  assert.deepEqual(await migrateDatabase(database, file => readFileSync(file, "utf8")), []);
 });

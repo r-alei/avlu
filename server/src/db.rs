@@ -31,6 +31,10 @@ const MIGRATIONS: &[(&str, &str)] = &[
         "auth_usernames",
         include_str!("../../drizzle/0006_auth_usernames.sql"),
     ),
+    (
+        "auth_username_fields",
+        include_str!("../../drizzle/0007_shared_username.sql"),
+    ),
 ];
 
 #[derive(Clone)]

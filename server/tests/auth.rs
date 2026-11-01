@@ -423,7 +423,9 @@ async fn usernames_are_unique_and_require_email_verification() {
     // Accounts created before usernames remain usable by email.
     {
         let c = state.db.lock().await;
-        c.execute("DELETE FROM auth_usernames", ()).await.unwrap();
+        c.execute("UPDATE auth_users SET username=NULL", ())
+            .await
+            .unwrap();
     }
     assert_eq!(
         post(
@@ -451,7 +453,9 @@ async fn legacy_users_can_claim_a_username_only_for_their_own_verified_account()
     assert_eq!(signup.0, 200);
     {
         let c = state.db.lock().await;
-        c.execute("DELETE FROM auth_usernames", ()).await.unwrap();
+        c.execute("UPDATE auth_users SET username=NULL", ())
+            .await
+            .unwrap();
     }
     open(&app, &mail_url(&state, "legacy@example.test").await).await;
     let login = post(

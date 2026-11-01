@@ -295,8 +295,8 @@ try{
  }
 
 
- if(process.env.AVLU_TEST_RUST==='1') {
-   sql(`DELETE FROM auth_usernames WHERE user_id IN (SELECT id FROM auth_users WHERE email=${quote(email)})`);
+ {
+   sql(`UPDATE auth_users SET username=NULL WHERE id IN (SELECT id FROM auth_users WHERE email=${quote(email)})`);
    for(const skip of [true,false]) {
      await page.goto(base+'/cikis');
      await page.getByRole('button',{name:'Çıkış yap',exact:true}).click();

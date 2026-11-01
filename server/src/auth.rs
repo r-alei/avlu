@@ -231,7 +231,7 @@ pub async fn session(state: &AppState, headers: &HeaderMap) -> AppResult<Option<
     }
     let Some(user) = db::first(
         &connection,
-        "SELECT u.*, n.username FROM auth_users u LEFT JOIN auth_usernames n ON n.user_id=u.id WHERE u.id=?",
+        "SELECT * FROM auth_users WHERE id=?",
         vec![row["userId"].clone()],
     )
     .await?
@@ -549,7 +549,7 @@ pub async fn post(
                     .await?;
                 if db::first(
                     &tx,
-                    "SELECT user_id FROM auth_usernames WHERE username=?",
+                    "SELECT id FROM auth_users WHERE username=?",
                     vec![json!(username)],
                 )
                 .await?
@@ -560,7 +560,7 @@ pub async fn post(
                 }
                 tx.execute("INSERT INTO auth_users (id,name,email,emailVerified,createdAt,updatedAt) VALUES (?,?,?,0,?,?)",libsql::params![id.clone(),name,email.clone(),timestamp,timestamp]).await?;
                 tx.execute(
-                    "INSERT INTO auth_usernames (username,user_id) VALUES (?,?)",
+                    "UPDATE auth_users SET username=? WHERE id=?",
                     libsql::params![username, id.clone()],
                 )
                 .await?;
@@ -598,7 +598,7 @@ pub async fn post(
             }
             let row = {
                 let c = state.db.lock().await;
-                db::first(&c,"SELECT a.password,u.*,n.username FROM auth_users u JOIN auth_accounts a ON a.userId=u.id AND a.providerId='credential' LEFT JOIN auth_usernames n ON n.user_id=u.id WHERE (u.email=? AND ?='sign-in/email') OR (u.id=(SELECT user_id FROM auth_usernames WHERE username=?) AND ?='sign-in/username')",vec![json!(identifier),json!(route),json!(identifier),json!(route)]).await?
+                db::first(&c,"SELECT a.password,u.* FROM auth_users u JOIN auth_accounts a ON a.userId=u.id AND a.providerId='credential' WHERE (u.email=? AND ?='sign-in/email') OR (u.username=? AND ?='sign-in/username')",vec![json!(identifier),json!(route),json!(identifier),json!(route)]).await?
             };
             let stored = row
                 .as_ref()
@@ -668,7 +668,7 @@ pub async fn post(
                 .await?;
             if let Some(existing) = db::first(
                 &tx,
-                "SELECT username FROM auth_usernames WHERE user_id=?",
+                "SELECT username FROM auth_users WHERE id=? AND username IS NOT NULL",
                 vec![user["id"].clone()],
             )
             .await?
@@ -682,7 +682,7 @@ pub async fn post(
             }
             if db::first(
                 &tx,
-                "SELECT user_id FROM auth_usernames WHERE username=?",
+                "SELECT id FROM auth_users WHERE username=?",
                 vec![json!(username)],
             )
             .await?
@@ -692,7 +692,7 @@ pub async fn post(
                 return Ok(provider_error(400, "USERNAME_TAKEN", "Username is taken"));
             }
             tx.execute(
-                "INSERT INTO auth_usernames (username,user_id) VALUES (?,?)",
+                "UPDATE auth_users SET username=? WHERE id=?",
                 libsql::params![username.clone(), user["id"].as_str().unwrap_or("")],
             )
             .await?;

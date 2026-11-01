@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { username } from "better-auth/plugins/username";
 import type { AuthenticatedUser } from "./auth-user.ts";
 import { AppError } from "./domain.ts";
 import { applicationUser, type ProviderSession } from "./session-user.ts";
@@ -75,6 +76,7 @@ export function createSessionAuth({
   const isLoopback = ["127.0.0.1", "localhost"].includes(parsedOrigin.hostname);
   const instance = betterAuth({
     database,
+    plugins: [username({ displayUsername: false, immutableUsername: true, usernameNormalization: value => value.trim().toLowerCase(), validationOrder: { username: "post-normalization" } })],
     baseURL: origin,
     secret,
     trustedOrigins: [origin],
@@ -145,6 +147,16 @@ export function createSessionAuth({
           const result = await consumeEmailSend(database, emailHash(email, rateLimitSalt));
           if (!result.allowed) return emailLimitResponse(result.retryAfter);
         }
+      }
+      if (request.method === "POST" && pathname.endsWith("/set-username")) {
+        const session = await instance.api.getSession({ headers: request.headers });
+        if (!session?.user.emailVerified) return Response.json({ code: "UNAUTHORIZED" }, { status: 401 });
+        const body: unknown = await request.json().catch(() => null);
+        const value = body && typeof body === "object" && "username" in body && typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
+        if (!/^[a-z0-9_.]{3,30}$/.test(value)) return Response.json({ code: "INVALID_USERNAME" }, { status: 400 });
+        const url = new URL(request.url);
+        url.pathname = url.pathname.replace(/\/set-username$/, "/update-user");
+        return instance.handler(new Request(url, { method: "POST", headers: request.headers, body: JSON.stringify({ username: value }) }));
       }
       return instance.handler(request);
     },

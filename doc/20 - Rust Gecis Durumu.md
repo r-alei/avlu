@@ -122,3 +122,13 @@ Doğrulama: 6 Rust auth testi, TypeScript, odaklı ESLint, Vite build ve izole r
 Kullanıcı adı olmayan mevcut hesaplar, başarılı e-posta/parola girişinden sonra kullanıcı adı seçme ekranı görür. “Şimdilik e-postayla devam et” ile atlanabilir; sonraki girişte tekrar sunulur. Kullanıcı adı rastgele atanmaz. Doğrulanmış oturumla `POST /api/auth/set-username` yalnız oturum sahibine ilk kullanıcı adını kaydeder; başka kullanıcı ID'si gönderilmesi hesabı değiştirmez. Benzersizlik transaction ve veritabanı kısıtıyla korunur. Aynı adla tekrar istek güvenlidir, kayıtlı adı değiştirme bu kapsamda yoktur. Hesap ID'si, parola, e-posta ve üyelikler korunur.
 
 Geçiş doğrulaması: 7 Rust auth testi, TypeScript, odaklı ESLint, Clippy ve izole release kabul koşusu geçti. Tarayıcıda eski hesapla e-posta girişi → atlama → sonraki girişte kullanıcı adı seçimi → yeni kullanıcı adıyla giriş ve mevcut işletme erişimi doğrulandı.
+
+## Vercel / Next kullanıcı adı düzeltmesi — 2026-11-02
+
+Önceki kullanıcı adı çalışması yalnız Rust sunucusunda uygulanmıştı; `vercel.json` ise hâlâ `build:vercel` ile Next/Better Auth yayınlıyor. Bu yolda kayıt formundaki kullanıcı adı yok sayılıyor, `/sign-in/username` bulunamıyor ve e-postayla girişten sonra ad seçimi yeniden görünüyordu. Varsayılan yerel Rust testleri bu yayın uyumsuzluğunu kapsamıyordu.
+
+Next/Better Auth username eklentisi etkinleştirildi; kayıt, kullanıcı adıyla giriş, oturum yanıtı ve eski hesaba ilk kullanıcı adı seçimi desteklenir. Rust ile aynı `auth_users.username` sütunu kullanılır. `0007_shared_username.sql`, önceki Rust tablosundaki kullanıcı adlarını bu sütuna taşır; hesap kimlikleri/üyelikler korunur. Eski `auth_usernames` tablosu tarihsel migration olarak durur, yeni kayıtların kaynağı değildir. Vercel build migration adımı yeni sütunu uygulamadan kod yayınlanmamalıdır.
+
+Yeni kayıt sırasında ad seçilmişse girişte tekrar sorulmaz. Önceki hatalı Next sürümünde girilen ad sunucuda kaydedilmediğinden geri kazanılamaz; etkilenen hesap bir kez e-postayla giriş yapıp adını seçebilir.
+
+Doğrulama: Next ve Rust sunucularında ayrı izole koşularla HTTP API ve gerçek tarayıcı kayıt/doğrulama/kullanıcı adıyla giriş/eski hesap akışları geçti. 35 birim testi, 7 Rust auth testi, TypeScript, odaklı ESLint ve Clippy geçti. Migration testi mevcut Rust kullanıcı adının ve adsız hesabın korunmasını doğrular. Canlı veritabanında test hesabı açılmadı.

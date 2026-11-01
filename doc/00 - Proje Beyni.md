@@ -6,6 +6,8 @@ tags: [avlu, merkez]
 ---
 # Avlu — Proje Beyni
 
+> 2026-11-02 yayın uyumluluğu: Vercel yapılandırması Next/Better Auth kullanmaya devam ediyor. Kullanıcı adı desteği bu sunucuya da eklendi; Rust ile ortak `auth_users.username` kaydı kullanılır. Ayrıntı ve doğrulama: [[20 - Rust Gecis Durumu]].
+
 > 2026-11-02: Kayıtta benzersiz kullanıcı adı; girişte e-posta veya kullanıcı adı desteği eklendi. E-posta doğrulaması korunur. Eski hesaplar e-postayla giriş yapar; ardından isteğe bağlı kullanıcı adı seçer. [[20 - Rust Gecis Durumu]].
 
 > Güncel teknik durum — 2026-10-31: Sunucu Rust/Axum'a, mevcut React arayüzü Vite'a taşındı. Varsayılan çalıştırma komutları Rust kullanır. Güncel bilgi için [[20 - Rust Gecis Durumu]] ve kök README esas alınmalıdır. Aşağıdaki eski Next/yayın notları tarihsel bağlamdır; canlıya deploy yapılmadı.
